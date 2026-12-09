@@ -1,0 +1,43 @@
+# Validasi data
+
+- PASS: CSV round-trip: PK, FK, NOT NULL, UNIQUE dan CHECK
+- PASS: Bobot assessment per RPS = 1
+- PASS: 16 pertemuan per RPS
+- PASS: RPS Verified memiliki rantai mapping, assessment dan rubrik lengkap
+- PASS: Koefisien source direkonstruksi independen dari bobot assessment dan kontribusi CPL
+- PASS: Nilai, rubrik, enrollment dan kelas konsisten
+- PASS: Rubric score mengacu pada rubric assessment yang benar
+- PASS: Seluruh capaian dihitung ulang dari score dan mapping serta cohort tanpa double-count
+- PASS: CPL-03: 60% kemudian 80%, masing-masing 10 mahasiswa
+- PASS: Nilai draft angkatan 2026 dikecualikan
+- PASS: Seluruh file evidence hadir dengan checksum sesuai
+- PASS: Seluruh referensi JSON dan hash valid
+- PASS: CQI Closed memiliki bukti implementasi dan verifikasi independen
+- PASS: Setiap gap capaian kelas memiliki disposition CQI
+- PASS: Keputusan AI Pending/Accepted/Edited/Rejected tersedia
+- PASS: Jumlah program = 1
+- PASS: Jumlah period = 14
+- PASS: Jumlah curriculum = 2
+- PASS: Jumlah course = 10
+- PASS: Jumlah cohort = 7
+- PASS: Jumlah graduate_profile = 4
+- PASS: Jumlah cpl = 6
+- PASS: Jumlah knowledge_area = 6
+- PASS: Jumlah student = 70
+- PASS: CUR1: 2 graduate_profile
+- PASS: CUR1: 3 cpl
+- PASS: CUR1: 3 knowledge_area
+- PASS: CUR1: 10 MK, 25 SKS
+- PASS: CUR2: 2 graduate_profile
+- PASS: CUR2: 3 cpl
+- PASS: CUR2: 3 knowledge_area
+- PASS: CUR2: 10 MK, 25 SKS
+- PASS: COH1: 10 mahasiswa
+- PASS: COH2: 10 mahasiswa
+- PASS: COH3: 10 mahasiswa
+- PASS: COH4: 10 mahasiswa
+- PASS: COH5: 10 mahasiswa
+- PASS: COH6: 10 mahasiswa
+- PASS: COH7: 10 mahasiswa
+- PASS: Enrollment dan pemetaan tidak lintas kurikulum
+- PASS: 60 lulusan masing-masing 25 SKS; 10 mahasiswa aktif belum punya nilai Released

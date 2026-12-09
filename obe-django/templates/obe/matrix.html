@@ -1,0 +1,82 @@
+{% extends 'obe/base.html' %}
+{% load obe_assets %}
+{% block title %}Matriks CPL × MK · OBELIKS{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">MONITORING PEMBELAJARAN</p>
+    <h1>Matriks CPL &amp; mata kuliah</h1>
+    <p class="lead">Statistik nilai tiap mata kuliah pada setiap CPL: rata-rata, minimum, maksimum, dan bobot.</p>
+  </div>
+  <div class="snapshot-chip"><span></span><div><strong>Data terverifikasi</strong><small>Hanya snapshot Completed</small></div></div>
+</section>
+
+{% include 'obe/_filter_panel.html' %}
+
+{% if matrix_columns %}
+<section class="card result-card matrix-full">
+  <div class="card-heading"><div><p class="section-kicker">MATRIKS</p>
+    <h2>Capaian mahasiswa per CPL &amp; mata kuliah</h2>
+    <p class="muted">{% if individual_package %}PAKET DIAMBIL dihitung per mahasiswa dari MK yang memiliki nilai. MK yang tidak diambil tetap – dan tidak dianggap nol. MINIMAL = {{ pass_threshold|floatformat:"-2u" }}% × PAKET DIAMBIL.{% else %}PAKET = bobot maksimal MK pada CPL. MINIMAL = {{ pass_threshold|floatformat:"-2u" }}% dari paket. Sel merah berarti di bawah minimal.{% endif %}</p>
+    <p class="matrix-threshold-note"><strong>Ambang lulus {{ pass_threshold|floatformat:"-2u" }}/100.</strong> {% if individual_package %}Berasal dari rumus MINIMAL workbook (PAKET × 60%) dan disimpan pada kebijakan dataset impor.{% else %}Berasal dari kebijakan formula capaian yang aktif.{% endif %}</p></div>
+    <span class="legend-note"><span data-matrix-summary>{% if matrix_filtered %}{{ matrix_rows|length }} dari {{ matrix_total }}{% else %}{{ matrix_total }}{% endif %} mahasiswa</span> · {{ matrix_columns|length }} kolom</span></div>
+
+  <form class="matrix-tools" method="get" data-matrix-tools data-status="{{ matrix_status }}" data-sort="{{ matrix_sort }}" data-dir="{{ matrix_dir }}">
+    {% for key,value in request.GET.items %}{% if key != 'q' and key != 'status' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endif %}{% endfor %}
+    <label class="matrix-search">
+      <span class="matrix-search-icon" aria-hidden="true">&#9906;</span>
+      <input type="search" name="q" value="{{ matrix_query }}" placeholder="Cari NIM atau nama mahasiswa" autocomplete="off" aria-label="Cari NIM atau nama mahasiswa">
+      <button class="matrix-search-clear" type="button" data-matrix-clear aria-label="Hapus saringan"{% if not matrix_filtered %} hidden{% endif %}>&times;</button>
+    </label>
+    <div class="matrix-status-seg" role="group" aria-label="Saring status kelulusan">
+      <button type="submit" name="status" value="" data-status=""{% if not matrix_status %} class="is-on" aria-current="true"{% endif %}>Semua <b>{{ matrix_pass_count|add:matrix_fail_count }}</b></button>
+      <button type="submit" name="status" value="lulus" data-status="lulus"{% if matrix_status == 'lulus' %} class="is-on" aria-current="true"{% endif %}>Lulus <b>{{ matrix_pass_count }}</b></button>
+      <button type="submit" name="status" value="tidak" data-status="tidak"{% if matrix_status == 'tidak' %} class="is-on is-fail" aria-current="true"{% endif %}>Tidak lulus <b>{{ matrix_fail_count }}</b></button>
+    </div>
+    <button class="matrix-tools-apply" type="submit" data-nojs-only>Cari</button>
+  </form>
+
+  <div class="scroll">
+    <table class="matrix-table sheet{% if individual_package %} wide{% endif %}" data-matrix-table>
+      <thead>
+        <tr><th class="lbl" colspan="{% if individual_package %}7{% else %}4{% endif %}">CPL:</th>{% for p in radar_points %}<th class="grp" colspan="{{ p.courses|length|default:1 }}">{{ p.code }}</th>{% endfor %}</tr>
+        <tr><th class="lbl" colspan="{% if individual_package %}7{% else %}4{% endif %}">MK:</th>{% for mk in matrix_columns %}{% with key=forloop.counter0|stringformat:"s" %}{% sort_dir matrix_sort "mk:"|add:key matrix_dir as d %}<th class="mk sortable{% if matrix_sort == "mk:"|add:key %} is-sorted is-{{ matrix_dir }}{% endif %}"><a href="{% querystring sort="mk:"|add:key dir=d %}" data-sort="mk:{{ key }}"><b>{{ mk.code }}</b><span>{{ mk.name }}</span><i aria-hidden="true"></i></a></th>{% endwith %}{% endfor %}</tr>
+        {% if individual_package %}
+        <tr class="ref"><th class="lbl" colspan="3">PAKET:</th><th class="span-rest" colspan="4">DIHITUNG PER MAHASISWA · LIHAT PAKET DIAMBIL</th>{% for mk in matrix_columns %}<th>{{ mk.raw_weight|floatformat:"2u" }}</th>{% endfor %}</tr>
+        <tr class="ref"><th class="lbl" colspan="3">MINIMAL:</th><th class="span-rest" colspan="4">{{ pass_threshold|floatformat:"-2u" }}% × PAKET DIAMBIL</th>{% for mk in matrix_columns %}<th>{{ mk.raw_weight|floatformat:"2u" }} × {{ pass_threshold|floatformat:"-2u" }}%</th>{% endfor %}</tr>
+        <tr class="cols"><th>NO</th>{% sort_dir matrix_sort 'nim' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'nim' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'nim' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='nim' dir=d %}" data-sort="nim">NIM<i aria-hidden="true"></i></a></th>{% sort_dir matrix_sort 'nama' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'nama' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'nama' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='nama' dir=d %}" data-sort="nama">NAMA<i aria-hidden="true"></i></a></th>{% sort_dir matrix_sort 'poin' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'poin' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'poin' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='poin' dir=d %}" data-sort="poin">POIN<i aria-hidden="true"></i></a></th>{% sort_dir matrix_sort 'paket' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'paket' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'paket' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='paket' dir=d %}" data-sort="paket">PAKET DIAMBIL<i aria-hidden="true"></i></a></th>{% sort_dir matrix_sort 'minimal' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'minimal' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'minimal' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='minimal' dir=d %}" data-sort="minimal">MINIMAL<i aria-hidden="true"></i></a></th>{% sort_dir matrix_sort 'nilai' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'nilai' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'nilai' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='nilai' dir=d %}" data-sort="nilai">NILAI /100<i aria-hidden="true"></i></a></th>{% for mk in matrix_columns %}<th>&nbsp;</th>{% endfor %}</tr>
+        {% else %}
+        <tr class="ref"><th class="lbl" colspan="3">PAKET:</th><th>{{ paket_total|floatformat:"2u" }}</th>{% for mk in matrix_columns %}<th>{{ mk.max_bobot|floatformat:"2u" }}</th>{% endfor %}</tr>
+        <tr class="ref"><th class="lbl" colspan="3">MINIMAL:</th><th>{{ minimal_total|floatformat:"2u" }}</th>{% for mk in matrix_columns %}<th>{{ mk.minimal|floatformat:"2u" }}</th>{% endfor %}</tr>
+        <tr class="cols"><th>NO</th>{% sort_dir matrix_sort 'nim' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'nim' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'nim' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='nim' dir=d %}" data-sort="nim">NIM<i aria-hidden="true"></i></a></th>{% sort_dir matrix_sort 'nama' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'nama' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'nama' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='nama' dir=d %}" data-sort="nama">NAMA<i aria-hidden="true"></i></a></th>{% sort_dir matrix_sort 'poin' matrix_dir as d %}<th class="sortable{% if matrix_sort == 'poin' %} is-sorted is-{{ matrix_dir }}{% endif %}"{% if matrix_sort == 'poin' %} aria-sort="{% if matrix_dir == 'asc' %}ascending{% else %}descending{% endif %}"{% endif %}><a href="{% querystring sort='poin' dir=d %}" data-sort="poin">POIN<i aria-hidden="true"></i></a></th>{% for mk in matrix_columns %}<th>&nbsp;</th>{% endfor %}</tr>
+        {% endif %}
+      </thead>
+      <tbody>
+        {% for r in matrix_rows %}
+        <tr data-search="{{ r.nim|lower }} {{ r.nama|lower }}" data-gap="{% if r.gap %}1{% else %}0{% endif %}">
+          <td data-matrix-no>{{ forloop.counter }}</td>
+          <td class="nim">{{ r.nim }}</td>
+          <td class="nama">{{ r.nama }}</td>
+          <td class="poin{% if r.gap %} gap{% endif %}" title="Minimal {{ r.minimal|floatformat:'2u' }} dari {{ r.mk_diambil }} MK yang diambil (paket {{ r.paket|floatformat:'2u' }})">{{ r.poin|floatformat:"2u" }}</td>
+          {% if individual_package %}<td>{{ r.paket|floatformat:"2u" }}</td><td>{{ r.minimal|floatformat:"2u" }}</td><td{% if r.gap %} class="gap"{% endif %}>{{ r.normalized|floatformat:"2u" }}<span class="matrix-pass-status {% if r.gap %}fail{% else %}pass{% endif %}">{% if r.gap %}TIDAK LULUS{% else %}LULUS{% endif %}</span></td>{% endif %}
+          {% for c in r.sel %}<td{% if c.gap %} class="gap"{% endif %}>{% if c.v == None %}–{% else %}{{ c.v|floatformat:"2u" }}{% endif %}</td>{% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="matrix-no-match" data-matrix-empty{% if matrix_rows %} hidden{% endif %}>
+    {% if matrix_status %}Tidak ada mahasiswa berstatus {% if matrix_status == 'tidak' %}tidak lulus{% else %}lulus{% endif %}{% if matrix_query %} pada pencarian &ldquo;{{ matrix_query }}&rdquo;{% endif %}. Dari {{ matrix_total }} mahasiswa pada filter ini, {{ matrix_pass_count }} lulus dan {{ matrix_fail_count }} tidak lulus pada pencarian ini.{% else %}Tidak ada mahasiswa yang cocok dengan pencarian &ldquo;{{ matrix_query }}&rdquo;, di antara {{ matrix_total }} mahasiswa pada filter ini.{% endif %}
+  </p>
+</section>
+{% endif %}
+
+{% if not radar_points %}
+<section class="card result-card"><div class="empty-state"><span>∅</span>
+  <h3>{% if requires_cohort %}Pilih angkatan untuk membuka Matriks CPL{% elif empty_reason == 'no_class' %}Tidak ada kelas untuk kombinasi filter ini{% elif empty_reason == 'no_run' %}Kelasnya ada, tetapi belum dihitung{% else %}Belum ada snapshot untuk konteks ini{% endif %}</h3>
+  <p>{{ empty_hint|default:"Sesuaikan filter di atas." }}</p>
+</div></section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static_v 'obe/matrix.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,21 @@
+id,course_id,code,statement,bloom_domain,bloom_level,version,status
+CP1-1,MK1,CPMK-1,Menganalisis prinsip Pemrograman,Cognitive,4,1,Active
+CP1-2,MK1,CPMK-2,Menghasilkan dan mengevaluasi solusi Pemrograman,Cognitive,6,1,Active
+CP2-1,MK2,CPMK-1,Menganalisis prinsip Struktur Data,Cognitive,4,1,Active
+CP2-2,MK2,CPMK-2,Menghasilkan dan mengevaluasi solusi Struktur Data,Cognitive,6,1,Active
+CP3-1,MK3,CPMK-1,Menganalisis prinsip Basis Data,Cognitive,4,1,Active
+CP3-2,MK3,CPMK-2,Menghasilkan dan mengevaluasi solusi Basis Data,Cognitive,6,1,Active
+CP4-1,MK4,CPMK-1,Menganalisis prinsip Rekayasa Perangkat Lunak,Cognitive,4,1,Active
+CP4-2,MK4,CPMK-2,Menghasilkan dan mengevaluasi solusi Rekayasa Perangkat Lunak,Cognitive,6,1,Active
+CP5-1,MK5,CPMK-1,Menganalisis prinsip Pembelajaran Mesin,Cognitive,4,1,Active
+CP5-2,MK5,CPMK-2,Menghasilkan dan mengevaluasi solusi Pembelajaran Mesin,Cognitive,6,1,Active
+CP6-1,MK6,CPMK-1,Menganalisis prinsip Jaringan Komputer,Cognitive,4,1,Active
+CP6-2,MK6,CPMK-2,Menghasilkan dan mengevaluasi solusi Jaringan Komputer,Cognitive,6,1,Active
+CP7-1,MK7,CPMK-1,Menganalisis prinsip Internet of Things,Cognitive,4,1,Active
+CP7-2,MK7,CPMK-2,Menghasilkan dan mengevaluasi solusi Internet of Things,Cognitive,6,1,Active
+CP8-1,MK8,CPMK-1,Menganalisis prinsip Visualisasi Data,Cognitive,4,1,Active
+CP8-2,MK8,CPMK-2,Menghasilkan dan mengevaluasi solusi Visualisasi Data,Cognitive,6,1,Active
+CP9-1,MK9,CPMK-1,Menganalisis prinsip Etika Profesi,Cognitive,4,1,Active
+CP9-2,MK9,CPMK-2,Menghasilkan dan mengevaluasi solusi Etika Profesi,Cognitive,6,1,Active
+CP10-1,MK10,CPMK-1,Menganalisis prinsip Proyek Integrasi,Cognitive,4,1,Active
+CP10-2,MK10,CPMK-2,Menghasilkan dan mengevaluasi solusi Proyek Integrasi,Cognitive,6,1,Active

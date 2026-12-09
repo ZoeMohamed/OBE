@@ -1,0 +1,89 @@
+@startuml 01-use-case
+' Diagram Use Case -- ICONIX langkah 1
+' Lingkup: rantai minimum pengukuran CPL (Kaprodi + Dosen Pengampu).
+' Peran lain menyusul sebagai perluasan, bukan bagian inti.
+' Render: java -jar plantuml.jar -Playout=smetana -tpng 01-use-case.puml
+!pragma layout smetana
+skinparam actorStyle awesome
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam ArrowFontSize 10
+skinparam usecase {
+  BackgroundColor #FBFCF7
+  BorderColor #7A8A5F
+}
+
+actor Kaprodi as KP
+actor "Dosen Pengampu" as DP
+actor Sistem as SYS <<system>>
+
+rectangle "Sistem Pengukuran CPL -- Lingkup Inti" {
+
+  package "1. Penyiapan kerangka kurikulum" as P1 {
+    usecase "UC-01\nKelola kurikulum" as UC01
+    usecase "UC-02\nKelola mata kuliah\nkurikulum" as UC02
+    usecase "UC-03\nKelola CPL" as UC03
+    usecase "UC-04\nPetakan CPL--mata kuliah\nbeserta bobot" as UC04
+  }
+
+  package "2. Pelaksanaan pembelajaran" as P2 {
+    usecase "UC-05\nSusun CPMK dan\npetakan ke CPL" as UC05
+    usecase "UC-06\nKelola asesmen dan\npetakan ke CPMK" as UC06
+    usecase "UC-07\nInput nilai (Draft)" as UC07
+    usecase "UC-08\nRilis nilai" as UC08
+  }
+
+  package "3. Pengukuran dan pembacaan" as P3 {
+    usecase "UC-09\nHitung capaian dan\nsimpan snapshot" as UC09
+    usecase "UC-10\nLihat capaian CPL" as UC10
+    usecase "UC-11\nTelusuri asal nilai CPL" as UC11
+  }
+}
+
+KP -- UC01
+KP -- UC02
+KP -- UC03
+KP -- UC04
+KP -- UC10
+KP -- UC11
+
+DP -- UC05
+DP -- UC06
+DP -- UC07
+DP -- UC08
+
+SYS -- UC09
+
+' Urutan ketergantungan: pangkal panah harus ada lebih dulu.
+UC01 ..> UC02 : <<precedes>>
+UC01 ..> UC03 : <<precedes>>
+UC02 ..> UC04 : <<precedes>>
+UC03 ..> UC04 : <<precedes>>
+UC04 ..> UC05 : <<precedes>>
+UC05 ..> UC06 : <<precedes>>
+UC06 ..> UC07 : <<precedes>>
+UC07 ..> UC08 : <<precedes>>
+UC08 ..> UC09 : <<precedes>>
+UC09 ..> UC10 : <<precedes>>
+UC09 ..> UC11 : <<precedes>>
+
+note bottom of UC04
+  Bobot bukan use case terpisah:
+  ia kolom CourseCplMap.contribution
+  pada baris pemetaan yang sama.
+end note
+
+note bottom of UC05
+  CpmkCplMap menunjuk ke BARIS pemetaan
+  milik Kaprodi, bukan langsung ke CPL.
+  Dosen Pengampu tidak dapat menciptakan
+  kombinasi CPL--mata kuliah baru.
+end note
+
+note bottom of UC09
+  Hanya nilai Released yang dipakai.
+  Snapshot disimpan agar hasil lama
+  tidak berubah saat pemetaan diperbarui.
+end note
+
+@enduml

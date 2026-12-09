@@ -1,0 +1,16 @@
+{
+  "JSONF1": {
+    "threshold": 70,
+    "target_percent": 75,
+    "missing_score_rule": "ExcludeIncompleteStudentOutcome",
+    "draft_rule": "ExcludeDraft",
+    "graduation_min_score": 60,
+    "graduation_credits": 25,
+    "score_normalization": "100 * raw_score / max_score",
+    "cpmk": "Weighted mean of mapped assessments; normalize course_weight * mapping_weight",
+    "cpl": "Weighted mean of mapped CPMK; normalize course_cpl_contribution * cpmk_cpl_contribution",
+    "class": "100 * students meeting threshold / valid students",
+    "validity": "All mapped assessments must have latest attempt Released; otherwise exclude entire student-outcome",
+    "note": "Synthetic two-semester curriculum; not a statutory degree requirement."
+  }
+}

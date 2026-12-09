@@ -1,0 +1,281 @@
+id,rps_cpmk_id,code,statement,bloom_domain,bloom_level
+SUB1-1-1,RC1-1,SUB-1-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB1-1-2,RC1-1,SUB-1-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB1-2-1,RC1-2,SUB-2-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB1-2-2,RC1-2,SUB-2-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB2-1-1,RC2-1,SUB-1-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB2-1-2,RC2-1,SUB-1-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB2-2-1,RC2-2,SUB-2-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB2-2-2,RC2-2,SUB-2-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB3-1-1,RC3-1,SUB-1-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB3-1-2,RC3-1,SUB-1-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB3-2-1,RC3-2,SUB-2-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB3-2-2,RC3-2,SUB-2-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB4-1-1,RC4-1,SUB-1-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB4-1-2,RC4-1,SUB-1-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB4-2-1,RC4-2,SUB-2-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB4-2-2,RC4-2,SUB-2-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB5-1-1,RC5-1,SUB-1-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB5-1-2,RC5-1,SUB-1-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB5-2-1,RC5-2,SUB-2-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB5-2-2,RC5-2,SUB-2-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB6-1-1,RC6-1,SUB-1-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB6-1-2,RC6-1,SUB-1-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB6-2-1,RC6-2,SUB-2-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB6-2-2,RC6-2,SUB-2-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB7-1-1,RC7-1,SUB-1-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB7-1-2,RC7-1,SUB-1-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB7-2-1,RC7-2,SUB-2-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB7-2-2,RC7-2,SUB-2-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB8-1-1,RC8-1,SUB-1-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB8-1-2,RC8-1,SUB-1-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB8-2-1,RC8-2,SUB-2-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB8-2-2,RC8-2,SUB-2-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB9-1-1,RC9-1,SUB-1-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB9-1-2,RC9-1,SUB-1-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB9-2-1,RC9-2,SUB-2-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB9-2-2,RC9-2,SUB-2-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB10-1-1,RC10-1,SUB-1-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB10-1-2,RC10-1,SUB-1-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB10-2-1,RC10-2,SUB-2-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB10-2-2,RC10-2,SUB-2-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB11-1-1,RC11-1,SUB-1-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB11-1-2,RC11-1,SUB-1-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB11-2-1,RC11-2,SUB-2-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB11-2-2,RC11-2,SUB-2-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB12-1-1,RC12-1,SUB-1-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB12-1-2,RC12-1,SUB-1-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB12-2-1,RC12-2,SUB-2-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB12-2-2,RC12-2,SUB-2-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB13-1-1,RC13-1,SUB-1-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB13-1-2,RC13-1,SUB-1-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB13-2-1,RC13-2,SUB-2-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB13-2-2,RC13-2,SUB-2-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB14-1-1,RC14-1,SUB-1-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB14-1-2,RC14-1,SUB-1-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB14-2-1,RC14-2,SUB-2-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB14-2-2,RC14-2,SUB-2-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB15-1-1,RC15-1,SUB-1-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB15-1-2,RC15-1,SUB-1-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB15-2-1,RC15-2,SUB-2-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB15-2-2,RC15-2,SUB-2-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB16-1-1,RC16-1,SUB-1-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB16-1-2,RC16-1,SUB-1-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB16-2-1,RC16-2,SUB-2-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB16-2-2,RC16-2,SUB-2-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB17-1-1,RC17-1,SUB-1-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB17-1-2,RC17-1,SUB-1-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB17-2-1,RC17-2,SUB-2-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB17-2-2,RC17-2,SUB-2-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB18-1-1,RC18-1,SUB-1-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB18-1-2,RC18-1,SUB-1-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB18-2-1,RC18-2,SUB-2-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB18-2-2,RC18-2,SUB-2-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB19-1-1,RC19-1,SUB-1-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB19-1-2,RC19-1,SUB-1-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB19-2-1,RC19-2,SUB-2-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB19-2-2,RC19-2,SUB-2-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB20-1-1,RC20-1,SUB-1-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB20-1-2,RC20-1,SUB-1-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB20-2-1,RC20-2,SUB-2-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB20-2-2,RC20-2,SUB-2-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB21-1-1,RC21-1,SUB-1-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB21-1-2,RC21-1,SUB-1-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB21-2-1,RC21-2,SUB-2-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB21-2-2,RC21-2,SUB-2-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB22-1-1,RC22-1,SUB-1-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB22-1-2,RC22-1,SUB-1-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB22-2-1,RC22-2,SUB-2-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB22-2-2,RC22-2,SUB-2-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB23-1-1,RC23-1,SUB-1-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB23-1-2,RC23-1,SUB-1-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB23-2-1,RC23-2,SUB-2-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB23-2-2,RC23-2,SUB-2-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB24-1-1,RC24-1,SUB-1-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB24-1-2,RC24-1,SUB-1-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB24-2-1,RC24-2,SUB-2-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB24-2-2,RC24-2,SUB-2-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB25-1-1,RC25-1,SUB-1-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB25-1-2,RC25-1,SUB-1-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB25-2-1,RC25-2,SUB-2-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB25-2-2,RC25-2,SUB-2-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB26-1-1,RC26-1,SUB-1-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB26-1-2,RC26-1,SUB-1-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB26-2-1,RC26-2,SUB-2-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB26-2-2,RC26-2,SUB-2-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB27-1-1,RC27-1,SUB-1-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB27-1-2,RC27-1,SUB-1-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB27-2-1,RC27-2,SUB-2-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB27-2-2,RC27-2,SUB-2-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB28-1-1,RC28-1,SUB-1-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB28-1-2,RC28-1,SUB-1-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB28-2-1,RC28-2,SUB-2-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB28-2-2,RC28-2,SUB-2-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB29-1-1,RC29-1,SUB-1-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB29-1-2,RC29-1,SUB-1-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB29-2-1,RC29-2,SUB-2-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB29-2-2,RC29-2,SUB-2-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB30-1-1,RC30-1,SUB-1-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB30-1-2,RC30-1,SUB-1-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB30-2-1,RC30-2,SUB-2-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB30-2-2,RC30-2,SUB-2-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB31-1-1,RC31-1,SUB-1-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB31-1-2,RC31-1,SUB-1-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB31-2-1,RC31-2,SUB-2-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB31-2-2,RC31-2,SUB-2-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB32-1-1,RC32-1,SUB-1-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB32-1-2,RC32-1,SUB-1-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB32-2-1,RC32-2,SUB-2-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB32-2-2,RC32-2,SUB-2-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB33-1-1,RC33-1,SUB-1-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB33-1-2,RC33-1,SUB-1-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB33-2-1,RC33-2,SUB-2-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB33-2-2,RC33-2,SUB-2-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB34-1-1,RC34-1,SUB-1-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB34-1-2,RC34-1,SUB-1-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB34-2-1,RC34-2,SUB-2-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB34-2-2,RC34-2,SUB-2-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB35-1-1,RC35-1,SUB-1-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB35-1-2,RC35-1,SUB-1-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB35-2-1,RC35-2,SUB-2-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB35-2-2,RC35-2,SUB-2-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB36-1-1,RC36-1,SUB-1-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB36-1-2,RC36-1,SUB-1-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB36-2-1,RC36-2,SUB-2-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB36-2-2,RC36-2,SUB-2-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB37-1-1,RC37-1,SUB-1-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB37-1-2,RC37-1,SUB-1-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB37-2-1,RC37-2,SUB-2-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB37-2-2,RC37-2,SUB-2-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB38-1-1,RC38-1,SUB-1-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB38-1-2,RC38-1,SUB-1-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB38-2-1,RC38-2,SUB-2-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB38-2-2,RC38-2,SUB-2-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB39-1-1,RC39-1,SUB-1-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB39-1-2,RC39-1,SUB-1-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB39-2-1,RC39-2,SUB-2-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB39-2-2,RC39-2,SUB-2-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB40-1-1,RC40-1,SUB-1-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB40-1-2,RC40-1,SUB-1-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB40-2-1,RC40-2,SUB-2-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB40-2-2,RC40-2,SUB-2-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB41-1-1,RC41-1,SUB-1-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB41-1-2,RC41-1,SUB-1-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB41-2-1,RC41-2,SUB-2-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB41-2-2,RC41-2,SUB-2-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB42-1-1,RC42-1,SUB-1-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB42-1-2,RC42-1,SUB-1-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB42-2-1,RC42-2,SUB-2-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB42-2-2,RC42-2,SUB-2-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB43-1-1,RC43-1,SUB-1-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB43-1-2,RC43-1,SUB-1-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB43-2-1,RC43-2,SUB-2-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB43-2-2,RC43-2,SUB-2-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB44-1-1,RC44-1,SUB-1-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB44-1-2,RC44-1,SUB-1-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB44-2-1,RC44-2,SUB-2-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB44-2-2,RC44-2,SUB-2-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB45-1-1,RC45-1,SUB-1-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB45-1-2,RC45-1,SUB-1-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB45-2-1,RC45-2,SUB-2-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB45-2-2,RC45-2,SUB-2-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB46-1-1,RC46-1,SUB-1-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB46-1-2,RC46-1,SUB-1-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB46-2-1,RC46-2,SUB-2-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB46-2-2,RC46-2,SUB-2-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB47-1-1,RC47-1,SUB-1-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB47-1-2,RC47-1,SUB-1-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB47-2-1,RC47-2,SUB-2-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB47-2-2,RC47-2,SUB-2-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB48-1-1,RC48-1,SUB-1-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB48-1-2,RC48-1,SUB-1-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB48-2-1,RC48-2,SUB-2-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB48-2-2,RC48-2,SUB-2-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB49-1-1,RC49-1,SUB-1-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB49-1-2,RC49-1,SUB-1-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB49-2-1,RC49-2,SUB-2-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB49-2-2,RC49-2,SUB-2-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB50-1-1,RC50-1,SUB-1-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB50-1-2,RC50-1,SUB-1-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB50-2-1,RC50-2,SUB-2-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB50-2-2,RC50-2,SUB-2-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB51-1-1,RC51-1,SUB-1-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB51-1-2,RC51-1,SUB-1-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB51-2-1,RC51-2,SUB-2-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB51-2-2,RC51-2,SUB-2-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB52-1-1,RC52-1,SUB-1-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB52-1-2,RC52-1,SUB-1-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB52-2-1,RC52-2,SUB-2-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB52-2-2,RC52-2,SUB-2-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB53-1-1,RC53-1,SUB-1-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB53-1-2,RC53-1,SUB-1-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB53-2-1,RC53-2,SUB-2-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB53-2-2,RC53-2,SUB-2-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB54-1-1,RC54-1,SUB-1-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB54-1-2,RC54-1,SUB-1-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB54-2-1,RC54-2,SUB-2-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB54-2-2,RC54-2,SUB-2-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB55-1-1,RC55-1,SUB-1-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB55-1-2,RC55-1,SUB-1-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB55-2-1,RC55-2,SUB-2-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB55-2-2,RC55-2,SUB-2-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB56-1-1,RC56-1,SUB-1-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB56-1-2,RC56-1,SUB-1-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB56-2-1,RC56-2,SUB-2-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB56-2-2,RC56-2,SUB-2-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB57-1-1,RC57-1,SUB-1-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB57-1-2,RC57-1,SUB-1-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB57-2-1,RC57-2,SUB-2-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB57-2-2,RC57-2,SUB-2-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB58-1-1,RC58-1,SUB-1-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB58-1-2,RC58-1,SUB-1-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB58-2-1,RC58-2,SUB-2-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB58-2-2,RC58-2,SUB-2-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB59-1-1,RC59-1,SUB-1-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB59-1-2,RC59-1,SUB-1-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB59-2-1,RC59-2,SUB-2-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB59-2-2,RC59-2,SUB-2-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB60-1-1,RC60-1,SUB-1-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB60-1-2,RC60-1,SUB-1-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB60-2-1,RC60-2,SUB-2-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB60-2-2,RC60-2,SUB-2-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB61-1-1,RC61-1,SUB-1-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB61-1-2,RC61-1,SUB-1-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB61-2-1,RC61-2,SUB-2-1,Pemrograman: menjelaskan konsep,Cognitive,4
+SUB61-2-2,RC61-2,SUB-2-2,Pemrograman: menerapkan pada kasus,Cognitive,5
+SUB62-1-1,RC62-1,SUB-1-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB62-1-2,RC62-1,SUB-1-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB62-2-1,RC62-2,SUB-2-1,Struktur Data: menjelaskan konsep,Cognitive,4
+SUB62-2-2,RC62-2,SUB-2-2,Struktur Data: menerapkan pada kasus,Cognitive,5
+SUB63-1-1,RC63-1,SUB-1-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB63-1-2,RC63-1,SUB-1-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB63-2-1,RC63-2,SUB-2-1,Basis Data: menjelaskan konsep,Cognitive,4
+SUB63-2-2,RC63-2,SUB-2-2,Basis Data: menerapkan pada kasus,Cognitive,5
+SUB64-1-1,RC64-1,SUB-1-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB64-1-2,RC64-1,SUB-1-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB64-2-1,RC64-2,SUB-2-1,Rekayasa Perangkat Lunak: menjelaskan konsep,Cognitive,4
+SUB64-2-2,RC64-2,SUB-2-2,Rekayasa Perangkat Lunak: menerapkan pada kasus,Cognitive,5
+SUB65-1-1,RC65-1,SUB-1-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB65-1-2,RC65-1,SUB-1-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB65-2-1,RC65-2,SUB-2-1,Pembelajaran Mesin: menjelaskan konsep,Cognitive,4
+SUB65-2-2,RC65-2,SUB-2-2,Pembelajaran Mesin: menerapkan pada kasus,Cognitive,5
+SUB66-1-1,RC66-1,SUB-1-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB66-1-2,RC66-1,SUB-1-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB66-2-1,RC66-2,SUB-2-1,Jaringan Komputer: menjelaskan konsep,Cognitive,4
+SUB66-2-2,RC66-2,SUB-2-2,Jaringan Komputer: menerapkan pada kasus,Cognitive,5
+SUB67-1-1,RC67-1,SUB-1-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB67-1-2,RC67-1,SUB-1-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB67-2-1,RC67-2,SUB-2-1,Internet of Things: menjelaskan konsep,Cognitive,4
+SUB67-2-2,RC67-2,SUB-2-2,Internet of Things: menerapkan pada kasus,Cognitive,5
+SUB68-1-1,RC68-1,SUB-1-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB68-1-2,RC68-1,SUB-1-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB68-2-1,RC68-2,SUB-2-1,Visualisasi Data: menjelaskan konsep,Cognitive,4
+SUB68-2-2,RC68-2,SUB-2-2,Visualisasi Data: menerapkan pada kasus,Cognitive,5
+SUB69-1-1,RC69-1,SUB-1-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB69-1-2,RC69-1,SUB-1-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB69-2-1,RC69-2,SUB-2-1,Etika Profesi: menjelaskan konsep,Cognitive,4
+SUB69-2-2,RC69-2,SUB-2-2,Etika Profesi: menerapkan pada kasus,Cognitive,5
+SUB70-1-1,RC70-1,SUB-1-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB70-1-2,RC70-1,SUB-1-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5
+SUB70-2-1,RC70-2,SUB-2-1,Proyek Integrasi: menjelaskan konsep,Cognitive,4
+SUB70-2-2,RC70-2,SUB-2-2,Proyek Integrasi: menerapkan pada kasus,Cognitive,5

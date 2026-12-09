@@ -1,0 +1,136 @@
+<section class="filter-panel" aria-label="Filter dashboard">
+  <div class="filter-heading"><div><strong>Ruang analisis</strong><span>Pilih konteks sebelum membaca radar</span></div><a class="reset-link" href="{{ request.path }}">Reset</a></div>
+  {% if requires_cohort %}<div class="filter-required-note" role="status"><p>Pilih angkatan dulu, filter lain menyusul.</p></div>{% endif %}
+  <form class="filter-form-v2" method="get"{% if requires_cohort %} data-requires-cohort="1"{% endif %}>
+    {% if data_sources|length > 1 %}
+    <div class="source-picker">
+      <span class="seg-label">Dataset</span>
+      <select name="source" data-autosubmit>
+        {% for src in data_sources %}<option value="{{ src.id }}" {% if selected.source == src.id %}selected{% endif %}>{{ src.label }}</option>{% endfor %}
+      </select>
+      <small>Berganti dataset langsung memuat ulang seluruh angka{% if requires_cohort %}, termasuk daftar angkatan yang tersedia{% endif %}.</small>
+    </div>
+    {% endif %}
+
+    <div class="filter-toggles">
+      <div class="seg-group">
+        <span class="seg-label">Rentang waktu</span>
+        <div class="seg" role="radiogroup" aria-label="Rentang waktu">
+          <label><input type="radio" name="mode" value="period" data-toggle="mode" {% if selected.mode == 'period' %}checked{% endif %} {% if requires_cohort %}disabled{% endif %}><span>Per periode</span></label>
+          <label><input type="radio" name="mode" value="cumulative" data-toggle="mode" {% if selected.mode == 'cumulative' %}checked{% endif %} {% if requires_cohort %}disabled{% endif %}><span>Kumulatif</span></label>
+        </div>
+      </div>
+      <div class="seg-group">
+        <span class="seg-label">Kelompokkan menurut</span>
+        <div class="seg" role="radiogroup" aria-label="Kelompokkan menurut">
+          <label><input type="radio" name="scope" value="cohort" data-toggle="scope" {% if selected.scope == 'cohort' %}checked{% endif %} {% if requires_cohort %}disabled{% endif %}><span>Angkatan</span></label>
+          <label><input type="radio" name="scope" value="curriculum" data-toggle="scope" {% if selected.scope == 'curriculum' %}checked{% endif %} {% if requires_cohort %}disabled{% endif %}><span>Kurikulum</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="filter-fields">
+      {% if selected.period_enabled %}<label data-when-mode="period" data-period-field{% if selected.semester %} hidden{% endif %}><span>Periode</span>
+        <select name="period" {% if requires_cohort %}disabled{% endif %}><option value="">Pilih periode</option>{% for item in periods %}<option value="{{ item.obj.id }}" {% if selected.period == item.obj.id %}selected{% endif %}>{{ item.obj.code }}{% if not item.available %} — kosong{% endif %}</option>{% endfor %}</select>
+      </label>{% endif %}
+      <div class="filter-inline-note" data-semester-note{% if not selected.semester or not selected.period_enabled %} hidden{% endif %}>
+        <span>≡</span><p>Filter <b>Periode</b> dinonaktifkan: rentang waktu sedang diatur lewat <b>Semester</b>.</p>
+      </div>
+      <div class="filter-inline-note" data-when-mode="cumulative">
+        <span>∑</span><p>{% if selected.semester %}Semester 1 s/d <b>Semester {{ selected.semester }}</b> digabung.{% else %}Semua semester sejak angkatan masuk sampai <b>{{ cumulative_to|default:"hari ini" }}</b> digabung.{% endif %}</p>
+      </div>
+      <label class="filter-step-first"><span>Angkatan</span>
+        <select name="cohort" required autofocus><option value="">Pilih angkatan terlebih dahulu</option>{% for item in cohorts %}<option value="{{ item.obj.id }}" {% if selected.cohort == item.obj.id %}selected{% endif %}>{{ item.obj.entry_year }} · {{ item.obj.program.code }}{% if not item.available %} — kosong{% endif %}</option>{% endfor %}</select>
+      </label>
+      <label data-when-scope="curriculum"><span>Kurikulum</span>
+        <select name="curriculum" {% if requires_cohort %}disabled{% endif %}><option value="">Semua kurikulum</option>{% for item in curriculums %}<option value="{{ item.obj.id }}" {% if selected.curriculum == item.obj.id %}selected{% endif %}>{{ item.obj.code }} · v{{ item.obj.version }}{% if not item.available %} — kosong{% endif %}</option>{% endfor %}</select>
+      </label>
+      {% if semester_options and selected.semester_enabled %}
+      <label><span>Semester</span>
+        <select name="semester" {% if requires_cohort %}disabled{% endif %}>
+          <option value="">Semua semester</option>
+          {% for n in semester_options %}<option value="{{ n }}" {% if selected.semester == n|stringformat:"s" %}selected{% endif %}>Semester {{ n }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="akm-toggle"><span>Akumulasi</span>
+        <span class="akm-box">
+          <input type="checkbox" name="akm" value="1" {% if selected.akm %}checked{% endif %} {% if requires_cohort or not selected.semester %}disabled{% endif %}>
+          <b>Semester 1 s/d terpilih</b>
+        </span>
+      </label>
+      {% endif %}
+      <label><span>Mata kuliah</span>
+        <select name="course" {% if requires_cohort %}disabled{% endif %}><option value="">Semua mata kuliah</option>{% for item in courses %}<option value="{{ item.obj.id }}" {% if selected.course == item.obj.id %}selected{% endif %}>{{ item.obj.code }} · {{ item.obj.name }}{% if not item.available %} — kosong{% endif %}</option>{% endfor %}</select>
+      </label>
+      <button class="filter-submit" type="submit" {% if requires_cohort %}disabled{% endif %}>Terapkan <span>→</span></button>
+    </div>
+  </form>
+  <script>
+    (function () {
+      const form = document.querySelector('.filter-form-v2');
+      if (!form) return;
+      // Sembunyikan field yang tidak berlaku untuk mode/scope terpilih.
+      // Selama angkatan belum dipilih, seluruh filter turunan tetap terkunci:
+      // sync() hanya boleh menyembunyikan/menampilkan, tidak membuka kunci.
+      const gated = form.hasAttribute('data-requires-cohort');
+      // Semester dan Periode adalah dua kendali waktu yang saling
+      // menggantikan: begitu semester dipilih, Periode disingkirkan supaya
+      // tidak ada dua sumber kebenaran untuk rentang yang sama.
+      function syncSemester() {
+        const smt = form.querySelector('[name="semester"]');
+        const akm = form.querySelector('[name="akm"]');
+        const aktif = !!(smt && smt.value);
+        form.querySelectorAll('[data-period-field]').forEach(function (el) {
+          el.hidden = aktif;
+          el.querySelectorAll('select').forEach(function (s) { s.disabled = gated || aktif; });
+        });
+        form.querySelectorAll('[data-semester-note]').forEach(function (el) {
+          el.hidden = !aktif || !form.querySelector('[data-period-field]');
+        });
+        // Akumulasi tanpa semester tidak punya batas atas, jadi dikunci.
+        if (akm) {
+          akm.disabled = gated || !aktif;
+          if (!aktif) akm.checked = false;
+        }
+      }
+      function sync() {
+        ['mode', 'scope'].forEach(function (name) {
+          const picked = form.querySelector('[data-toggle="' + name + '"]:checked');
+          if (!picked) return;
+          form.querySelectorAll('[data-when-' + name + ']').forEach(function (el) {
+            const show = el.getAttribute('data-when-' + name) === picked.value;
+            el.hidden = !show;
+            el.querySelectorAll('select').forEach(function (s) { s.disabled = gated || !show; });
+          });
+        });
+        // Jalankan paling akhir. Field Periode juga punya data-when-mode,
+        // sehingga sinkronisasi mode dapat membukanya lagi; Semester harus
+        // menjadi keputusan terakhir karena kedua filter waktu saling ganti.
+        syncSemester();
+      }
+      form.addEventListener('change', function (event) {
+        if (event.target.dataset.toggle) sync();
+        if (event.target.name === 'semester') syncSemester();
+        // Angkatan adalah konteks wajib: setelah dipilih, muat data dari DB
+        // segera agar pilihan di layar tidak berhenti sebagai state lokal.
+        if (event.target.name === 'cohort' && event.target.value) form.submit();
+        // Ganti dataset = konteks berbeda total, jadi langsung dimuat ulang
+        // tanpa menunggu tombol Terapkan.
+        if (event.target.hasAttribute('data-autosubmit')) {
+          // Dataset baru memiliki daftar angkatan/periode/MK sendiri. Jangan
+          // kirim pilihan lama ke sumber baru karena kombinasi stale itu
+          // terlihat seperti "data hilang". Setelah reload, pengguna memilih
+          // angkatan yang memang tersedia pada dataset baru.
+          ['cohort', 'period', 'curriculum', 'semester', 'course'].forEach(function (name) {
+            const field = form.querySelector('[name="' + name + '"]');
+            if (field) field.value = '';
+          });
+          const akmField = form.querySelector('[name="akm"]');
+          if (akmField) akmField.checked = false;
+          form.submit();
+        }
+      });
+      sync();
+    })();
+  </script>
+</section>

@@ -1,0 +1,7 @@
+id,curriculum_id,code,name
+BK1,CUR1,BK-01,Dasar komputasi
+BK2,CUR1,BK-02,Rekayasa sistem
+BK3,CUR1,BK-03,Data dan kecerdasan buatan
+BK4,CUR2,BK-01,Dasar komputasi
+BK5,CUR2,BK-02,Rekayasa sistem
+BK6,CUR2,BK-03,Data dan kecerdasan buatan

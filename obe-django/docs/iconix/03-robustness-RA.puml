@@ -1,0 +1,38 @@
+@startuml 03-robustness-RA
+' Robustness diagram R-A -- pola "membuat entitas mandiri"
+' Mewakili: K-01 (kurikulum), K-02 (mata kuliah), K-04 (CPL)
+' Contoh yang digambar: K-01 membuat kurikulum
+!pragma layout smetana
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultTextAlignment center
+
+actor Kaprodi as KP
+
+boundary "Form Tambah\nKurikulum" as B1
+boundary "Daftar Kurikulum" as B2
+
+control "Validasi isian\nDomainForm.clean" as C1
+control "Periksa aturan model\nfull_clean" as C2
+control "Simpan\nsave_model" as C3
+
+entity "Program" as E0
+entity "Curriculum" as E1
+
+KP --> B1 : isi kode, versi,\nanggaran poin
+B1 --> C1 : kirim isian
+C1 --> E0 : pastikan program\nstudi ada
+C1 --> C2 : isian lengkap
+C2 --> E1 : cek aturan model
+C2 --> C3 : lolos
+C3 --> E1 : simpan baris baru
+C3 --> B2 : tampilkan hasil
+B2 --> KP : konfirmasi
+
+note bottom of E1
+  K-02 mengganti entity ini
+  dengan Course, K-04 dengan Cpl.
+  Alurnya sama persis.
+end note
+
+@enduml

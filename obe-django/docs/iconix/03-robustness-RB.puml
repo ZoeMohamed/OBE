@@ -1,0 +1,53 @@
+@startuml 03-robustness-RB
+' Robustness diagram R-B -- pola "membuat relasi"
+' Mewakili: K-03 (MK ke kurikulum), K-05 (bobot CPL)
+' Contoh yang digambar: K-05 memberi bobot CPL
+!pragma layout smetana
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultTextAlignment center
+
+actor Kaprodi as KP
+
+boundary "Form Bobot\nCPL--Mata Kuliah" as B1
+boundary "Daftar Bobot" as B2
+
+control "Validasi isian\nDomainForm.clean" as C1
+control "Periksa aturan model\nfull_clean" as C2
+control "Simpan\nsave_model" as C3
+control "Terapkan persetujuan" as C4
+
+entity "CurriculumCourse" as E1
+entity "Cpl" as E2
+entity "CourseCplMap" as E3
+
+KP --> B1 : pilih mata kuliah,\npilih CPL, isi bobot
+B1 --> C1 : kirim isian
+C1 --> E1 : pastikan mata kuliah\nkurikulum ada
+C1 --> E2 : pastikan CPL ada
+C1 --> C2 : isian lengkap
+C2 --> E3 : cek bobot > 0\ncek pasangan belum dipakai\npada versi ini
+C2 --> C3 : lolos
+C3 --> E3 : simpan, status = Draft
+C3 --> B2 : tampilkan hasil
+B2 --> KP : konfirmasi
+
+KP --> B2 : ubah status\nmenjadi Approved
+B2 --> C4 : minta persetujuan
+C4 --> E3 : status = Approved
+
+note bottom of C4 #FFF3CD
+  Pintu satu arah: setelah Approved
+  barisnya beku dan tidak dapat
+  diubah maupun dibatalkan.
+  Tidak ada jalur koreksi.
+end note
+
+note right of E3
+  Hanya baris Approved yang
+  dibaca saat menghitung.
+  K-03 memakai pola sama tanpa
+  bobot dan tanpa persetujuan.
+end note
+
+@enduml

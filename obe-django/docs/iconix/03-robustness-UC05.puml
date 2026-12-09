@@ -1,0 +1,64 @@
+@startuml 03-robustness-UC05
+' Robustness diagram -- ICONIX langkah 2
+' Use case: Kaprodi memberi bobot CPL pada mata kuliah
+' Aturan sambungan mengikuti Entity-Control-Boundary:
+'   aktor   <-> boundary saja
+'   boundary<-> aktor dan control saja
+'   control <-> boundary, entity, dan control lain
+'   entity  <-> control dan entity lain
+!pragma layout smetana
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultTextAlignment center
+
+actor "Kaprodi" as KP
+
+boundary "Form Bobot\nCPL--Mata Kuliah" as B1
+boundary "Daftar Bobot\n(hasil simpan)" as B2
+
+control "Validasi isian\n(DomainForm.clean)" as C1
+control "Periksa aturan model\n(full_clean)" as C2
+control "Simpan pemetaan\n(save_model)" as C3
+control "Terapkan persetujuan\n(status -> Approved)" as C4
+
+entity "CourseCplMap" as E1
+entity "CurriculumCourse" as E2
+entity "Cpl" as E3
+
+KP --> B1 : memilih mata kuliah,\nCPL, dan mengisi bobot
+B1 --> C1 : kirim isian
+C1 --> E2 : pastikan mata kuliah\nkurikulum ada
+C1 --> E3 : pastikan CPL ada
+C1 --> C2 : isian lengkap
+C2 --> E1 : cek bobot > 0\ncek pasangan belum terpakai\npada versi ini
+C2 --> C3 : lolos aturan
+C3 --> E1 : simpan baris baru\nstatus = Draft
+C3 --> B2 : tampilkan hasil
+B2 --> KP : konfirmasi tersimpan
+
+KP --> B2 : menyetujui pemetaan
+B2 --> C4 : minta persetujuan
+C4 --> E1 : ubah status\nmenjadi Approved
+
+note right of C2
+  Aturan yang benar-benar ada di kode:
+  CheckConstraint contribution > 0
+  unique_together
+  (curriculum_course, cpl, version)
+end note
+
+note bottom of E1
+  Hanya baris berstatus Approved
+  yang dibaca saat menghitung
+  (services.py:253)
+end note
+
+note left of B1 #FFF3CD
+  TEMUAN: boundary ini belum ada
+  sebagai halaman tersendiri.
+  Saat ini perannya dijalankan
+  Django Admin, yang hanya dapat
+  diakses superuser -- bukan Kaprodi.
+end note
+
+@enduml

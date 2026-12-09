@@ -1,0 +1,3 @@
+id,cqi_id,followup_achievement_id,evidence_id,verifier_id,result,note,verified_at
+VER1,CQI1,ACH11CPL3CLASS,EV-ACT1,U03,Effective,Target tercapai pada kelas periode berikut; perbandingan antarangkatan,2022-02-04T09:00:00Z
+VER2,CQI2,ACH11CP1-2CLASS,EV-ACT2,U03,Effective,Target tercapai pada kelas periode berikut; perbandingan antarangkatan,2022-02-04T09:00:00Z

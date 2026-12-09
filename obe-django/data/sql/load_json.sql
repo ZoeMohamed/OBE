@@ -1,0 +1,15 @@
+SET search_path TO obe_dummy;
+UPDATE json_document SET body = '{"class":"100 * students meeting threshold / valid students","cpl":"Weighted mean of mapped CPMK; normalize course_cpl_contribution * cpmk_cpl_contribution","cpmk":"Weighted mean of mapped assessments; normalize course_weight * mapping_weight","draft_rule":"ExcludeDraft","graduation_credits":25,"graduation_min_score":60,"missing_score_rule":"ExcludeIncompleteStudentOutcome","note":"Synthetic two-semester curriculum; not a statutory degree requirement.","score_normalization":"100 * raw_score / max_score","target_percent":75,"threshold":70,"validity":"All mapped assessments must have latest attempt Released; otherwise exclude entire student-outcome"}'::jsonb WHERE id = 'JSONF1';
+UPDATE json_document SET body = '{"rps_id":"RPS61","synthetic":true,"task":"Review keselarasan RPS"}'::jsonb WHERE id = 'AIN1';
+UPDATE json_document SET body = '{"recommendations":[{"rationale":"Meningkatkan keselarasan tugas dengan CPMK.","text":"Tambahkan contoh kasus dan kriteria evaluasi terukur."}],"synthetic":true}'::jsonb WHERE id = 'AOUT1';
+UPDATE json_document SET body = '{"after":{"decision":"Accepted"},"before":{"decision":"Pending"},"note":"Simulasi review; belum diterapkan otomatis"}'::jsonb WHERE id = 'AUDJSON1';
+UPDATE json_document SET body = '{"rps_id":"RPS61","synthetic":true,"task":"Review keselarasan RPS"}'::jsonb WHERE id = 'AIN2';
+UPDATE json_document SET body = '{"recommendations":[{"rationale":"Meningkatkan keselarasan tugas dengan CPMK.","text":"Tambahkan contoh kasus dan kriteria evaluasi terukur."}],"synthetic":true}'::jsonb WHERE id = 'AOUT2';
+UPDATE json_document SET body = '{"after":{"decision":"Edited"},"before":{"decision":"Pending"},"note":"Simulasi review; belum diterapkan otomatis"}'::jsonb WHERE id = 'AUDJSON2';
+UPDATE json_document SET body = '{"rps_id":"RPS61","synthetic":true,"task":"Review keselarasan RPS"}'::jsonb WHERE id = 'AIN3';
+UPDATE json_document SET body = '{"recommendations":[{"rationale":"Meningkatkan keselarasan tugas dengan CPMK.","text":"Tambahkan contoh kasus dan kriteria evaluasi terukur."}],"synthetic":true}'::jsonb WHERE id = 'AOUT3';
+UPDATE json_document SET body = '{"after":{"decision":"Rejected"},"before":{"decision":"Pending"},"note":"Simulasi review; belum diterapkan otomatis"}'::jsonb WHERE id = 'AUDJSON3';
+UPDATE json_document SET body = '{"rps_id":"RPS61","synthetic":true,"task":"Review keselarasan RPS"}'::jsonb WHERE id = 'AIN4';
+UPDATE json_document SET body = '{"recommendations":[{"rationale":"Meningkatkan keselarasan tugas dengan CPMK.","text":"Tambahkan contoh kasus dan kriteria evaluasi terukur."}],"synthetic":true}'::jsonb WHERE id = 'AOUT4';
+UPDATE json_document SET body = '{"after":{"decision":"Pending"},"before":{"decision":"Pending"},"note":"Simulasi review; belum diterapkan otomatis"}'::jsonb WHERE id = 'AUDJSON4';
+ALTER TABLE json_document ALTER COLUMN body SET NOT NULL;

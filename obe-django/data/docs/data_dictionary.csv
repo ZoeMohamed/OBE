@@ -1,0 +1,341 @@
+table,column,sql_type,nullable,primary_key,references,meaning
+program,id,TEXT,false,true,,ID stabil program
+program,code,TEXT,false,false,,code
+program,name,TEXT,false,false,,name
+app_user,id,TEXT,false,true,,ID stabil app_user
+app_user,name,TEXT,false,false,,name
+app_user,email,TEXT,false,false,,email
+app_user,status,TEXT,false,false,,status
+role,id,TEXT,false,true,,ID stabil role
+role,code,TEXT,false,false,,code
+role,name,TEXT,false,false,,name
+period,id,TEXT,false,true,,ID stabil period
+period,code,TEXT,false,false,,code
+period,starts_on,DATE,false,false,,starts on
+period,ends_on,DATE,false,false,,ends on
+period,closed_at,TIMESTAMPTZ,true,false,,closed at
+json_document,id,TEXT,false,true,,ID stabil json_document
+json_document,kind,TEXT,false,false,,kind
+json_document,json_file,TEXT,false,false,,json file
+json_document,json_key,TEXT,false,false,,json key
+json_document,sha256,TEXT,false,false,,sha256
+ai_prompt,id,TEXT,false,true,,ID stabil ai_prompt
+ai_prompt,feature,TEXT,false,false,,feature
+ai_prompt,version,INTEGER,false,false,,version
+ai_prompt,instruction,TEXT,false,false,,instruction
+user_role,id,TEXT,false,true,,ID stabil user_role
+user_role,user_id,TEXT,false,false,app_user.id,Referensi app_user
+user_role,role_id,TEXT,false,false,role.id,Referensi role
+user_role,program_id,TEXT,false,false,program.id,Referensi program
+session,id,TEXT,false,true,,ID stabil session
+session,user_id,TEXT,false,false,app_user.id,Referensi app_user
+session,token_hash,TEXT,false,false,,token hash
+session,expires_at,TIMESTAMPTZ,false,false,,expires at
+session,revoked_at,TIMESTAMPTZ,true,false,,revoked at
+curriculum,id,TEXT,false,true,,ID stabil curriculum
+curriculum,program_id,TEXT,false,false,program.id,Referensi program
+curriculum,code,TEXT,false,false,,code
+curriculum,version,INTEGER,false,false,,version
+curriculum,status,TEXT,false,false,,status
+curriculum,owner_id,TEXT,false,false,app_user.id,Referensi app_user
+curriculum,approved_at,TIMESTAMPTZ,true,false,,approved at
+course,id,TEXT,false,true,,ID stabil course
+course,program_id,TEXT,false,false,program.id,Referensi program
+course,code,TEXT,false,false,,code
+course,name,TEXT,false,false,,name
+course,credits,INTEGER,false,false,,credits
+formula_policy,id,TEXT,false,true,,ID stabil formula_policy
+formula_policy,program_id,TEXT,false,false,program.id,Referensi program
+formula_policy,code,TEXT,false,false,,code
+formula_policy,version,INTEGER,false,false,,version
+formula_policy,threshold,NUMERIC,false,false,,threshold
+formula_policy,target_percent,NUMERIC,false,false,,target percent
+formula_policy,missing_score_rule,TEXT,false,false,,missing score rule
+formula_policy,draft_rule,TEXT,false,false,,draft rule
+formula_policy,parameters_id,TEXT,false,false,json_document.id,Referensi json_document
+formula_policy,effective_from,DATE,false,false,,effective from
+ai_suggestion,id,TEXT,false,true,,ID stabil ai_suggestion
+ai_suggestion,prompt_id,TEXT,false,false,ai_prompt.id,Referensi ai_prompt
+ai_suggestion,requested_by,TEXT,false,false,app_user.id,Referensi app_user
+ai_suggestion,provider,TEXT,false,false,,provider
+ai_suggestion,model_id,TEXT,false,false,,model id
+ai_suggestion,input_id,TEXT,false,false,json_document.id,Referensi json_document
+ai_suggestion,output_id,TEXT,false,false,json_document.id,Referensi json_document
+ai_suggestion,decision,TEXT,false,false,,decision
+ai_suggestion,decided_by,TEXT,true,false,app_user.id,Referensi app_user
+ai_suggestion,requested_at,TIMESTAMPTZ,false,false,,requested at
+ai_suggestion,decided_at,TIMESTAMPTZ,true,false,,decided at
+ai_suggestion,applied_at,TIMESTAMPTZ,true,false,,applied at
+cohort,id,TEXT,false,true,,ID stabil cohort
+cohort,program_id,TEXT,false,false,program.id,Referensi program
+cohort,curriculum_id,TEXT,false,false,curriculum.id,Referensi curriculum
+cohort,entry_year,INTEGER,false,false,,entry year
+cohort,status,TEXT,false,false,,status
+graduate_profile,id,TEXT,false,true,,ID stabil graduate_profile
+graduate_profile,curriculum_id,TEXT,false,false,curriculum.id,Referensi curriculum
+graduate_profile,code,TEXT,false,false,,code
+graduate_profile,statement,TEXT,false,false,,statement
+cpl,id,TEXT,false,true,,ID stabil cpl
+cpl,curriculum_id,TEXT,false,false,curriculum.id,Referensi curriculum
+cpl,code,TEXT,false,false,,code
+cpl,statement,TEXT,false,false,,statement
+cpl,version,INTEGER,false,false,,version
+cpl,status,TEXT,false,false,,status
+cpl,owner_id,TEXT,false,false,app_user.id,Referensi app_user
+knowledge_area,id,TEXT,false,true,,ID stabil knowledge_area
+knowledge_area,curriculum_id,TEXT,false,false,curriculum.id,Referensi curriculum
+knowledge_area,code,TEXT,false,false,,code
+knowledge_area,name,TEXT,false,false,,name
+curriculum_course,id,TEXT,false,true,,ID stabil curriculum_course
+curriculum_course,curriculum_id,TEXT,false,false,curriculum.id,Referensi curriculum
+curriculum_course,course_id,TEXT,false,false,course.id,Referensi course
+curriculum_course,semester,INTEGER,false,false,,semester
+cpmk,id,TEXT,false,true,,ID stabil cpmk
+cpmk,course_id,TEXT,false,false,course.id,Referensi course
+cpmk,code,TEXT,false,false,,code
+cpmk,statement,TEXT,false,false,,statement
+cpmk,bloom_domain,TEXT,false,false,,bloom domain
+cpmk,bloom_level,INTEGER,false,false,,bloom level
+cpmk,version,INTEGER,false,false,,version
+cpmk,status,TEXT,false,false,,status
+ai_usage,id,TEXT,false,true,,ID stabil ai_usage
+ai_usage,suggestion_id,TEXT,false,false,ai_suggestion.id,Referensi ai_suggestion
+ai_usage,input_tokens,INTEGER,false,false,,input tokens
+ai_usage,output_tokens,INTEGER,false,false,,output tokens
+ai_usage,cost_usd,NUMERIC,false,false,,cost usd
+ai_usage,status,TEXT,false,false,,status
+cpl_profile_map,id,TEXT,false,true,,ID stabil cpl_profile_map
+cpl_profile_map,cpl_id,TEXT,false,false,cpl.id,Referensi cpl
+cpl_profile_map,profile_id,TEXT,false,false,graduate_profile.id,Referensi graduate_profile
+cpl_profile_map,rationale,TEXT,false,false,,rationale
+course_knowledge_map,id,TEXT,false,true,,ID stabil course_knowledge_map
+course_knowledge_map,curriculum_course_id,TEXT,false,false,curriculum_course.id,Referensi curriculum_course
+course_knowledge_map,knowledge_area_id,TEXT,false,false,knowledge_area.id,Referensi knowledge_area
+course_cpl_map,id,TEXT,false,true,,ID stabil course_cpl_map
+course_cpl_map,curriculum_course_id,TEXT,false,false,curriculum_course.id,Referensi curriculum_course
+course_cpl_map,cpl_id,TEXT,false,false,cpl.id,Referensi cpl
+course_cpl_map,contribution,NUMERIC,false,false,,contribution
+course_cpl_map,version,INTEGER,false,false,,version
+course_cpl_map,status,TEXT,false,false,,status
+course_cpl_map,rationale,TEXT,false,false,,rationale
+class_section,id,TEXT,false,true,,ID stabil class_section
+class_section,curriculum_course_id,TEXT,false,false,curriculum_course.id,Referensi curriculum_course
+class_section,cohort_id,TEXT,false,false,cohort.id,Referensi cohort
+class_section,period_id,TEXT,false,false,period.id,Referensi period
+class_section,code,TEXT,false,false,,code
+class_section,delivery_type,TEXT,false,false,,delivery type
+class_section,status,TEXT,false,false,,status
+student,id,TEXT,false,true,,ID stabil student
+student,user_id,TEXT,false,false,app_user.id,Referensi app_user
+student,cohort_id,TEXT,false,false,cohort.id,Referensi cohort
+student,nim,TEXT,false,false,,nim
+student,status,TEXT,false,false,,status
+outcome_target,id,TEXT,false,true,,ID stabil outcome_target
+outcome_target,period_id,TEXT,false,false,period.id,Referensi period
+outcome_target,cpl_id,TEXT,true,false,cpl.id,Referensi cpl
+outcome_target,cpmk_id,TEXT,true,false,cpmk.id,Referensi cpmk
+outcome_target,formula_id,TEXT,false,false,formula_policy.id,Referensi formula_policy
+outcome_target,target_percent,NUMERIC,false,false,,target percent
+outcome_target,threshold,NUMERIC,false,false,,threshold
+outcome_target,set_by,TEXT,false,false,app_user.id,Referensi app_user
+outcome_target,set_at,TIMESTAMPTZ,false,false,,set at
+teaching_assignment,id,TEXT,false,true,,ID stabil teaching_assignment
+teaching_assignment,class_id,TEXT,false,false,class_section.id,Referensi class_section
+teaching_assignment,user_id,TEXT,false,false,app_user.id,Referensi app_user
+teaching_assignment,responsibility,TEXT,false,false,,responsibility
+student_advisor,id,TEXT,false,true,,ID stabil student_advisor
+student_advisor,student_id,TEXT,false,false,student.id,Referensi student
+student_advisor,advisor_id,TEXT,false,false,app_user.id,Referensi app_user
+student_advisor,starts_on,DATE,false,false,,starts on
+student_advisor,ends_on,DATE,true,false,,ends on
+enrollment,id,TEXT,false,true,,ID stabil enrollment
+enrollment,class_id,TEXT,false,false,class_section.id,Referensi class_section
+enrollment,student_id,TEXT,false,false,student.id,Referensi student
+enrollment,status,TEXT,false,false,,status
+rps,id,TEXT,false,true,,ID stabil rps
+rps,class_id,TEXT,false,false,class_section.id,Referensi class_section
+rps,version,INTEGER,false,false,,version
+rps,title,TEXT,false,false,,title
+rps,status,TEXT,false,false,,status
+rps,author_id,TEXT,false,false,app_user.id,Referensi app_user
+rps,submitted_at,TIMESTAMPTZ,true,false,,submitted at
+rps,verified_by,TEXT,true,false,app_user.id,Referensi app_user
+rps,verified_at,TIMESTAMPTZ,true,false,,verified at
+calculation_run,id,TEXT,false,true,,ID stabil calculation_run
+calculation_run,class_id,TEXT,false,false,class_section.id,Referensi class_section
+calculation_run,formula_id,TEXT,false,false,formula_policy.id,Referensi formula_policy
+calculation_run,started_at,TIMESTAMPTZ,false,false,,started at
+calculation_run,completed_at,TIMESTAMPTZ,false,false,,completed at
+calculation_run,status,TEXT,false,false,,status
+calculation_run,input_sha256,TEXT,false,false,,input sha256
+rps_cpmk,id,TEXT,false,true,,ID stabil rps_cpmk
+rps_cpmk,rps_id,TEXT,false,false,rps.id,Referensi rps
+rps_cpmk,cpmk_id,TEXT,false,false,cpmk.id,Referensi cpmk
+rps_meeting,id,TEXT,false,true,,ID stabil rps_meeting
+rps_meeting,rps_id,TEXT,false,false,rps.id,Referensi rps
+rps_meeting,week,INTEGER,false,false,,week
+rps_meeting,topic,TEXT,false,false,,topic
+rps_meeting,method,TEXT,false,false,,method
+rps_meeting,minutes,INTEGER,false,false,,minutes
+assessment,id,TEXT,false,true,,ID stabil assessment
+assessment,rps_id,TEXT,false,false,rps.id,Referensi rps
+assessment,code,TEXT,false,false,,code
+assessment,name,TEXT,false,false,,name
+assessment,type,TEXT,false,false,,type
+assessment,course_weight,NUMERIC,false,false,,course weight
+assessment,max_score,NUMERIC,false,false,,max score
+assessment,status,TEXT,false,false,,status
+assessment,due_at,TIMESTAMPTZ,false,false,,due at
+achievement,id,TEXT,false,true,,ID stabil achievement
+achievement,run_id,TEXT,false,false,calculation_run.id,Referensi calculation_run
+achievement,target_id,TEXT,false,false,outcome_target.id,Referensi outcome_target
+achievement,scope,TEXT,false,false,,scope
+achievement,student_id,TEXT,true,false,student.id,Referensi student
+achievement,value,NUMERIC,false,false,,value
+achievement,target,NUMERIC,false,false,,target
+achievement,unit,TEXT,false,false,,unit
+achievement,valid_count,INTEGER,false,false,,valid count
+achievement,attained_count,INTEGER,false,false,,attained count
+achievement,status,TEXT,false,false,,status
+job_run,id,TEXT,false,true,,ID stabil job_run
+job_run,requested_by,TEXT,false,false,app_user.id,Referensi app_user
+job_run,class_id,TEXT,true,false,class_section.id,Referensi class_section
+job_run,type,TEXT,false,false,,type
+job_run,status,TEXT,false,false,,status
+job_run,attempts,INTEGER,false,false,,attempts
+job_run,result_run_id,TEXT,true,false,calculation_run.id,Referensi calculation_run
+job_run,error_code,TEXT,true,false,,error code
+job_run,started_at,TIMESTAMPTZ,false,false,,started at
+job_run,completed_at,TIMESTAMPTZ,true,false,,completed at
+cpmk_cpl_map,id,TEXT,false,true,,ID stabil cpmk_cpl_map
+cpmk_cpl_map,rps_cpmk_id,TEXT,false,false,rps_cpmk.id,Referensi rps_cpmk
+cpmk_cpl_map,course_cpl_map_id,TEXT,false,false,course_cpl_map.id,Referensi course_cpl_map
+cpmk_cpl_map,contribution,NUMERIC,false,false,,contribution
+cpmk_cpl_map,rationale,TEXT,false,false,,rationale
+cpmk_cpl_map,status,TEXT,false,false,,status
+sub_cpmk,id,TEXT,false,true,,ID stabil sub_cpmk
+sub_cpmk,rps_cpmk_id,TEXT,false,false,rps_cpmk.id,Referensi rps_cpmk
+sub_cpmk,code,TEXT,false,false,,code
+sub_cpmk,statement,TEXT,false,false,,statement
+sub_cpmk,bloom_domain,TEXT,false,false,,bloom domain
+sub_cpmk,bloom_level,INTEGER,false,false,,bloom level
+learning_material,id,TEXT,false,true,,ID stabil learning_material
+learning_material,meeting_id,TEXT,false,false,rps_meeting.id,Referensi rps_meeting
+learning_material,title,TEXT,false,false,,title
+learning_material,reference_text,TEXT,false,false,,reference text
+assessment_cpmk_map,id,TEXT,false,true,,ID stabil assessment_cpmk_map
+assessment_cpmk_map,assessment_id,TEXT,false,false,assessment.id,Referensi assessment
+assessment_cpmk_map,rps_cpmk_id,TEXT,false,false,rps_cpmk.id,Referensi rps_cpmk
+assessment_cpmk_map,weight,NUMERIC,false,false,,weight
+meeting_assessment,id,TEXT,false,true,,ID stabil meeting_assessment
+meeting_assessment,meeting_id,TEXT,false,false,rps_meeting.id,Referensi rps_meeting
+meeting_assessment,assessment_id,TEXT,false,false,assessment.id,Referensi assessment
+rubric,id,TEXT,false,true,,ID stabil rubric
+rubric,assessment_id,TEXT,false,false,assessment.id,Referensi assessment
+rubric,version,INTEGER,false,false,,version
+rubric,name,TEXT,false,false,,name
+rubric,status,TEXT,false,false,,status
+score,id,TEXT,false,true,,ID stabil score
+score,enrollment_id,TEXT,false,false,enrollment.id,Referensi enrollment
+score,assessment_id,TEXT,false,false,assessment.id,Referensi assessment
+score,attempt,INTEGER,false,false,,attempt
+score,raw_score,NUMERIC,false,false,,raw score
+score,rubric_score_total,NUMERIC,false,false,,rubric score total
+score,status,TEXT,false,false,,status
+score,graded_by,TEXT,false,false,app_user.id,Referensi app_user
+score,released_at,TIMESTAMPTZ,true,false,,released at
+achievement_member,id,TEXT,false,true,,ID stabil achievement_member
+achievement_member,achievement_id,TEXT,false,false,achievement.id,Referensi achievement
+achievement_member,member_id,TEXT,false,false,achievement.id,Referensi achievement
+cqi,id,TEXT,false,true,,ID stabil cqi
+cqi,achievement_id,TEXT,false,false,achievement.id,Referensi achievement
+cqi,code,TEXT,false,false,,code
+cqi,finding,TEXT,false,false,,finding
+cqi,root_cause,TEXT,false,false,,root cause
+cqi,disposition,TEXT,false,false,,disposition
+cqi,owner_id,TEXT,false,false,app_user.id,Referensi app_user
+cqi,due_on,DATE,false,false,,due on
+cqi,status,TEXT,false,false,,status
+cqi,created_at,TIMESTAMPTZ,false,false,,created at
+cqi,closed_at,TIMESTAMPTZ,true,false,,closed at
+meeting_sub_cpmk,id,TEXT,false,true,,ID stabil meeting_sub_cpmk
+meeting_sub_cpmk,meeting_id,TEXT,false,false,rps_meeting.id,Referensi rps_meeting
+meeting_sub_cpmk,sub_cpmk_id,TEXT,false,false,sub_cpmk.id,Referensi sub_cpmk
+rubric_item,id,TEXT,false,true,,ID stabil rubric_item
+rubric_item,rubric_id,TEXT,false,false,rubric.id,Referensi rubric
+rubric_item,criterion,TEXT,false,false,,criterion
+rubric_item,max_score,NUMERIC,false,false,,max score
+achievement_source,id,TEXT,false,true,,ID stabil achievement_source
+achievement_source,achievement_id,TEXT,false,false,achievement.id,Referensi achievement
+achievement_source,score_id,TEXT,false,false,score.id,Referensi score
+achievement_source,assessment_map_id,TEXT,false,false,assessment_cpmk_map.id,Referensi assessment_cpmk_map
+achievement_source,cpmk_cpl_map_id,TEXT,true,false,cpmk_cpl_map.id,Referensi cpmk_cpl_map
+achievement_source,coefficient,NUMERIC,false,false,,coefficient
+achievement_source,standardized_score,NUMERIC,false,false,,standardized score
+cqi_action,id,TEXT,false,true,,ID stabil cqi_action
+cqi_action,cqi_id,TEXT,false,false,cqi.id,Referensi cqi
+cqi_action,action,TEXT,false,false,,action
+cqi_action,owner_id,TEXT,false,false,app_user.id,Referensi app_user
+cqi_action,due_on,DATE,false,false,,due on
+cqi_action,status,TEXT,false,false,,status
+cqi_action,expected_evidence,TEXT,false,false,,expected evidence
+cqi_action,completed_at,TIMESTAMPTZ,true,false,,completed at
+approval,id,TEXT,false,true,,ID stabil approval
+approval,curriculum_id,TEXT,true,false,curriculum.id,Referensi curriculum
+approval,rps_id,TEXT,true,false,rps.id,Referensi rps
+approval,cqi_id,TEXT,true,false,cqi.id,Referensi cqi
+approval,submitted_by,TEXT,false,false,app_user.id,Referensi app_user
+approval,reviewer_id,TEXT,false,false,app_user.id,Referensi app_user
+approval,from_status,TEXT,false,false,,from status
+approval,to_status,TEXT,false,false,,to status
+approval,comment,TEXT,false,false,,comment
+approval,decided_at,TIMESTAMPTZ,false,false,,decided at
+ai_context_ref,id,TEXT,false,true,,ID stabil ai_context_ref
+ai_context_ref,suggestion_id,TEXT,false,false,ai_suggestion.id,Referensi ai_suggestion
+ai_context_ref,cpl_id,TEXT,true,false,cpl.id,Referensi cpl
+ai_context_ref,cpmk_id,TEXT,true,false,cpmk.id,Referensi cpmk
+ai_context_ref,assessment_id,TEXT,true,false,assessment.id,Referensi assessment
+ai_context_ref,rps_id,TEXT,true,false,rps.id,Referensi rps
+ai_context_ref,cqi_id,TEXT,true,false,cqi.id,Referensi cqi
+audit_log,id,TEXT,false,true,,ID stabil audit_log
+audit_log,actor_id,TEXT,false,false,app_user.id,Referensi app_user
+audit_log,action,TEXT,false,false,,action
+audit_log,curriculum_id,TEXT,true,false,curriculum.id,Referensi curriculum
+audit_log,rps_id,TEXT,true,false,rps.id,Referensi rps
+audit_log,score_id,TEXT,true,false,score.id,Referensi score
+audit_log,cqi_id,TEXT,true,false,cqi.id,Referensi cqi
+audit_log,ai_suggestion_id,TEXT,true,false,ai_suggestion.id,Referensi ai_suggestion
+audit_log,formula_id,TEXT,true,false,formula_policy.id,Referensi formula_policy
+audit_log,snapshot_id,TEXT,false,false,json_document.id,Referensi json_document
+audit_log,timestamp,TIMESTAMPTZ,false,false,,timestamp
+rubric_level,id,TEXT,false,true,,ID stabil rubric_level
+rubric_level,rubric_item_id,TEXT,false,false,rubric_item.id,Referensi rubric_item
+rubric_level,level,INTEGER,false,false,,level
+rubric_level,descriptor,TEXT,false,false,,descriptor
+rubric_level,min_points,NUMERIC,false,false,,min points
+rubric_level,max_points,NUMERIC,false,false,,max points
+rubric_score,id,TEXT,false,true,,ID stabil rubric_score
+rubric_score,score_id,TEXT,false,false,score.id,Referensi score
+rubric_score,rubric_item_id,TEXT,false,false,rubric_item.id,Referensi rubric_item
+rubric_score,points,NUMERIC,false,false,,points
+rubric_score,feedback,TEXT,false,false,,feedback
+evidence,id,TEXT,false,true,,ID stabil evidence
+evidence,rps_id,TEXT,true,false,rps.id,Referensi rps
+evidence,assessment_id,TEXT,true,false,assessment.id,Referensi assessment
+evidence,cqi_action_id,TEXT,true,false,cqi_action.id,Referensi cqi_action
+evidence,storage_key,TEXT,false,false,,storage key
+evidence,filename,TEXT,false,false,,filename
+evidence,mime_type,TEXT,false,false,,mime type
+evidence,sha256,TEXT,false,false,,sha256
+evidence,size_bytes,INTEGER,false,false,,size bytes
+evidence,uploaded_by,TEXT,false,false,app_user.id,Referensi app_user
+evidence,uploaded_at,TIMESTAMPTZ,false,false,,uploaded at
+evidence,visibility,TEXT,false,false,,visibility
+cqi_verification,id,TEXT,false,true,,ID stabil cqi_verification
+cqi_verification,cqi_id,TEXT,false,false,cqi.id,Referensi cqi
+cqi_verification,followup_achievement_id,TEXT,false,false,achievement.id,Referensi achievement
+cqi_verification,evidence_id,TEXT,false,false,evidence.id,Referensi evidence
+cqi_verification,verifier_id,TEXT,false,false,app_user.id,Referensi app_user
+cqi_verification,result,TEXT,false,false,,result
+cqi_verification,note,TEXT,false,false,,note
+cqi_verification,verified_at,TIMESTAMPTZ,false,false,,verified at

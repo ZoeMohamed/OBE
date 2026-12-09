@@ -1,0 +1,22 @@
+{
+  "AIN1": {
+    "rps_id": "RPS61",
+    "task": "Review keselarasan RPS",
+    "synthetic": true
+  },
+  "AIN2": {
+    "rps_id": "RPS61",
+    "task": "Review keselarasan RPS",
+    "synthetic": true
+  },
+  "AIN3": {
+    "rps_id": "RPS61",
+    "task": "Review keselarasan RPS",
+    "synthetic": true
+  },
+  "AIN4": {
+    "rps_id": "RPS61",
+    "task": "Review keselarasan RPS",
+    "synthetic": true
+  }
+}

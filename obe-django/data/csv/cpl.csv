@@ -1,0 +1,7 @@
+id,curriculum_id,code,statement,version,status,owner_id
+CPL1,CUR1,CPL-01,Menganalisis kebutuhan dan data,1,Active,U01
+CPL2,CUR1,CPL-02,Mengevaluasi solusi berdasarkan bukti,1,Active,U01
+CPL3,CUR1,CPL-03,Merancang solusi komputasi yang bertanggung jawab,1,Active,U01
+CPL4,CUR2,CPL-01,Menganalisis kebutuhan dan data,1,Active,U01
+CPL5,CUR2,CPL-02,Mengevaluasi solusi berdasarkan bukti,1,Active,U01
+CPL6,CUR2,CPL-03,Merancang solusi komputasi yang bertanggung jawab,1,Active,U01

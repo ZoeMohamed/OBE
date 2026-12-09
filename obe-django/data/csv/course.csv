@@ -1,0 +1,11 @@
+id,program_id,code,name,credits
+MK1,PRG01,IF001,Pemrograman,3
+MK2,PRG01,IF002,Struktur Data,3
+MK3,PRG01,IF003,Basis Data,3
+MK4,PRG01,IF004,Rekayasa Perangkat Lunak,3
+MK5,PRG01,IF005,Pembelajaran Mesin,3
+MK6,PRG01,IF006,Jaringan Komputer,2
+MK7,PRG01,IF007,Internet of Things,2
+MK8,PRG01,IF008,Visualisasi Data,2
+MK9,PRG01,IF009,Etika Profesi,2
+MK10,PRG01,IF010,Proyek Integrasi,2

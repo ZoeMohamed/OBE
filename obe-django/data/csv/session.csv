@@ -1,0 +1,2 @@
+id,user_id,token_hash,expires_at,revoked_at
+SES01,U02,1df33aa20132384c8466af92e949a0c6d529bfba1ac4c49b06af0ccdade06fc4,2020-08-01T00:00:00Z,2020-07-31T00:00:00Z

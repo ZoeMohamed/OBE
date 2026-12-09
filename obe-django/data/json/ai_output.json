@@ -1,0 +1,38 @@
+{
+  "AOUT1": {
+    "recommendations": [
+      {
+        "text": "Tambahkan contoh kasus dan kriteria evaluasi terukur.",
+        "rationale": "Meningkatkan keselarasan tugas dengan CPMK."
+      }
+    ],
+    "synthetic": true
+  },
+  "AOUT2": {
+    "recommendations": [
+      {
+        "text": "Tambahkan contoh kasus dan kriteria evaluasi terukur.",
+        "rationale": "Meningkatkan keselarasan tugas dengan CPMK."
+      }
+    ],
+    "synthetic": true
+  },
+  "AOUT3": {
+    "recommendations": [
+      {
+        "text": "Tambahkan contoh kasus dan kriteria evaluasi terukur.",
+        "rationale": "Meningkatkan keselarasan tugas dengan CPMK."
+      }
+    ],
+    "synthetic": true
+  },
+  "AOUT4": {
+    "recommendations": [
+      {
+        "text": "Tambahkan contoh kasus dan kriteria evaluasi terukur.",
+        "rationale": "Meningkatkan keselarasan tugas dengan CPMK."
+      }
+    ],
+    "synthetic": true
+  }
+}
