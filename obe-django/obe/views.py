@@ -14,7 +14,7 @@ from django.db.models import Avg, Count, F, Max, Min, OuterRef, Q, Subquery, Sum
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import *
-from .permissions import classes_for, achievements_for, domain_user, privileged, require_role, students_for
+from .permissions import classes_for, achievements_for, domain_user, privileged, require_role, role_programs, students_for
 from .services import (
     MK_PASS_THRESHOLD, aggregate_student_cpl_measurements, build_imported_student_profile,
     build_student_cpl_profile, calculate_class, release_class_scores, submit_rps, verify_rps,
@@ -170,6 +170,13 @@ def _imported_cpl_context(request, all_classes, selected, dataset, data_sources)
     elif selected['mode']=='period' and selected['period']:
         filtered_classes=filtered_classes.filter(period_id=selected['period'])
 
+    # H01: hanya superuser serta Kaprodi/GPM program dataset ini yang melihat
+    # seluruh mahasiswa. Peran lain (mahasiswa, dosen, wali) dibatasi ke
+    # mahasiswa dalam cakupannya, termasuk agregat radar.
+    scoped_student_ids=None
+    if not (request.user.is_superuser or dataset.cohort.program_id in set(
+            role_programs(request.user,['KAPRODI','GPM']))):
+        scoped_student_ids=students_for(request.user).values('id')
     snapshot={'radar_points':[],'student_rows':[],'source_rows':[],'expected_by_cpl':{}}
     if dataset_matches and filtered_classes.exists():
         snapshot=imported_dashboard_snapshot(
@@ -177,6 +184,7 @@ def _imported_cpl_context(request, all_classes, selected, dataset, data_sources)
             cumulative=selected['mode']=='cumulative',
             semester=int(selected['semester']) if selected['semester'].isdigit() else None,
             accumulate_semester=selected['akm'],
+            student_ids=scoped_student_ids,
         )
     radar_points=snapshot['radar_points']
 

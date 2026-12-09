@@ -694,3 +694,55 @@ class DosenFlowTests(TestCase):
         response=self._press(self.student,'ajukan_rps')
         self.assertContains(response,'tidak berwenang')
         self.assertEqual(Rps.objects.get(pk='RPS66').status,'Draft')
+
+
+class KaprodiFlowTests(TestCase):
+    """Alur Kaprodi K-01..K-06 lewat menu Kurikulum, ditambah perbaikan H01."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.kaprodi=User.objects.create_user('flowkaprodi');LoginProfile.objects.create(user=cls.kaprodi,domain_user_id='U01')
+        cls.teacher=User.objects.create_user('flowdosen-k');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('flowgpm-k');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+        cls.student=User.objects.create_user('flowmhs-k');LoginProfile.objects.create(user=cls.student,domain_user_id='US001')
+
+    def _imported_two_students(self):
+        dataset=ImportedDataset.objects.create(
+            id='IMP-H01',curriculum_id='CUR1',cohort_id='COH1',
+            source_name='h01.xlsx',source_sha256='b'*64,
+            imported_at=timezone.now(),status='Active',threshold=60,
+            target_percent=None,notes='test',
+        )
+        course_map=ImportedCourseCplMap.objects.create(
+            id='H01-MAP',dataset=dataset,class_ref_id='K1',cpl_id='CPL1',
+            raw_weight=3,source_sheet='MK1',
+        )
+        for sid,score in (('S001',80),('S002',40)):
+            result=ImportedCourseResult.objects.create(
+                id=f'H01-RES-{sid}',dataset=dataset,class_ref_id='K1',student_id=sid,
+                final_score=score,source_sheet='MK1',source_row=4,
+            )
+            measurement=ImportedCplMeasurement.objects.create(
+                id=f'H01-MEA-{sid}',dataset=dataset,period_id='P1',student_id=sid,
+                cpl_id='CPL1',value=score,weighted_points=Decimal(score*3)/100,
+                measured_weight=3,expected_weight=3,coverage_percent=100,
+                threshold=60,status='Achieved' if score>=60 else 'Not Achieved',
+            )
+            ImportedCplSource.objects.create(
+                id=f'H01-SRC-{sid}',measurement=measurement,course_result=result,
+                course_map=course_map,coefficient=1,contribution=score,
+            )
+
+    def test_12_student_sees_only_own_row_in_imported_matrix(self):
+        self._imported_two_students()
+        query='/matriks/?cohort=COH1&source=IMP-H01&mode=cumulative'
+        self.client.force_login(self.student)
+        context=self.client.get(query).context
+        self.assertEqual([row['nim'] for row in context['matrix_rows']],['2020IF001'])
+        # Agregat radar juga hanya dari data mahasiswa itu sendiri.
+        self.assertEqual(context['radar_points'][0]['value'],80.0)
+        self.client.force_login(self.kaprodi)
+        context=self.client.get(query).context
+        self.assertEqual(len(context['matrix_rows']),2)
+        self.assertEqual(context['radar_points'][0]['value'],60.0)

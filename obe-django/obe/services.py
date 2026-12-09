@@ -650,7 +650,8 @@ def aggregate_student_cpl_measurements(achievements):
 
 
 def imported_dashboard_snapshot(dataset, *, period_id='', course_id='', cumulative=False,
-                                student_id='', semester=None, accumulate_semester=False):
+                                student_id='', semester=None, accumulate_semester=False,
+                                student_ids=None):
     """Aggregate one historical workbook dataset without inventing CPMK data.
 
     Grain and formula:
@@ -710,6 +711,9 @@ def imported_dashboard_snapshot(dataset, *, period_id='', course_id='', cumulati
         )
     if student_id:
         sources=sources.filter(measurement__student_id=student_id)
+    # Cakupan akses (H01): None berarti seluruh dataset boleh dilihat.
+    if student_ids is not None:
+        sources=sources.filter(measurement__student_id__in=student_ids)
 
     map_rows=list(maps)
     source_rows=list(sources)
