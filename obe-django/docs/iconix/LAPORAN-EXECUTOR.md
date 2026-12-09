@@ -10,7 +10,9 @@ Ditulis oleh **Kaprodi executor room**. Satu baris per langkah. Acuan: `KEPUTUSA
 | 10 Des | T-1 baseline | md5 `db.sqlite3` acuan = `194af59863f796a59e8dd48958095a45` (terakhir berubah 20 Nov 10:04); tidak berubah setelah tes | `md5 -q db.sqlite3` |
 | 10 Des | T-1 baseline | `~/Downloads/Asesmen_CPL_Anonim.xlsx` masih ada; SHA-256 diawali `2210ccc92d0c` (cocok) | `shasum -a 256` |
 | 10 Des | T-1 baseline | H01 masih bocor: mahasiswa sintetis melihat 185 baris `/matriks/`, 184 di luar cakupan; skrip keluar dengan kode 1 | `reproduce_import_scope.py --db <salinan>` |
-| 10 Des | T-0 | **Ditahan.** Lihat Masalah M-01. | — |
+| 10 Des | T-0 | Diputuskan pengguna: **tidak** `git init`; commit lokal di repo `research-system` yang sudah ada, path eksplisit, tanpa push (M-01 pilihan 1). | — |
+| 10 Des | cadangan | Berkas bersama disalin ke `backups/kode-sebelum-kaprodi-20261210/` (views, services, tests, context_processors, urls, base.html) | commit `01278ec` |
+| 10 Des | T-2 H01 | `services.imported_dashboard_snapshot` dapat parameter opsional `student_ids`; `views._imported_cpl_context` mengirimnya bila pengguna bukan superuser dan bukan KAPRODI/GPM program dataset. Kaprodi/GPM tidak berubah. | `reproduce_import_scope.py --db <salinan>` → exit 0 (1 baris, 0 di luar cakupan); tes 12 `KaprodiFlowTests.test_12_…`; 40 tes lolos |
 
 ## Masalah yang butuh keputusan
 
