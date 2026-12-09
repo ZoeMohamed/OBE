@@ -30,12 +30,12 @@
 <section class="card"><h2>K-05 Bobot mata kuliah terhadap CPL</h2>
   {% if unmeasured %}<p class="notice error">Peringatan: {{ unmeasured|join:', ' }} belum diukur mata kuliah mana pun.</p>{% endif %}
   <div class="scroll"><table><tr><th>Mata kuliah</th>{% for cpl in cpls %}<th>{{ cpl.code }}</th>{% endfor %}</tr>
-  {% for row in matrix %}<tr><td>{{ row.cc.course.code }}</td>{% for m in row.cells %}<td>{% if m %}{{ m.contribution|floatformat:"-4" }}{% else %}–{% endif %}</td>{% endfor %}</tr>
+  {% for row in matrix %}<tr><td>{{ row.cc.course.code }}</td>{% for m in row.cells %}<td>{% if m %}{{ m.tampil }}{% else %}–{% endif %}</td>{% endfor %}</tr>
   {% empty %}<tr><td colspan="{{ cpls|length|add:1 }}">Belum ada bobot.</td></tr>{% endfor %}
-  <tr><th>Jumlah</th>{% for t in totals %}<th>{{ t|floatformat:"-4" }}</th>{% endfor %}</tr></table></div>
+  <tr><th>Jumlah</th>{% for t in totals %}<th>{{ t }}</th>{% endfor %}</tr></table></div>
   {% if rationales %}<h3>Alasan bobot</h3>
   <table><tr><th>Mata kuliah</th><th>CPL</th><th>Bobot</th><th>Alasan</th></tr>
-  {% for m in rationales %}<tr><td>{{ m.curriculum_course.course.code }}</td><td>{{ m.cpl.code }}</td><td>{{ m.contribution|floatformat:"-4" }}</td><td>{{ m.rationale }}</td></tr>{% endfor %}</table>{% endif %}
+  {% for m in rationales %}<tr><td>{{ m.curriculum_course.course.code }}</td><td>{{ m.cpl.code }}</td><td>{{ m.tampil }}</td><td>{{ m.rationale }}</td></tr>{% endfor %}</table>{% endif %}
 </section>
 
 <section class="card"><h2>K-06 Ambang dan target CPL</h2>
