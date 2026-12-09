@@ -1,0 +1,60 @@
+{% extends 'obe/base.html' %}{% block content %}<div class="class-page">
+<p class="eyebrow"><a href="{% url 'curriculum_list' %}">KURIKULUM</a> / {{ cur.program.code }}</p>
+<h1>{{ cur.code }} versi {{ cur.version }}</h1>
+<p>{{ cur.program.name }} · <span class="badge">{{ cur.status }}</span></p>
+
+<section class="card"><h2>K-01 Kurikulum</h2>
+  <table>
+    <tr><th>Kode</th><td>{{ cur.code }}</td></tr>
+    <tr><th>Versi</th><td>{{ cur.version }}</td></tr>
+    <tr><th>Anggaran poin</th><td>{{ cur.total_points|floatformat:0 }}</td></tr>
+    <tr><th>Status</th><td>{{ cur.status }}</td></tr>
+    <tr><th>Pemilik</th><td>{{ cur.owner.name }}</td></tr>
+    <tr><th>Disetujui</th><td>{{ cur.approved_at|date:'d M Y H:i'|default:'—' }}</td></tr>
+  </table>
+</section>
+
+<section class="card"><h2>K-02 dan K-03 Mata kuliah</h2>
+  <table><tr><th>Kode</th><th>Nama</th><th>SKS</th><th>Semester</th></tr>
+  {% for cc in placed %}<tr><td><strong>{{ cc.course.code }}</strong></td><td>{{ cc.course.name }}</td><td>{{ cc.course.credits }}</td><td>{{ cc.semester }}</td></tr>
+  {% empty %}<tr><td colspan="4">Belum ada mata kuliah.</td></tr>{% endfor %}
+  <tr><th colspan="2">Total SKS</th><th>{{ total_credits }}</th><th></th></tr></table>
+</section>
+
+<section class="card"><h2>K-04 CPL</h2>
+  <table><tr><th>Kode</th><th>Pernyataan</th><th>Status</th></tr>
+  {% for cpl in cpls %}<tr><td><strong>{{ cpl.code }}</strong></td><td>{{ cpl.statement }}</td><td>{{ cpl.status }}</td></tr>
+  {% empty %}<tr><td colspan="3">Belum ada CPL.</td></tr>{% endfor %}</table>
+</section>
+
+<section class="card"><h2>K-05 Bobot mata kuliah terhadap CPL</h2>
+  {% if unmeasured %}<p class="notice error">Peringatan: {{ unmeasured|join:', ' }} belum diukur mata kuliah mana pun.</p>{% endif %}
+  <div class="scroll"><table><tr><th>Mata kuliah</th>{% for cpl in cpls %}<th>{{ cpl.code }}</th>{% endfor %}</tr>
+  {% for row in matrix %}<tr><td>{{ row.cc.course.code }}</td>{% for m in row.cells %}<td>{% if m %}{{ m.contribution|floatformat:"-4" }}{% else %}–{% endif %}</td>{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ cpls|length|add:1 }}">Belum ada bobot.</td></tr>{% endfor %}
+  <tr><th>Jumlah</th>{% for t in totals %}<th>{{ t|floatformat:"-4" }}</th>{% endfor %}</tr></table></div>
+  {% if rationales %}<h3>Alasan bobot</h3>
+  <table><tr><th>Mata kuliah</th><th>CPL</th><th>Bobot</th><th>Alasan</th></tr>
+  {% for m in rationales %}<tr><td>{{ m.curriculum_course.course.code }}</td><td>{{ m.cpl.code }}</td><td>{{ m.contribution|floatformat:"-4" }}</td><td>{{ m.rationale }}</td></tr>{% endfor %}</table>{% endif %}
+</section>
+
+<section class="card"><h2>K-06 Ambang dan target CPL</h2>
+  <table><tr><th>Periode</th><th>CPL</th><th>Ambang</th><th>Target</th><th>Formula</th><th>Ditetapkan oleh</th><th>Waktu</th></tr>
+  {% for t in targets %}<tr><td>{{ t.period.code }}</td><td>{{ t.cpl.code }}</td><td>{{ t.threshold|floatformat:"-2" }}</td><td>{{ t.target_percent|floatformat:"-2" }}%</td><td>{{ t.formula.code }} v{{ t.formula.version }}</td><td>{{ t.set_by.name }}</td><td>{{ t.set_at|date:'d M Y H:i' }}</td></tr>
+  {% empty %}<tr><td colspan="7">Belum ada target.</td></tr>{% endfor %}</table>
+</section>
+
+{% if can_import %}
+<section class="card"><h2>Impor target CPL (K-06)</h2>
+  <p class="muted">Template berisi satu baris per CPL kurikulum ini. Isi kolom periode untuk CPL yang ingin ditetapkan. Target yang sudah ada tidak bisa diubah.</p>
+  <div class="flow-actions">
+    <div><a class="link-button" href="{% url 'target_template' cur.pk %}">Unduh template target</a></div>
+    <form method="post" action="{% url 'target_import' cur.pk %}" enctype="multipart/form-data">{% csrf_token %}
+      <input type="file" name="berkas" accept=".xlsx" required>
+      <button type="submit" name="aksi" value="periksa">Periksa</button>
+      <button class="primary" type="submit" name="aksi" value="impor">Impor</button>
+    </form>
+  </div>
+</section>
+{% endif %}
+</div>{% endblock %}

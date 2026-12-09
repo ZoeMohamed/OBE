@@ -42,6 +42,12 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.8c0-2.1-1.8-3.7-4-3.7s-4 1.6-4 3.7V20M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM18 9.5a3 3 0 0 1 0 5.5M19.5 20v-1.3c0-1.4-.7-2.6-1.8-3.2"/></svg>
           <span>Mahasiswa &amp; CPL</span>
         </a>
+        {% if can_curriculum %}
+        <a class="nav-item {% if request.resolver_match.url_name == 'curriculum_list' or request.resolver_match.url_name == 'curriculum_detail' %}active{% endif %}" href="{% url 'curriculum_list' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5"/></svg>
+          <span>Kurikulum</span>
+        </a>
+        {% endif %}
         {% if can_cqi %}
         <a class="nav-item {% if request.resolver_match.url_name == 'cqi' %}active{% endif %}" href="{% url 'cqi' %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.3-5.7M20 4v7h-7M8 12l2.5 2.5L16 9"/></svg>
