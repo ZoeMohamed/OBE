@@ -33,14 +33,14 @@ FRAME_SHEETS = {
 TARGET_COLUMNS = ['kode_cpl', 'periode', 'ambang', 'target']
 
 FRAME_GUIDE = [
-    'Template kerangka kurikulum (K-01 sampai K-05). Isi sheet Kurikulum, MataKuliah, CPL, dan Bobot.',
+    'Template kerangka kurikulum. Isi sheet Kurikulum, MataKuliah, CPL, dan Bobot.',
     'Jangan mengubah judul kolom di baris pertama. Sheet Petunjuk ini diabaikan saat impor.',
     '',
-    'Kurikulum (K-01): tepat satu baris. kode wajib; versi bilangan bulat mulai 1; anggaran_poin lebih dari 0 (kosong = 144).',
-    'MataKuliah (K-02, K-03): kode unik; nama wajib; sks bilangan bulat lebih dari 0; semester 1 sampai 8.',
+    'Kurikulum: tepat satu baris. kode wajib; versi bilangan bulat mulai 1; anggaran_poin lebih dari 0 (kosong = 144).',
+    'MataKuliah: kode unik; nama wajib; sks bilangan bulat lebih dari 0; semester 1 sampai 8.',
     '   Kode mata kuliah yang sudah terdaftar di program studi dipakai ulang, asalkan nama dan SKS-nya sama.',
-    'CPL (K-04): kode unik; pernyataan wajib.',
-    'Bobot (K-05): kode_mk harus ada di sheet MataKuliah, kode_cpl harus ada di sheet CPL; bobot angka lebih dari 0;',
+    'CPL: kode unik; pernyataan wajib.',
+    'Bobot: kode_mk harus ada di sheet MataKuliah, kode_cpl harus ada di sheet CPL; bobot angka lebih dari 0;',
     '   alasan wajib; satu pasangan mata kuliah–CPL hanya sekali.',
     'CPL yang belum punya baris Bobot tetap boleh diimpor, tetapi akan muncul peringatan.',
     '',
@@ -50,7 +50,7 @@ FRAME_GUIDE = [
 ]
 
 TARGET_GUIDE = [
-    'Template target CPL (K-06). Isi kolom periode pada sheet Target untuk CPL yang ingin ditetapkan.',
+    'Template target CPL. Isi kolom periode pada sheet Target untuk CPL yang ingin ditetapkan.',
     'Baris dengan periode kosong dilewati. ambang dan target angka 0 sampai 100.',
     'Satu CPL hanya punya satu target per periode. Target yang sudah ada tidak bisa diubah.',
     'Tekan Periksa untuk memeriksa berkas tanpa menyimpan apa pun. Tekan Impor untuk menyimpan.',

@@ -1,0 +1,12 @@
+.curriculum-editor .card { padding: 20px; }
+.curriculum-editor .card > h2, .curriculum-editor .card > p { padding: 0; }
+.curriculum-editor .editor-row { border: 1px solid var(--line, #d8dedb); border-radius: 10px; margin: 12px 0; padding: 16px; display: flex; flex-wrap: wrap; gap: 16px; }
+.curriculum-editor .editor-field { flex: 1 1 140px; min-width: 0; }
+.curriculum-editor .editor-field:has(textarea) { flex-basis: 360px; }
+.curriculum-editor label { display: block; margin-bottom: 6px; font-weight: 600; }
+.curriculum-editor input:not([type=checkbox]), .curriculum-editor textarea { width: 100%; box-sizing: border-box; }
+.curriculum-editor input[type=checkbox] { width: 20px; height: 20px; min-height: 20px; padding: 0; accent-color: #638f1d; }
+.curriculum-editor textarea { padding: 10px; border: 1px solid #b9c3bd; border-radius: 6px; font: inherit; resize: vertical; }
+.curriculum-editor .errorlist { color: #9d2525; padding-left: 20px; }
+.curriculum-editor [hidden] { display: none; }
+@media (max-width: 600px) { .curriculum-editor .editor-field { flex-basis: 100%; } }

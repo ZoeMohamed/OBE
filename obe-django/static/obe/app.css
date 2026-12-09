@@ -250,7 +250,7 @@ tbody tr:hover { background: #fbfdf7; }
 .flow-actions form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
 .flow-actions input[type=file] { max-width: 100%; font-size: 12px; }
 .flow-actions .link-button { display: inline-flex; align-items: center; min-height: 42px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 9px; color: var(--ink); font-weight: 700; text-decoration: none; }
-.class-page .card { margin-top: 18px; }
+.class-page .card { margin-top: 18px; overflow-x: auto; }
 .class-page .card > h2, .class-page .card > p { padding: 0 20px; }
 .class-page .card > h2 { padding-top: 16px; }
 .class-page .score-draft { color: #9a5f28; }
@@ -576,3 +576,33 @@ tbody tr:hover { background: #fbfdf7; }
 .source-picker .seg-label { margin: 0; }
 .source-picker select { min-width: 280px; height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-weight: 600; }
 .source-picker small { color: var(--muted); font-size: 10px; }
+
+/* Halaman kerja (kelas, kurikulum, editor): baris aksi rapi dan input tidak melebar penuh */
+.class-page .link-button { display: inline-flex; align-items: center; min-height: 42px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.class-page .link-button:hover { border-color: #b9c3bd; }
+.class-page button:not(.primary):not(.add-editor-row) { min-height: 42px; padding: 9px 16px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); font-weight: 700; }
+.class-page .primary { white-space: nowrap; }
+.class-page .page-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 6px; }
+.class-page .card > h3 { margin: 0; padding: 16px 20px 0; font-size: 13px; }
+.class-page .card > ul { margin: 10px 0 0; padding: 0 20px 0 40px; }
+.class-page .card > .hint { margin: 4px 0 0; padding: 0 20px; color: var(--muted); font-size: 12px; }
+.class-page .kv th { width: 200px; }
+.class-page .flow-actions { gap: 0; padding: 6px 20px 18px; }
+.class-page .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 0; }
+.class-page .action-row + .action-row { border-top: 1px solid #eef1f2; }
+.class-page .action-label { flex: 0 0 120px; color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+.class-page .action-row form { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; }
+.class-page .action-row .grow { flex: 1 1 320px; }
+.class-page .action-row input[type=file] { flex: 1 1 220px; width: auto; min-width: 0; padding: 8px 10px; font-size: 12px; }
+.class-page .action-row input[type=number] { width: 140px; padding-right: 11px; }
+.class-page .action-row select { width: auto; min-width: 180px; }
+.class-page .action-row label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
+.class-page .action-row textarea { flex: 1 1 100%; min-height: 70px; padding: 10px; border: 1px solid #d5dde0; border-radius: 9px; font: inherit; }
+.class-page .action-row .muted { margin: 0; }
+.class-page .review { padding: 10px 20px; border-top: 1px solid #eef1f2; }
+.class-page .review:first-of-type { border-top: 0; }
+.class-page .review p { margin: 2px 0; }
+@media (max-width: 720px) {
+  .class-page .action-label { flex-basis: 100%; }
+  .class-page .action-row form, .class-page .action-row .grow { flex-basis: 100%; }
+}

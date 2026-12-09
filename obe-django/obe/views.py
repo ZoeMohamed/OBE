@@ -17,7 +17,7 @@ from .models import *
 from .permissions import classes_for, achievements_for, domain_user, privileged, require_role, role_programs, students_for
 from .services import (
     MK_PASS_THRESHOLD, aggregate_student_cpl_measurements, build_imported_student_profile,
-    build_student_cpl_profile, calculate_class, release_class_scores, submit_rps, verify_rps,
+    annotate_cpl_thresholds, build_student_cpl_profile, calculate_class, student_attention, release_class_scores, return_rps, submit_rps, verify_rps,
     imported_dashboard_snapshot, imported_semester_for_period,
 )
 from .dosen_import import (
@@ -1000,11 +1000,22 @@ def classes(request):return render(request,'obe/classes.html',{'rows':classes_fo
 @login_required
 def students(request):
     query=request.GET.get('q','').strip()
+    attention_only=request.GET.get('perhatian')=='1'
     rows=students_for(request.user).select_related('user','cohort__program','cohort__curriculum').order_by('nim')
     if query:rows=rows.filter(Q(nim__icontains=query)|Q(user__name__icontains=query))
+    if attention_only:
+        # Status dihitung dari profil yang sama dengan halaman detail, jadi daftar
+        # dan detail tidak pernah berbeda pendapat tentang CPL di bawah ambang.
+        flagged=[]
+        for student in rows:
+            student.attention=student_attention(student)
+            if student.attention['below']:flagged.append(student)
+        rows=flagged
+    page=Paginator(rows,20).get_page(request.GET.get('page'))
+    for student in page:
+        if not hasattr(student,'attention'):student.attention=student_attention(student)
     return render(request,'obe/students.html',{
-        'page':Paginator(rows,20).get_page(request.GET.get('page')),
-        'query':query,
+        'page':page,'query':query,'attention_only':attention_only,
     })
 
 @login_required
@@ -1013,7 +1024,7 @@ def student_cpl_detail(request,nim):
         students_for(request.user).select_related('user','cohort__program','cohort__curriculum'),
         nim=nim,
     )
-    profile=build_imported_student_profile(student) or build_student_cpl_profile(student)
+    profile=annotate_cpl_thresholds(build_imported_student_profile(student) or build_student_cpl_profile(student))
     return render(request,'obe/student_cpl_detail.html',{
         'student':student,
         'profile':profile,
@@ -1045,6 +1056,7 @@ def class_detail(request,pk):
         parts.setdefault(p.assessment_id,[]).append(p)
     for a in assessments:a.parts=parts.get(a.id,[])
     ctx={'cl':cl,'rps':rps,'roles':roles,'assessments':assessments,
+        'reviews':Approval.objects.filter(rps__class_ref=cl).select_related('rps','reviewer').order_by('-decided_at') if roles else [],
         'meetings':RpsMeeting.objects.filter(rps=rps).order_by('week'),
         'outcomes':RpsCpmk.objects.filter(rps=rps).select_related('cpmk').order_by('cpmk__code'),
         'links':CpmkCplMap.objects.filter(rps_cpmk__rps=rps).select_related('rps_cpmk__cpmk','course_cpl_map__cpl')
@@ -1063,15 +1075,28 @@ def class_detail(request,pk):
         draft_count=sum(s.status=='Draft' for s in latest.values())
         released_count=sum(s.status=='Released' for s in latest.values())
         last_release=max((s.released_at for s in latest.values() if s.released_at),default=None)
+    # Mahasiswa peserta kelas hanya melihat nilai miliknya sendiri dan hanya yang
+    # sudah Released (SRS 3.1: mahasiswa hanya melihat data dirinya sendiri).
+    if not roles and not request.user.is_superuser:
+        mine=Enrollment.objects.filter(class_ref=cl,student__user=domain_user(request.user)).first()
+        own_rps=verified_rps(pk) if mine else None
+        if own_rps:
+            released={}
+            for s in (Score.objects.filter(enrollment=mine,assessment__rps=own_rps,status='Released')
+                    .select_related('assessment').order_by('attempt')):
+                released[s.assessment_id]=s
+            ctx['my_rps']=own_rps
+            ctx['my_scores']=[{'assessment':a,'score':released.get(a.id)}
+                for a in Assessment.objects.filter(rps=own_rps,status='Published').order_by('code')]
     run=CalculationRun.objects.filter(class_ref=cl,status='Completed').order_by('-completed_at').first() if roles else None
     if run:
         ctx['run']=run
         ctx['results']=(Achievement.objects.filter(run=run,scope='Class')
             .select_related('target_ref__cpl','target_ref__cpmk').order_by('target_ref__cpl__code','target_ref__cpmk__code'))
     ctx.update(official=official,draft_count=draft_count,released_count=released_count,
-        steps=[('RPS diunggah',bool(rps)),
-               ('RPS diajukan',bool(official) or (rps is not None and rps.status=='Submitted')),
-               ('RPS diverifikasi GPM',bool(official)),
+        steps=[('RPS disiapkan',bool(rps)),
+               ('RPS diajukan',bool(rps and rps.status in ('Submitted','Verified'))),
+               ('RPS diverifikasi GPM',bool(rps and rps.status=='Verified')),
                ('Nilai diunggah',draft_count+released_count>0),
                ('Nilai dirilis',released_count>0 and draft_count==0),
                ('Capaian dihitung',bool(run) and released_count>0 and (last_release is None or run.completed_at>=last_release))])
@@ -1090,6 +1115,10 @@ def class_action(request,pk):
     cl=get_object_or_404(classes_for(request.user),pk=pk)
     action=request.POST.get('aksi','')
     try:
+        if action in ('ajukan_rps','verifikasi_rps','kembalikan_rps') and request.POST.get('rps_id'):
+            current=latest_rps(cl.id)
+            if not current or str(current.pk)!=request.POST['rps_id']:
+                raise ValidationError('Versi RPS berubah. Muat ulang halaman dan periksa versi terbaru sebelum mengambil keputusan.')
         if action=='impor_rps':
             f=_upload(request)
             rps,n=import_rps_workbook(request.user,cl.id,f.read(),f.name)
@@ -1104,6 +1133,11 @@ def class_action(request,pk):
             if not rps:raise ValidationError('Belum ada RPS untuk diverifikasi.')
             verify_rps(request.user,rps.pk)
             messages.success(request,f'RPS versi {rps.version} diverifikasi. Dosen sekarang dapat mengunggah nilai.')
+        elif action=='kembalikan_rps':
+            rps=latest_rps(cl.id)
+            if not rps:raise ValidationError('Belum ada RPS untuk dikembalikan.')
+            return_rps(request.user,rps.pk,request.POST.get('catatan',''))
+            messages.success(request,f'RPS versi {rps.version} dikembalikan kepada dosen untuk diperbaiki. Catatan tersimpan dalam riwayat review.')
         elif action=='impor_nilai':
             f=_upload(request)
             n=import_score_workbook(request.user,cl.id,f.read(),f.name)
@@ -1112,6 +1146,13 @@ def class_action(request,pk):
                 messages.success(request,f'Tidak ada nilai yang berubah: {n["sudah_released"]} nilai sudah Released dan terkunci.')
             else:
                 messages.success(request,f'Nilai tersimpan sebagai Draft: {n["baru"]} baru, {n["diperbarui"]} diperbarui{extra}. Periksa, lalu tekan Rilis semua nilai.')
+            if n.get('kolom'):
+                # Berkas luar (SIAP / sheet MK): tampilkan pemetaan agar dosen dapat memeriksanya.
+                pairs=', '.join(f'"{h}" → {code}' for h,code in n['kolom'])
+                note=f'Format dikenali: {n["format"]} (sheet {n["sheet"]}). Kolom dipakai: {pairs}.'
+                if n['dilewati']:note+=f' {n["dilewati"]} NIM bukan peserta kelas ini dilewati.'
+                if n.get('tanpa_kolom'):note+=f' Asesmen tanpa kolom di berkas: {", ".join(n["tanpa_kolom"])}.'
+                messages.info(request,note)
         elif action=='rilis_nilai':
             count=release_class_scores(request.user,cl.id)
             messages.success(request,f'{count} nilai dirilis dan sekarang terkunci.')

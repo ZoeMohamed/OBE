@@ -1,0 +1,21 @@
+{% extends 'obe/base.html' %}{% load static %}
+{% block title %}Editor nilai {{ cl.code }} · OBELIKS{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'obe/curriculum_edit.css' %}">
+<div class="class-page curriculum-editor">
+<p class="eyebrow"><a href="{% url 'class_detail' cl.pk %}">{{ cl.code }}</a> / {{ cl.period.code }}</p>
+<h1>Nilai per mahasiswa</h1>
+<p>RPS versi {{ rps.version }}. Nilai Released terkunci.</p>
+{% if enrollment %}
+<form method="get" class="card"><label for="peserta">Mahasiswa</label><select id="peserta" name="peserta">
+{% for item in enrollments %}<option value="{{ item.pk }}" {% if item.pk == enrollment.pk %}selected{% endif %}>{{ item.student.nim }} — {{ item.student.user.name }}</option>{% endfor %}</select>
+<button type="submit">Tampilkan</button></form>
+<form method="post">{% csrf_token %}{{ form.base }}
+{% if form.errors %}<div class="notice error" role="alert"><strong>Nilai belum disimpan.</strong>{{ form.non_field_errors }}</div>{% endif %}
+<section class="card"><h2>{{ enrollment.student.nim }} — {{ enrollment.student.user.name }}</h2>
+{% for field in form.visible_fields %}<div class="editor-row"><div class="editor-field">{{ field.label_tag }}{{ field }}<small>{{ field.help_text }}</small>{{ field.errors }}</div></div>{% endfor %}
+</section>
+<div class="flow-actions">{% if editable %}<button class="primary" type="submit">Simpan sebagai Draft</button>{% else %}<p>Seluruh nilai mahasiswa ini sudah Released dan terkunci.</p>{% endif %}<a class="link-button" href="{% url 'class_detail' cl.pk %}">Kembali ke kelas</a></div>
+</form>
+{% else %}<p class="notice">Belum ada peserta kelas. Pengelola akademik perlu menambahkan peserta terlebih dahulu.</p>{% endif %}
+</div>{% endblock %}
