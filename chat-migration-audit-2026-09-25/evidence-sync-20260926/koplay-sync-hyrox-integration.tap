@@ -1,0 +1,11 @@
+✔ HYROX integration guard rejects unsafe database targets (1.004417ms)
+[workout-sweep] auto-finished 1 solo session(s) idle for 7+ days
+✔ real Mongo replica-set HYROX runtime contract (3179.403833ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3790.612959

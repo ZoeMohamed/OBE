@@ -1,0 +1,3 @@
+id,cqi_id,action,owner_id,due_on,status,expected_evidence,completed_at
+ACT1,CQI1,Menambahkan latihan bertahap dan umpan balik proyek,U02,2021-08-01,Completed,Catatan implementasi dan perbandingan capaian,2021-07-20T09:00:00Z
+ACT2,CQI2,Menambahkan latihan bertahap dan umpan balik proyek,U02,2021-08-01,Completed,Catatan implementasi dan perbandingan capaian,2021-07-20T09:00:00Z

@@ -1,0 +1,180 @@
+### 
+
+# Global Variables for Profil Lulusan (PL) API Checks
+
+
+### 
+
+@baseUrl = http://{{hostname}}:{{port}}/api
+@hostname = localhost
+@port = 3001
+
+# Variables for Authentication
+
+
+### 
+
+@nip = 123456789012345672
+@password = pl-secure
+@plId1 = PL-TEST-011
+@plId2 = PL-TEST-02
+@token = for PL
+
+
+### 
+
+# ============================================
+# AUTHENTICATION SETUP
+# ============================================
+# 1. Register a new user
+
+# @name registerUser
+
+POST {{baseUrl}}/register HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "PL Tester",
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+
+### 
+
+# 2. Login to get JWT Token
+# Token will be stored in the @token variable
+
+# @name loginUser
+
+POST {{baseUrl}}/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+
+### 
+
+# ============================================
+# PROFIL LULUSAN (PL) API - CRUD
+# ============================================
+# 3. Create Profil Lulusan 1 (Success - 201)
+
+# @name createPl1
+
+POST {{baseUrl}}/add/pl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mampu menerapkan prinsip rekayasa perangkat lunak dalam pengembangan produk.",
+  "id_pl": "{{plId1}}"
+}
+
+
+### 
+
+# 4. Create Profil Lulusan 2 (Success - 201)
+
+# @name createPl2
+
+POST {{baseUrl}}/add/pl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Memiliki kemampuan komunikasi dan kerja sama tim yang efektif.",
+  "id_pl": "{{plId2}}"
+}
+
+
+### 
+
+# 5. Create PL with duplicate ID (Failure - 409 Conflict)
+
+# @name createPlDuplicate
+
+POST {{baseUrl}}/add/pl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Duplicate attempt.",
+  "id_pl": "{{plId1}}"
+}
+
+
+### 
+
+# 6. Get all Profil Lulusan (Success - 200)
+
+# @name getAllPl
+
+GET {{baseUrl}}/list/pl HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 7. Get PL by ID (Success - 200)
+
+# @name getPlById
+
+GET {{baseUrl}}/view/pl/{{plId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 8. Update PL (Success - 200)
+
+# @name updatePl
+
+PUT {{baseUrl}}/update/pl/{{plId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Deskripsi PL-01 yang telah diperbarui."
+}
+
+
+### 
+
+# 9. Update non-existent PL (Failure - 404 Not Found)
+
+# @name updatePlNotFound
+
+PUT {{baseUrl}}/update/pl/PL-NOTFOUND HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Update attempt on non-existent ID."
+}
+
+
+### 
+
+# 10. Delete PL 2 (Success - 200)
+
+# @name deletePl2
+
+DELETE {{baseUrl}}/delete/pl/{{plId2}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 11. Delete PL 1 (Cleanup)
+
+
+### 
+
+# @name deletePl1
+
+DELETE {{baseUrl}}/delete/pl/{{plId1}} HTTP/1.1
+Authorization: Bearer {{token}}

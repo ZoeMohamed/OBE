@@ -1,0 +1,8 @@
+id,program_id,curriculum_id,entry_year,status
+COH1,PRG01,CUR1,2020,Completed
+COH2,PRG01,CUR1,2021,Completed
+COH3,PRG01,CUR1,2022,Completed
+COH4,PRG01,CUR1,2023,Completed
+COH5,PRG01,CUR2,2024,Completed
+COH6,PRG01,CUR2,2025,Completed
+COH7,PRG01,CUR2,2026,Active

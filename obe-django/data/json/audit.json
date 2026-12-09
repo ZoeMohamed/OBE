@@ -1,0 +1,38 @@
+{
+  "AUDJSON1": {
+    "before": {
+      "decision": "Pending"
+    },
+    "after": {
+      "decision": "Accepted"
+    },
+    "note": "Simulasi review; belum diterapkan otomatis"
+  },
+  "AUDJSON2": {
+    "before": {
+      "decision": "Pending"
+    },
+    "after": {
+      "decision": "Edited"
+    },
+    "note": "Simulasi review; belum diterapkan otomatis"
+  },
+  "AUDJSON3": {
+    "before": {
+      "decision": "Pending"
+    },
+    "after": {
+      "decision": "Rejected"
+    },
+    "note": "Simulasi review; belum diterapkan otomatis"
+  },
+  "AUDJSON4": {
+    "before": {
+      "decision": "Pending"
+    },
+    "after": {
+      "decision": "Pending"
+    },
+    "note": "Simulasi review; belum diterapkan otomatis"
+  }
+}

@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:17.6
+    container_name: gibsteam-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ifspmi
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: gibsteam_local_postgres
+      TZ: Asia/Jakarta
+    ports:
+      - "55432:5432"
+    volumes:
+      - ./.local/postgres-data:/var/lib/postgresql/data
+      - ./local/000-create-role.sql:/docker-entrypoint-initdb.d/000-create-role.sql:ro
+      - ./backend/database/backup/ifspmi.sql:/docker-entrypoint-initdb.d/001-ifspmi.sql:ro
+      - ./local/002-schema-compat.sql:/docker-entrypoint-initdb.d/002-schema-compat.sql:ro
+      - ./local/002-local-users.sql:/docker-entrypoint-initdb.d/003-local-users.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ifspmi"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

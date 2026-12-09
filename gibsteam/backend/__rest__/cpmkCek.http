@@ -1,0 +1,245 @@
+### 
+
+# Global Variables for CPMK API Checks
+
+
+### 
+
+@baseUrl = http://{{hostname}}:{{port}}/api
+@hostname = localhost
+@port = 3001
+
+# Variables for Authentication
+
+
+### 
+
+@cplId = CPL-CPMK-TEST
+@cpmkId1 = CPMK-TEST-01
+@cpmkId2 = CPMK-TEST-02
+@nip = 123456789012345674
+@password = cpmk-secure
+@plId = PL-CPMK-TEST
+@token = for CPMK, CPL, and Parent PL
+
+
+### 
+
+# ===============================================
+# AUTHENTICATION SETUP
+# ===============================================
+# 1. Register a new user
+
+# @name registerUser
+
+POST {{baseUrl}}/register HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "CPMK Tester",
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+
+### 
+
+# 2. Login to get JWT Token
+# Token will be stored in the @token variable
+
+# @name loginUser
+
+POST {{baseUrl}}/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+> {%
+  client.global.set("token", response.body.token);
+  client.log("token:", client.global.get("token"));
+%}
+
+
+### 
+
+# ===============================================
+# DEPENDENCY SETUP: Create Parent PL and CPL
+# ===============================================
+# 3. Create Parent PL
+
+# @name createPlForCpmk
+
+POST {{baseUrl}}/add/pl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "PL for CPMK testing",
+  "id_pl": "{{plId}}"
+}
+
+
+### 
+
+# 4. Create Parent CPL
+
+# @name createCplForCpmk
+
+POST {{baseUrl}}/add/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "CPL for CPMK testing",
+  "id_cpl": "{{cplId}}",
+  "id_pl": "{{plId}}"
+}
+
+
+### 
+
+# ===============================================
+# CPMK (Capaian Pembelajaran Mata Kuliah) ENDPOINTS
+# ===============================================
+# 5. Create CPMK 1 (Success - 201)
+
+# @name createCpmk1
+
+POST {{baseUrl}}/add/cpmk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mampu menjelaskan konsep dasar algoritma",
+  "id_cpl": "{{cplId}}",
+  "id_cpmk": "{{cpmkId1}}"
+}
+
+
+### 
+
+# 6. Create CPMK 2 (Success - 201)
+
+# @name createCpmk2
+
+POST {{baseUrl}}/add/cpmk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mampu mengimplementasikan struktur data array",
+  "id_cpl": "{{cplId}}",
+  "id_cpmk": "{{cpmkId2}}"
+}
+
+
+### 
+
+# 7. Create CPMK with non-existent parent CPL (Failure - 404 Not Found)
+
+# @name createCpmkBadParent
+
+POST {{baseUrl}}/add/cpmk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Test bad parent",
+  "id_cpl": "CPL-NONEXISTENT",
+  "id_cpmk": "CPMK-BAD-PARENT"
+}
+
+
+### 
+
+# 8. Get all CPMK (Success - 200)
+
+# @name getAllCpmk
+
+GET {{baseUrl}}/list/cpmk HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 9. Get CPMK filtered by parent CPL ID (Success - 200)
+
+# @name getCpmkByCplId
+
+GET {{baseUrl}}/list/cpmk?id_cpl={{cplId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 10. Get CPMK by ID (Success - 200)
+
+# @name getCpmkById
+
+GET {{baseUrl}}/view/cpmk/{{cpmkId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 11. Update CPMK 1 (Success - 200)
+
+# @name updateCpmk
+
+PUT {{baseUrl}}/update/cpmk/{{cpmkId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Deskripsi CPMK-01 yang sudah diupdate",
+  "id_cpl": "{{cplId}}"
+}
+
+
+### 
+
+# 12. Delete CPMK 2 (Success - 200)
+
+# @name deleteCpmk2
+
+DELETE {{baseUrl}}/delete/cpmk/{{cpmkId2}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# ===============================================
+# DEPENDENCY CLEANUP
+# ===============================================
+# 13. Delete CPMK 1 (Cleanup)
+
+# @name deleteCpmk1
+
+DELETE {{baseUrl}}/delete/cpmk/{{cpmkId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 14. Delete Parent CPL (Cleanup)
+
+# @name deleteCpl
+
+DELETE {{baseUrl}}/delete/cpl/{{cplId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 15. Delete Parent PL (Cleanup)
+
+
+### 
+
+# @name deletePl
+
+DELETE {{baseUrl}}/delete/pl/{{plId}} HTTP/1.1
+Authorization: Bearer {{token}}

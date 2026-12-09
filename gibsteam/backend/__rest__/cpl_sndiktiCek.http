@@ -1,0 +1,140 @@
+### Global Variables
+
+@baseUrl = http://localhost:3001/api
+@cplId = CPL-SEST
+@cplSndiktiId1 = SN1
+@cplSndiktiId2 = SN2
+@plId = PLTEST
+@token = your_jwt_token_here
+
+
+### Create Parent PL
+
+# @name createPl
+
+POST {{baseUrl}}/add/pl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Profil Lulusan for CPL SNDIKTI testing",
+  "id_pl": "{{plId}}"
+}
+
+
+### Create Parent CPL
+
+# @name createCpl
+
+POST {{baseUrl}}/add/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "CPL for CPL SNDIKTI testing",
+  "id_cpl": "{{cplId}}",
+  "id_pl": "{{plId}}"
+}
+
+
+### Create CPL SNDIKTI 1
+
+# @name createCplSndikti1
+
+POST {{baseUrl}}/add/cpl-sndikti HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "aspek": "SIKAP",
+  "deskripsi": "Deskripsi CPL SNDIKTI 1",
+  "id_cpl": "{{cplId}}",
+  "id_sn": "{{cplSndiktiId1}}"
+}
+
+
+### Create CPL SNDIKTI 2
+
+# @name createCplSndikti2
+
+POST {{baseUrl}}/add/cpl-sndikti HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "aspek": "PENGETAHUAN",
+  "deskripsi": "Deskripsi CPL SNDIKTI 2",
+  "id_cpl": "{{cplId}}",
+  "id_sn": "{{cplSndiktiId2}}"
+}
+
+
+### Get all CPL SNDIKTI
+
+# @name getAllCplSndikti
+
+GET {{baseUrl}}/list/cpl-sndikti HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get CPL SNDIKTI by CPL ID
+
+# @name getCplSndiktiByCplId
+
+GET {{baseUrl}}/list/cpl-sndikti?id_cpl={{cplId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get CPL SNDIKTI by ID
+
+# @name getCplSndiktiById
+
+GET {{baseUrl}}/view/cpl-sndikti/{{cplSndiktiId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Update CPL SNDIKTI
+
+# @name updateCplSndikti
+
+PUT {{baseUrl}}/update/cpl-sndikti/{{cplSndiktiId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "aspek": "KETERAMPILAN UMUM",
+  "deskripsi": "Deskripsi CPL SNDIKTI 1 - Updated",
+  "id_cpl": "{{cplId}}"
+}
+
+
+### Delete CPL SNDIKTI 2
+
+# @name deleteCplSndikti2
+
+DELETE {{baseUrl}}/delete/cpl-sndikti/{{cplSndiktiId2}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete CPL SNDIKTI 1
+
+# @name deleteCplSndikti1
+
+DELETE {{baseUrl}}/delete/cpl-sndikti/{{cplSndiktiId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete Parent CPL
+
+# @name deleteCpl
+
+DELETE {{baseUrl}}/delete/cpl/{{cplId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete Parent PL
+
+# @name deletePl
+
+DELETE {{baseUrl}}/delete/pl/{{plId}} HTTP/1.1
+Authorization: Bearer {{token}}

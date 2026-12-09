@@ -1,0 +1,56 @@
+import_order,table,file,rows,description
+1,program,csv/program.csv,1,Program studi pemilik data
+2,app_user,csv/app_user.csv,74,Identitas domain; akun Django ditautkan melalui LoginProfile
+3,role,csv/role.csv,5,Lima peran akademik
+4,period,csv/period.csv,14,Periode akademik dan tanggal penutupan
+5,json_document,csv/json_document.csv,13,Indeks payload JSON terpisah; isi dimuat ke JSONB
+6,ai_prompt,csv/ai_prompt.csv,1,"Template AI versi, tanpa rahasia"
+7,user_role,csv/user_role.csv,74,Peran pengguna dalam scope prodi
+8,session,csv/session.csv,1,Contoh sesi kedaluwarsa; token dummy nonaktif
+9,curriculum,csv/curriculum.csv,2,Versi kurikulum; approval terpisah dari penetapan cohort
+10,course,csv/course.csv,10,Katalog mata kuliah
+11,formula_policy,csv/formula_policy.csv,1,Kebijakan perhitungan immutable per versi
+12,ai_suggestion,csv/ai_suggestion.csv,4,Usulan AI dan keputusan manusia; bukan data akademik resmi
+13,cohort,csv/cohort.csv,7,Angkatan dengan satu kurikulum yang ditetapkan
+14,graduate_profile,csv/graduate_profile.csv,4,Tambahan desain: profil lulusan (PL)
+15,cpl,csv/cpl.csv,6,CPL versi kurikulum; target historis ada di outcome_target
+16,knowledge_area,csv/knowledge_area.csv,6,Tambahan desain: bahan kajian
+17,curriculum_course,csv/curriculum_course.csv,20,Penempatan MK dalam kurikulum
+18,cpmk,csv/cpmk.csv,20,Versi outcome MK digunakan ulang oleh RPS
+19,ai_usage,csv/ai_usage.csv,4,Pemakaian simulasi; bukan tarif provider aktual
+20,cpl_profile_map,csv/cpl_profile_map.csv,6,Tambahan desain: CPL ke PL many-to-many
+21,course_knowledge_map,csv/course_knowledge_map.csv,20,MK dan bahan kajian
+22,course_cpl_map,csv/course_cpl_map.csv,60,Kontribusi MK terhadap CPL; versi mapping tidak ditimpa
+23,class_section,csv/class_section.csv,70,Kelas per periode termasuk kelas pengukuran ulang
+24,student,csv/student.csv,70,Mahasiswa sintetis; NIM harus dibaca sebagai teks
+25,outcome_target,csv/outcome_target.csv,182,Target outcome per periode ditetapkan sebelum release
+26,teaching_assignment,csv/teaching_assignment.csv,70,Scope pengampu dibatasi kelas
+27,student_advisor,csv/student_advisor.csv,70,Scope wali dengan rentang waktu
+28,enrollment,csv/enrollment.csv,700,Keikutsertaan mahasiswa dalam kelas
+29,rps,csv/rps.csv,70,RPS per kelas dan versi
+30,calculation_run,csv/calculation_run.csv,60,Snapshot eksekusi perhitungan authoritative
+31,rps_cpmk,csv/rps_cpmk.csv,140,Outcome yang digunakan versi RPS
+32,rps_meeting,csv/rps_meeting.csv,1120,Rencana 16 pertemuan termasuk UTS dan UAS
+33,assessment,csv/assessment.csv,210,Instrumen penilaian per versi RPS
+34,achievement,csv/achievement.csv,3300,Capaian individual atau kelas; unit tidak tercampur
+35,job_run,csv/job_run.csv,60,Riwayat hasil job; bukan salinan antrean Redis
+36,cpmk_cpl_map,csv/cpmk_cpl_map.csv,420,Mapping outcome ke CPL yang spesifik versi RPS
+37,sub_cpmk,csv/sub_cpmk.csv,280,Tambahan desain: SubCPMK dengan domain Bloom
+38,learning_material,csv/learning_material.csv,1120,Materi metadata per pertemuan
+39,assessment_cpmk_map,csv/assessment_cpmk_map.csv,210,Alokasi assessment ke CPMK
+40,meeting_assessment,csv/meeting_assessment.csv,210,Pertemuan pelaksanaan asesmen
+41,rubric,csv/rubric.csv,210,Rubrik per assessment versi tetap
+42,score,csv/score.csv,1850,Nilai sumber berbasis enrollment; draft dikecualikan
+43,achievement_member,csv/achievement_member.csv,3000,Capaian kelas dibangun dari individu; tanpa double count
+44,cqi,csv/cqi.csv,239,Finding dan disposition untuk gap material
+45,meeting_sub_cpmk,csv/meeting_sub_cpmk.csv,1120,Relasi pertemuan ke satu atau beberapa SubCPMK
+46,rubric_item,csv/rubric_item.csv,420,Kriteria rubrik dan maksimum poin
+47,achievement_source,csv/achievement_source.csv,7200,Provenance nilai serta mapping yang membentuk capaian individu
+48,cqi_action,csv/cqi_action.csv,2,Satu finding dapat memiliki beberapa aksi
+49,approval,csv/approval.csv,69,Workflow formal dengan target FK eksplisit
+50,ai_context_ref,csv/ai_context_ref.csv,4,"Konteks AI terhubung melalui FK, bukan daftar ID dalam teks"
+51,audit_log,csv/audit_log.csv,4,Peristiwa domain dengan before/after JSON terpisah
+52,rubric_level,csv/rubric_level.csv,1680,Deskriptor rentang poin inklusif per kriteria
+53,rubric_score,csv/rubric_score.csv,3700,Nilai per kriteria; jumlahnya sama dengan skor assessment
+54,evidence,csv/evidence.csv,67,Bukti lokal dummy dengan checksum riil dan induk FK eksplisit
+55,cqi_verification,csv/cqi_verification.csv,2,Efektivitas dibanding capaian periode berikutnya

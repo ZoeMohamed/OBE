@@ -1,0 +1,174 @@
+{
+  "status": "PASS",
+  "snapshot": "2026-09-15",
+  "table_count": 55,
+  "csv_data_rows": 28282,
+  "foreign_key_relations": 116,
+  "checks": [
+    {
+      "check": "CSV round-trip: PK, FK, NOT NULL, UNIQUE dan CHECK",
+      "status": "PASS"
+    },
+    {
+      "check": "Bobot assessment per RPS = 1",
+      "status": "PASS"
+    },
+    {
+      "check": "16 pertemuan per RPS",
+      "status": "PASS"
+    },
+    {
+      "check": "RPS Verified memiliki rantai mapping, assessment dan rubrik lengkap",
+      "status": "PASS"
+    },
+    {
+      "check": "Koefisien source direkonstruksi independen dari bobot assessment dan kontribusi CPL",
+      "status": "PASS"
+    },
+    {
+      "check": "Nilai, rubrik, enrollment dan kelas konsisten",
+      "status": "PASS"
+    },
+    {
+      "check": "Rubric score mengacu pada rubric assessment yang benar",
+      "status": "PASS"
+    },
+    {
+      "check": "Seluruh capaian dihitung ulang dari score dan mapping serta cohort tanpa double-count",
+      "status": "PASS"
+    },
+    {
+      "check": "CPL-03: 60% kemudian 80%, masing-masing 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "Nilai draft angkatan 2026 dikecualikan",
+      "status": "PASS"
+    },
+    {
+      "check": "Seluruh file evidence hadir dengan checksum sesuai",
+      "status": "PASS"
+    },
+    {
+      "check": "Seluruh referensi JSON dan hash valid",
+      "status": "PASS"
+    },
+    {
+      "check": "CQI Closed memiliki bukti implementasi dan verifikasi independen",
+      "status": "PASS"
+    },
+    {
+      "check": "Setiap gap capaian kelas memiliki disposition CQI",
+      "status": "PASS"
+    },
+    {
+      "check": "Keputusan AI Pending/Accepted/Edited/Rejected tersedia",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah program = 1",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah period = 14",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah curriculum = 2",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah course = 10",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah cohort = 7",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah graduate_profile = 4",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah cpl = 6",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah knowledge_area = 6",
+      "status": "PASS"
+    },
+    {
+      "check": "Jumlah student = 70",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR1: 2 graduate_profile",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR1: 3 cpl",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR1: 3 knowledge_area",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR1: 10 MK, 25 SKS",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR2: 2 graduate_profile",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR2: 3 cpl",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR2: 3 knowledge_area",
+      "status": "PASS"
+    },
+    {
+      "check": "CUR2: 10 MK, 25 SKS",
+      "status": "PASS"
+    },
+    {
+      "check": "COH1: 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "COH2: 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "COH3: 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "COH4: 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "COH5: 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "COH6: 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "COH7: 10 mahasiswa",
+      "status": "PASS"
+    },
+    {
+      "check": "Enrollment dan pemetaan tidak lintas kurikulum",
+      "status": "PASS"
+    },
+    {
+      "check": "60 lulusan masing-masing 25 SKS; 10 mahasiswa aktif belum punya nilai Released",
+      "status": "PASS"
+    }
+  ],
+  "engine": "SQLite FK/constraints + independent Python calculations; PostgreSQL not executed"
+}

@@ -1,0 +1,229 @@
+### 
+
+# Global Variables for Mata Kuliah API Checks
+
+@baseUrl = http://{{hostname}}:{{port}}/api
+@hostname = localhost
+@port = 3001
+
+# Variables for Authentication
+
+
+### 
+
+@mkId = 1 # Placeholder, actual ID is captured after creation.
+@mkKode = MK-001
+@mkName = Struktur Data
+@nip = 999999999999999991
+@password = mk-secure
+@token = for Mata Kuliah
+
+
+### 
+
+# ===============================================
+# AUTHENTICATION SETUP (REQUIRED FOR ENDPOINTS)
+# ===============================================
+# 1. Register a new user
+
+# @name registerUser
+
+POST {{baseUrl}}/register HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "MK Tester",
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+
+### 
+
+# 2. Login to get JWT Token
+# Token will be stored in the @token variable
+
+# @name loginUser
+
+POST {{baseUrl}}/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+> {%
+  client.global.set("token", response.body.token);
+%}
+
+
+### 
+
+# ===============================================
+# MATA KULIAH (MK) ENDPOINTS - CRUD
+# ===============================================
+# 3. Create a new Mata Kuliah (Success - 201)
+# NOTE: Captures the auto-generated integer ID to @mkId
+
+# @name createMk
+
+POST {{baseUrl}}/add/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mempelajari organisasi data, abstraksi, dan algoritma dasar.",
+  "kode_mk": "{{mkKode}}",
+  "nama_mk": "{{mkName}}"
+}
+
+> {%
+  // Capture the auto-generated ID from the response body
+  if (response.body && response.body.data && response.body.data.id) {
+    client.global.set("mkId", response.body.data.id);
+    client.log("Captured Mata Kuliah ID: " + client.global.get("mkId"));
+  } else {
+    client.log("cannot fetch");
+  }
+%}
+
+
+### 
+
+# 4. Create Mata Kuliah with duplicate name (Failure - 409 Conflict)
+# Uses a new, unique kode_mk (MK-002) to correctly test the duplicate name logic.
+
+# @name createMkDuplicateName
+
+POST {{baseUrl}}/add/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Deskripsi duplikat",
+  "kode_mk": "MK-002",
+  "nama_mk": "{{mkName}}"
+}
+
+
+### 
+
+# 5. Create Mata Kuliah with missing required field (nama_mk) (Failure - 400 Bad Request)
+
+# @name createMkMissingName
+
+POST {{baseUrl}}/add/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Missing name",
+  "kode_mk": "MK-003"
+}
+
+
+### 
+
+# 5.b. Create Mata Kuliah with missing required field (kode_mk) (Failure - 400 Bad Request)
+
+# @name createMkMissingKode
+
+POST {{baseUrl}}/add/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Missing kode mk",
+  "nama_mk": "Missing Code Test"
+}
+
+
+### 
+
+# 6. Get all Mata Kuliah (Success - 200)
+
+# @name getAllMk
+
+GET {{baseUrl}}/list/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 7. Get Mata Kuliah by ID (Success - 200)
+# Uses the dynamically captured @mkId
+
+# @name getMkById
+
+GET {{baseUrl}}/view/mata-kuliah/{{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 8. Get Mata Kuliah by non-existent ID (Failure - 404 Not Found)
+
+# @name getMkNotFound
+
+GET {{baseUrl}}/view/mata-kuliah/99999 HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 9. Update Mata Kuliah (Success - 200)
+# Uses the dynamically captured @mkId
+
+# @name updateMk
+
+PUT {{baseUrl}}/update/mata-kuliah/{{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mempelajari organisasi data, abstraksi, dan algoritma dasar (Updated).",
+  "kode_mk": "SDA-101",
+  "nama_mk": "Struktur Data dan Algoritma"
+}
+
+
+### 
+
+# 10. Update Mata Kuliah to a duplicate name (Failure - 409 Conflict)
+
+# @name updateMkDuplicateName
+
+PUT {{baseUrl}}/update/mata-kuliah/{{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Try to rename to a duplicate",
+  "kode_mk": "SDA-101",
+  "nama_mk": "Another Existing Course Name"
+}
+
+
+### 
+
+# 11. Delete Mata Kuliah (Success - 200)
+# Uses the dynamically captured @mkId (Corrected from hardcoded value 86)
+
+# @name deleteMk
+
+DELETE {{baseUrl}}/delete/mata-kuliah/{{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 12. Delete Mata Kuliah that is already deleted/non-existent (Failure - 404 Not Found)
+
+
+### 
+
+# @name deleteMkNotFound
+
+DELETE {{baseUrl}}/delete/mata-kuliah/{{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}

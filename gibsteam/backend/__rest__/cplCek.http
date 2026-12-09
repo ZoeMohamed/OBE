@@ -1,0 +1,211 @@
+### 
+
+# Global Variables for CPL API Checks
+
+@baseUrl = http://{{hostname}}:{{port}}/api
+@hostname = localhost
+@port = 3001
+
+# Variables for Authentication
+
+
+### 
+
+@cplId1 = CPLTest-01
+@cplId2 = CPL-TEST-02
+@nip = 123456789012345673
+@password = cpl-secure
+@plId = PL-Test
+@token = for CPL and Parent PL
+
+
+### 
+
+# ===============================================
+# AUTHENTICATION SETUP
+# ===============================================
+# 1. Register a new user
+
+# @name registerUser
+
+POST {{baseUrl}}/register HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "CPL Tester",
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+
+### 
+
+# 2. Login to get JWT Token
+# Token will be stored in the @token variable
+
+# @name loginUser
+
+POST {{baseUrl}}/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "nip": "{{nip}}",
+  "password": "{{password}}"
+}
+
+ {%
+  client.global.set("token", response.body.token);
+%}
+
+
+### 
+
+# ===============================================
+# DEPENDENCY SETUP: Create Parent PL
+# ===============================================
+# 3. Create Parent PL (Success - 201)
+
+# @name createPlForCpl
+
+POST {{baseUrl}}/add/pl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Profil Lulusan for CPL testing",
+  "id_pl": "{{plId}}"
+}
+
+
+### 
+
+# ===============================================
+# CPL (Capaian Pembelajaran Lulusan) ENDPOINTS
+# ===============================================
+# 4. Create CPL 1 (Success - 201)
+
+# @name createCpl1
+
+POST {{baseUrl}}/add/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mampu mengidentifikasi masalah komputasi",
+  "id_cpl": "{{cplId1}}"
+}
+
+
+### 
+
+# 5. Create CPL 2 (Success - 201)
+
+# @name createCpl2
+
+POST {{baseUrl}}/add/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mampu menganalisis kebutuhan pengguna",
+  "id_cpl": "{{cplId2}}",
+}
+
+
+### 
+
+# 6. Create CPL with non-existent parent PL (Failure - 404 Not Found)
+
+# @name createCplBadParent
+
+POST {{baseUrl}}/add/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Test bad parent",
+  "id_cpl": "CPL-BAD-PARENT",
+  "id_pl": "PL-NONEXISTENT"
+}
+
+
+### 
+
+# 7. Get all CPLs (Success - 200)
+
+# @name getAllCpl
+
+GET {{baseUrl}}/list/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 8. Get CPLs filtered by parent PL ID (Success - 200)
+
+# @name getCplByPlId
+
+GET {{baseUrl}}/list/cpl?id_pl={{plId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 9. Get CPL by ID (Success - 200)
+
+# @name getCplById
+
+GET {{baseUrl}}/view/cpl/{{cplId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 10. Update CPL 1 (Success - 200)
+
+# @name updateCpl
+
+PUT {{baseUrl}}/update/cpl/{{cplId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Deskripsi CPL-01 yang sudah diperbarui",
+  "id_pl": "{{plId}}"
+}
+
+
+### 
+
+# 11. Delete CPL 2 (Success - 200)
+
+# @name deleteCpl2
+
+DELETE {{baseUrl}}/delete/cpl/{{cplId2}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# ===============================================
+# DEPENDENCY CLEANUP: Delete CPL and Parent PL
+# ===============================================
+# 12. Delete CPL 1 (Cleanup)
+
+# @name deleteCpl1
+
+DELETE {{baseUrl}}/delete/cpl/{{cplId1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# 13. Delete Parent PL (Cleanup)
+
+
+### 
+
+# @name deletePl
+
+DELETE {{baseUrl}}/delete/pl/{{plId}} HTTP/1.1
+Authorization: Bearer {{token}}

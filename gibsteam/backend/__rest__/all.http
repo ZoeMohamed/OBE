@@ -1,0 +1,78 @@
+### 
+
+# Variables used in the requests
+
+@baseUrl = http://localhost:3001
+@email = testuser-{{$randomInt}}@example.com
+@password = password123
+
+
+### 
+
+# 1. Register a new user (Success)
+# Sends a request to create a new user with a random email.
+
+POST {{baseUrl}}/api/register HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+
+### 
+
+# 2. Register the SAME user again (Failure - 409 Conflict)
+# This should fail because the email is already in use.
+# NOTE: You must run the first request before this one.
+
+POST {{baseUrl}}/api/register HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "testuser-825@example.com",
+  "password": "anotherpassword"
+}
+
+
+### 
+
+# 3. Login with correct credentials (Success)
+# After registering, you can use the same credentials to log in.
+# The response will contain a JWT token.
+
+POST {{baseUrl}}/api/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "testuser-825@example.com",
+  "password": "{{password}}"
+}
+
+
+### 
+
+# 4. Login with incorrect password (Failure - 401 Unauthorized)
+# Attempts to log in with the correct email but the wrong password.
+
+POST {{baseUrl}}/api/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "testuser-825@example.com",
+  "password": "wrongpassword"
+}
+
+
+### 
+
+# 5. Login with a non-existent user (Failure - 401 Unauthorized)
+
+POST {{baseUrl}}/api/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "nouser@example.com",
+  "password": "password123"
+}

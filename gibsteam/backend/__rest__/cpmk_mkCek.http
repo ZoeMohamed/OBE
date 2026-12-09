@@ -1,0 +1,139 @@
+### Global Variables
+
+@baseUrl = http://localhost:3001/api
+@cplId = CPL-MK
+@cpmkId = C-TEST
+@mkKode = MKTEST
+@plId = P-MK
+@token = your_jwt_token_here
+
+
+### Create PL (Prerequisite)
+
+# @name createPl
+
+POST {{baseUrl}}/add/pl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "PL for CPMK-MK Test",
+  "id_pl": "{{plId}}"
+}
+
+
+### Create CPL (Prerequisite)
+
+# @name createCpl
+
+POST {{baseUrl}}/add/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "CPL for CPMK-MK Test",
+  "id_cpl": "{{cplId}}",
+  "id_pl": "{{plId}}"
+}
+
+
+### Create CPMK (Prerequisite)
+
+# @name createCpmk
+
+POST {{baseUrl}}/add/cpmk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "CPMK for CPMK-MK Test",
+  "id_cpl": "{{cplId}}",
+  "id_cpmk": "{{cpmkId}}"
+}
+
+
+### Create MK (Prerequisite)
+
+# @name createMk
+
+POST {{baseUrl}}/add/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Mata Kuliah for CPMK-MK Test",
+  "kode_mk": "{{mkKode}}",
+  "nama_mk": "Test MK for CPMK"
+}
+
+
+### Associate CPMK and MK
+
+# @name createCpmkMk
+
+POST {{baseUrl}}/add/cpmk-mk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_cpmk": "{{cpmkId}}",
+  "id_mk": "{{mkKode}}"
+}
+
+
+### Get all CPMK-MK associations
+
+# @name getAllCpmkMk
+
+GET {{baseUrl}}/list/cpmk-mk HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get CPMK-MK associations by CPMK ID
+
+# @name getCpmkMkByCpmkId
+
+GET {{baseUrl}}/list/cpmk-mk?id_cpmk={{cpmkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get CPMK-MK associations by MK ID
+
+# @name getCpmkMkByMkId
+
+GET {{baseUrl}}/list/cpmk-mk?id_mk={{mkKode}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Delete CPMK-MK association
+
+# @name deleteCpmkMk
+
+DELETE {{baseUrl}}/delete/cpmk-mk/{{cpmkId}}/{{mkKode}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete CPMK, CPL, PL, MK
+
+# @name cleanup
+
+DELETE {{baseUrl}}/delete/cpmk/{{cpmkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+DELETE {{baseUrl}}/delete/cpl/{{cplId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+DELETE {{baseUrl}}/delete/pl/{{plId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+DELETE {{baseUrl}}/delete/mata-kuliah/{{mkKode}} HTTP/1.1
+Authorization: Bearer {{token}}

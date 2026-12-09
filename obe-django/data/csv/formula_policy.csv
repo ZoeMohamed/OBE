@@ -1,0 +1,2 @@
+id,program_id,code,version,threshold,target_percent,missing_score_rule,draft_rule,parameters_id,effective_from
+F1,PRG01,WEIGHTED-ATTAINMENT,1,70,75,ExcludeIncompleteStudentOutcome,ExcludeDraft,JSONF1,2020-07-01

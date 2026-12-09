@@ -1,0 +1,128 @@
+### Global Variables
+
+@baseUrl = http://localhost:3001/api
+@dosenNama = Dosen Wali HTTP Test
+@dosenPassword = testpassword123
+@mahasiswaNama1 = Mahasiswa Wali Test 1
+@mahasiswaNama2 = Mahasiswa Wali Test 2
+@nim1 = 24060199990001
+@nim2 = 24060199990002
+@nip = 199999999999999999
+@token = your_jwt_token_here
+
+# @baseUrl https://spmi.gibsteam.site/api
+
+
+### Create Dosen (Prerequisite)
+
+# @name createDosen
+
+POST {{baseUrl}}/register/dosen HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "{{dosenNama}}",
+  "nip": "{{nip}}",
+  "password": "{{dosenPassword}}",
+  "role": "Dosen"
+}
+
+
+### Create Mahasiswa 1 (Prerequisite)
+
+# @name createMahasiswa1
+
+POST {{baseUrl}}/add/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "{{mahasiswaNama1}}",
+  "nim": "{{nim1}}"
+}
+
+
+### Create Mahasiswa 2 (Prerequisite)
+
+# @name createMahasiswa2
+
+POST {{baseUrl}}/add/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "{{mahasiswaNama2}}",
+  "nim": "{{nim2}}"
+}
+
+
+### Create Dosen Wali Association (nip -> nim1)
+
+# @name createDosenWali1
+
+POST {{baseUrl}}/add/dosen-wali HTTP/1.1
+Content-Type: application/json
+
+{
+  "nim": "{{nim1}}",
+  "nip": "{{nip}}"
+}
+
+
+### Create Dosen Wali Association (nip -> nim2)
+
+# @name createDosenWali2
+
+POST {{baseUrl}}/add/dosen-wali HTTP/1.1
+Content-Type: application/json
+
+{
+  "nim": "{{nim2}}",
+  "nip": "{{nip}}"
+}
+
+
+### Get All Dosen Wali Associations
+
+# @name getAllDosenWali
+
+GET {{baseUrl}}/list/dosen-wali HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get Dosen Wali by NIP
+
+# @name getDosenWaliByNip
+
+GET {{baseUrl}}/view/dosen-wali/{{nip}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Delete Dosen Wali Association (nip -> nim1)
+
+# @name deleteDosenWali1
+
+DELETE {{baseUrl}}/delete/dosen-wali/{{nip}}/{{nim1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Delete Dosen Wali Association (nip -> nim2)
+
+# @name deleteDosenWali2
+
+DELETE {{baseUrl}}/delete/dosen-wali/{{nip}}/{{nim2}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete Mahasiswa 1
+
+# @name deleteMahasiswa1
+
+DELETE {{baseUrl}}/delete/mahasiswa/{{nim1}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete Mahasiswa 2
+
+# @name deleteMahasiswa2
+
+DELETE {{baseUrl}}/delete/mahasiswa/{{nim2}} HTTP/1.1
+Authorization: Bearer {{token}}

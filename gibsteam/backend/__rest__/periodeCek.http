@@ -1,0 +1,43 @@
+### 
+
+@PORT = 3001
+@baseUrl = http://{{hostname}}:{{PORT}}/api
+@hostname = localhost
+@hostname3 = 13.211.130.198
+@token = token
+
+# variabel periode
+
+
+### 
+
+@idPeriode = 20251
+
+
+### 
+
+# @name getAllPeriode
+
+GET {{baseUrl}}/list/periode HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# @name viewPeriode
+
+GET {{baseUrl}}/view/periode/20241 HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# @name addNewPeriode
+
+POST {{baseUrl}}/add/periode HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_periode": "20301"
+}

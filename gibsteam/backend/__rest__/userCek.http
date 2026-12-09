@@ -1,0 +1,155 @@
+### 
+
+# Global Variables for User API Checks
+
+@baseUrl = https://valeria-sandiest-melody.ngrok-free.dev/api
+@hostname = localhost
+@hostname2 = 103.150.197.239
+@hostname3 = 13.211.130.198
+@mahasiswa1 = Galih Nanda Wibowo
+@mahasiswa2 = Gibran Mahasiswa
+@mahasiswa4 = Kala Wacana
+@mahasiswa5 = H. Jarwadi Natsir, S.Pt
+@mahasiswaNim1 = 24060120140005
+@mahasiswaNim2 = 24060120111111
+@mahasiswaNim2 = 24060120222222
+@mahasiswaNim4 = 24060120120001
+@mahasiswaNim5 = 24060120120002
+@mahasiswaPassword1 = 24060120140005
+@mahasiswaPassword2 = {{mahasiswaNim2}}
+@mahasiswaPassword2 = {{mahasiswaNim3}}
+@mahasiswaPassword4 = default123
+@mahasiswaPassword5 = {{mahasiswaNim5}}
+@nama1 = shakilaAdmin
+@nama2 = haidarDosen
+@nip1 = 444444444444444444
+@nip2 = 555555555555555555
+@password1 = 444444444444444444
+@password2 = 555555555555555555
+@port = 3001
+@role1 = Admin
+@role2 = Dosen
+
+# @baseUrl http://{{hostname}}:{{port}}/api
+
+
+### 
+
+# @name registerUser1
+
+POST {{baseUrl}}/register/dosen HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "{{nama1}}",
+  "nip": "{{nip1}}",
+  "password": "{{password1}}",
+  "role": "{{role1}}"
+}
+
+
+### 
+
+# @name registerUser2
+
+POST {{baseUrl}}/register/dosen HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "{{nama2}}",
+  "nip": "{{nip2}}",
+  "password": "{{password2}}"
+}
+
+
+### 
+
+# @name registerMahasiswa1
+
+POST {{baseUrl}}/register/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "{{mahasiswa1}}",
+  "nim": "{{mahasiswaNim1}}",
+  "password": "{{mahasiswaPassword1}}"
+}
+
+
+### 
+
+# @name registerMahasiswa2
+
+POST {{baseUrl}}/register/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nama": "{{mahasiswa5}}",
+  "nim": "{{mahasiswaNim5}}",
+  "password": "{{mahasiswaPassword5}}"
+}
+
+
+### 
+
+# @name loginUser1
+
+POST {{baseUrl}}/login/dosen HTTP/1.1
+Content-Type: application/json
+
+{
+  "nip": "{{nip1}}",
+  "password": "{{password1}}"
+}
+
+
+### 
+
+# @name loginUser2
+
+POST {{baseUrl}}/login/dosen HTTP/1.1
+Content-Type: application/json
+
+{
+  "nip": "{{nip2}}",
+  "password": "{{password2}}"
+}
+
+
+### 
+
+# @name loginMahasiswa1
+
+POST {{baseUrl}}/login/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nim": "{{mahasiswaNim1}}",
+  "password": "{{mahasiswaPassword1}}"
+}
+
+
+### 
+
+# @name loginMahasiswa2
+
+POST {{baseUrl}}/login/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nim": "{{mahasiswaNim2}}",
+  "password": "{{mahasiswaPassword2}}"
+}
+
+
+### 
+
+# @name loginMahasiswa3
+
+POST {{baseUrl}}/login/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nim": "{{mahasiswaNim5}}",
+  "password": "{{mahasiswaPassword5}}"
+}

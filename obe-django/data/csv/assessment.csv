@@ -1,0 +1,211 @@
+id,rps_id,code,name,type,course_weight,max_score,status,due_at
+AS1-1,RPS1,A1,Tugas Pemrograman,Test,0.2,100,Published,2020-08-22T09:00:00Z
+AS1-2,RPS1,A2,UTS Pemrograman,Test,0.2,100,Published,2020-09-19T09:00:00Z
+AS1-3,RPS1,A3,Proyek/UAS Pemrograman,Project,0.6,100,Published,2020-11-14T09:00:00Z
+AS2-1,RPS2,A1,Tugas Struktur Data,Test,0.2,100,Published,2020-08-22T09:00:00Z
+AS2-2,RPS2,A2,UTS Struktur Data,Test,0.2,100,Published,2020-09-19T09:00:00Z
+AS2-3,RPS2,A3,Proyek/UAS Struktur Data,Project,0.6,100,Published,2020-11-14T09:00:00Z
+AS3-1,RPS3,A1,Tugas Basis Data,Test,0.2,100,Published,2020-08-22T09:00:00Z
+AS3-2,RPS3,A2,UTS Basis Data,Test,0.2,100,Published,2020-09-19T09:00:00Z
+AS3-3,RPS3,A3,Proyek/UAS Basis Data,Project,0.6,100,Published,2020-11-14T09:00:00Z
+AS4-1,RPS4,A1,Tugas Rekayasa Perangkat Lunak,Test,0.2,100,Published,2020-08-22T09:00:00Z
+AS4-2,RPS4,A2,UTS Rekayasa Perangkat Lunak,Test,0.2,100,Published,2020-09-19T09:00:00Z
+AS4-3,RPS4,A3,Proyek/UAS Rekayasa Perangkat Lunak,Project,0.6,100,Published,2020-11-14T09:00:00Z
+AS5-1,RPS5,A1,Tugas Pembelajaran Mesin,Test,0.2,100,Published,2020-08-22T09:00:00Z
+AS5-2,RPS5,A2,UTS Pembelajaran Mesin,Test,0.2,100,Published,2020-09-19T09:00:00Z
+AS5-3,RPS5,A3,Proyek/UAS Pembelajaran Mesin,Project,0.6,100,Published,2020-11-14T09:00:00Z
+AS6-1,RPS6,A1,Tugas Jaringan Komputer,Test,0.2,100,Published,2021-02-22T09:00:00Z
+AS6-2,RPS6,A2,UTS Jaringan Komputer,Test,0.2,100,Published,2021-03-22T09:00:00Z
+AS6-3,RPS6,A3,Proyek/UAS Jaringan Komputer,Project,0.6,100,Published,2021-05-17T09:00:00Z
+AS7-1,RPS7,A1,Tugas Internet of Things,Test,0.2,100,Published,2021-02-22T09:00:00Z
+AS7-2,RPS7,A2,UTS Internet of Things,Test,0.2,100,Published,2021-03-22T09:00:00Z
+AS7-3,RPS7,A3,Proyek/UAS Internet of Things,Project,0.6,100,Published,2021-05-17T09:00:00Z
+AS8-1,RPS8,A1,Tugas Visualisasi Data,Test,0.2,100,Published,2021-02-22T09:00:00Z
+AS8-2,RPS8,A2,UTS Visualisasi Data,Test,0.2,100,Published,2021-03-22T09:00:00Z
+AS8-3,RPS8,A3,Proyek/UAS Visualisasi Data,Project,0.6,100,Published,2021-05-17T09:00:00Z
+AS9-1,RPS9,A1,Tugas Etika Profesi,Test,0.2,100,Published,2021-02-22T09:00:00Z
+AS9-2,RPS9,A2,UTS Etika Profesi,Test,0.2,100,Published,2021-03-22T09:00:00Z
+AS9-3,RPS9,A3,Proyek/UAS Etika Profesi,Project,0.6,100,Published,2021-05-17T09:00:00Z
+AS10-1,RPS10,A1,Tugas Proyek Integrasi,Test,0.2,100,Published,2021-02-22T09:00:00Z
+AS10-2,RPS10,A2,UTS Proyek Integrasi,Test,0.2,100,Published,2021-03-22T09:00:00Z
+AS10-3,RPS10,A3,Proyek/UAS Proyek Integrasi,Project,0.6,100,Published,2021-05-17T09:00:00Z
+AS11-1,RPS11,A1,Tugas Pemrograman,Test,0.2,100,Published,2021-08-22T09:00:00Z
+AS11-2,RPS11,A2,UTS Pemrograman,Test,0.2,100,Published,2021-09-19T09:00:00Z
+AS11-3,RPS11,A3,Proyek/UAS Pemrograman,Project,0.6,100,Published,2021-11-14T09:00:00Z
+AS12-1,RPS12,A1,Tugas Struktur Data,Test,0.2,100,Published,2021-08-22T09:00:00Z
+AS12-2,RPS12,A2,UTS Struktur Data,Test,0.2,100,Published,2021-09-19T09:00:00Z
+AS12-3,RPS12,A3,Proyek/UAS Struktur Data,Project,0.6,100,Published,2021-11-14T09:00:00Z
+AS13-1,RPS13,A1,Tugas Basis Data,Test,0.2,100,Published,2021-08-22T09:00:00Z
+AS13-2,RPS13,A2,UTS Basis Data,Test,0.2,100,Published,2021-09-19T09:00:00Z
+AS13-3,RPS13,A3,Proyek/UAS Basis Data,Project,0.6,100,Published,2021-11-14T09:00:00Z
+AS14-1,RPS14,A1,Tugas Rekayasa Perangkat Lunak,Test,0.2,100,Published,2021-08-22T09:00:00Z
+AS14-2,RPS14,A2,UTS Rekayasa Perangkat Lunak,Test,0.2,100,Published,2021-09-19T09:00:00Z
+AS14-3,RPS14,A3,Proyek/UAS Rekayasa Perangkat Lunak,Project,0.6,100,Published,2021-11-14T09:00:00Z
+AS15-1,RPS15,A1,Tugas Pembelajaran Mesin,Test,0.2,100,Published,2021-08-22T09:00:00Z
+AS15-2,RPS15,A2,UTS Pembelajaran Mesin,Test,0.2,100,Published,2021-09-19T09:00:00Z
+AS15-3,RPS15,A3,Proyek/UAS Pembelajaran Mesin,Project,0.6,100,Published,2021-11-14T09:00:00Z
+AS16-1,RPS16,A1,Tugas Jaringan Komputer,Test,0.2,100,Published,2022-02-22T09:00:00Z
+AS16-2,RPS16,A2,UTS Jaringan Komputer,Test,0.2,100,Published,2022-03-22T09:00:00Z
+AS16-3,RPS16,A3,Proyek/UAS Jaringan Komputer,Project,0.6,100,Published,2022-05-17T09:00:00Z
+AS17-1,RPS17,A1,Tugas Internet of Things,Test,0.2,100,Published,2022-02-22T09:00:00Z
+AS17-2,RPS17,A2,UTS Internet of Things,Test,0.2,100,Published,2022-03-22T09:00:00Z
+AS17-3,RPS17,A3,Proyek/UAS Internet of Things,Project,0.6,100,Published,2022-05-17T09:00:00Z
+AS18-1,RPS18,A1,Tugas Visualisasi Data,Test,0.2,100,Published,2022-02-22T09:00:00Z
+AS18-2,RPS18,A2,UTS Visualisasi Data,Test,0.2,100,Published,2022-03-22T09:00:00Z
+AS18-3,RPS18,A3,Proyek/UAS Visualisasi Data,Project,0.6,100,Published,2022-05-17T09:00:00Z
+AS19-1,RPS19,A1,Tugas Etika Profesi,Test,0.2,100,Published,2022-02-22T09:00:00Z
+AS19-2,RPS19,A2,UTS Etika Profesi,Test,0.2,100,Published,2022-03-22T09:00:00Z
+AS19-3,RPS19,A3,Proyek/UAS Etika Profesi,Project,0.6,100,Published,2022-05-17T09:00:00Z
+AS20-1,RPS20,A1,Tugas Proyek Integrasi,Test,0.2,100,Published,2022-02-22T09:00:00Z
+AS20-2,RPS20,A2,UTS Proyek Integrasi,Test,0.2,100,Published,2022-03-22T09:00:00Z
+AS20-3,RPS20,A3,Proyek/UAS Proyek Integrasi,Project,0.6,100,Published,2022-05-17T09:00:00Z
+AS21-1,RPS21,A1,Tugas Pemrograman,Test,0.2,100,Published,2022-08-22T09:00:00Z
+AS21-2,RPS21,A2,UTS Pemrograman,Test,0.2,100,Published,2022-09-19T09:00:00Z
+AS21-3,RPS21,A3,Proyek/UAS Pemrograman,Project,0.6,100,Published,2022-11-14T09:00:00Z
+AS22-1,RPS22,A1,Tugas Struktur Data,Test,0.2,100,Published,2022-08-22T09:00:00Z
+AS22-2,RPS22,A2,UTS Struktur Data,Test,0.2,100,Published,2022-09-19T09:00:00Z
+AS22-3,RPS22,A3,Proyek/UAS Struktur Data,Project,0.6,100,Published,2022-11-14T09:00:00Z
+AS23-1,RPS23,A1,Tugas Basis Data,Test,0.2,100,Published,2022-08-22T09:00:00Z
+AS23-2,RPS23,A2,UTS Basis Data,Test,0.2,100,Published,2022-09-19T09:00:00Z
+AS23-3,RPS23,A3,Proyek/UAS Basis Data,Project,0.6,100,Published,2022-11-14T09:00:00Z
+AS24-1,RPS24,A1,Tugas Rekayasa Perangkat Lunak,Test,0.2,100,Published,2022-08-22T09:00:00Z
+AS24-2,RPS24,A2,UTS Rekayasa Perangkat Lunak,Test,0.2,100,Published,2022-09-19T09:00:00Z
+AS24-3,RPS24,A3,Proyek/UAS Rekayasa Perangkat Lunak,Project,0.6,100,Published,2022-11-14T09:00:00Z
+AS25-1,RPS25,A1,Tugas Pembelajaran Mesin,Test,0.2,100,Published,2022-08-22T09:00:00Z
+AS25-2,RPS25,A2,UTS Pembelajaran Mesin,Test,0.2,100,Published,2022-09-19T09:00:00Z
+AS25-3,RPS25,A3,Proyek/UAS Pembelajaran Mesin,Project,0.6,100,Published,2022-11-14T09:00:00Z
+AS26-1,RPS26,A1,Tugas Jaringan Komputer,Test,0.2,100,Published,2023-02-22T09:00:00Z
+AS26-2,RPS26,A2,UTS Jaringan Komputer,Test,0.2,100,Published,2023-03-22T09:00:00Z
+AS26-3,RPS26,A3,Proyek/UAS Jaringan Komputer,Project,0.6,100,Published,2023-05-17T09:00:00Z
+AS27-1,RPS27,A1,Tugas Internet of Things,Test,0.2,100,Published,2023-02-22T09:00:00Z
+AS27-2,RPS27,A2,UTS Internet of Things,Test,0.2,100,Published,2023-03-22T09:00:00Z
+AS27-3,RPS27,A3,Proyek/UAS Internet of Things,Project,0.6,100,Published,2023-05-17T09:00:00Z
+AS28-1,RPS28,A1,Tugas Visualisasi Data,Test,0.2,100,Published,2023-02-22T09:00:00Z
+AS28-2,RPS28,A2,UTS Visualisasi Data,Test,0.2,100,Published,2023-03-22T09:00:00Z
+AS28-3,RPS28,A3,Proyek/UAS Visualisasi Data,Project,0.6,100,Published,2023-05-17T09:00:00Z
+AS29-1,RPS29,A1,Tugas Etika Profesi,Test,0.2,100,Published,2023-02-22T09:00:00Z
+AS29-2,RPS29,A2,UTS Etika Profesi,Test,0.2,100,Published,2023-03-22T09:00:00Z
+AS29-3,RPS29,A3,Proyek/UAS Etika Profesi,Project,0.6,100,Published,2023-05-17T09:00:00Z
+AS30-1,RPS30,A1,Tugas Proyek Integrasi,Test,0.2,100,Published,2023-02-22T09:00:00Z
+AS30-2,RPS30,A2,UTS Proyek Integrasi,Test,0.2,100,Published,2023-03-22T09:00:00Z
+AS30-3,RPS30,A3,Proyek/UAS Proyek Integrasi,Project,0.6,100,Published,2023-05-17T09:00:00Z
+AS31-1,RPS31,A1,Tugas Pemrograman,Test,0.2,100,Published,2023-08-22T09:00:00Z
+AS31-2,RPS31,A2,UTS Pemrograman,Test,0.2,100,Published,2023-09-19T09:00:00Z
+AS31-3,RPS31,A3,Proyek/UAS Pemrograman,Project,0.6,100,Published,2023-11-14T09:00:00Z
+AS32-1,RPS32,A1,Tugas Struktur Data,Test,0.2,100,Published,2023-08-22T09:00:00Z
+AS32-2,RPS32,A2,UTS Struktur Data,Test,0.2,100,Published,2023-09-19T09:00:00Z
+AS32-3,RPS32,A3,Proyek/UAS Struktur Data,Project,0.6,100,Published,2023-11-14T09:00:00Z
+AS33-1,RPS33,A1,Tugas Basis Data,Test,0.2,100,Published,2023-08-22T09:00:00Z
+AS33-2,RPS33,A2,UTS Basis Data,Test,0.2,100,Published,2023-09-19T09:00:00Z
+AS33-3,RPS33,A3,Proyek/UAS Basis Data,Project,0.6,100,Published,2023-11-14T09:00:00Z
+AS34-1,RPS34,A1,Tugas Rekayasa Perangkat Lunak,Test,0.2,100,Published,2023-08-22T09:00:00Z
+AS34-2,RPS34,A2,UTS Rekayasa Perangkat Lunak,Test,0.2,100,Published,2023-09-19T09:00:00Z
+AS34-3,RPS34,A3,Proyek/UAS Rekayasa Perangkat Lunak,Project,0.6,100,Published,2023-11-14T09:00:00Z
+AS35-1,RPS35,A1,Tugas Pembelajaran Mesin,Test,0.2,100,Published,2023-08-22T09:00:00Z
+AS35-2,RPS35,A2,UTS Pembelajaran Mesin,Test,0.2,100,Published,2023-09-19T09:00:00Z
+AS35-3,RPS35,A3,Proyek/UAS Pembelajaran Mesin,Project,0.6,100,Published,2023-11-14T09:00:00Z
+AS36-1,RPS36,A1,Tugas Jaringan Komputer,Test,0.2,100,Published,2024-02-22T09:00:00Z
+AS36-2,RPS36,A2,UTS Jaringan Komputer,Test,0.2,100,Published,2024-03-21T09:00:00Z
+AS36-3,RPS36,A3,Proyek/UAS Jaringan Komputer,Project,0.6,100,Published,2024-05-16T09:00:00Z
+AS37-1,RPS37,A1,Tugas Internet of Things,Test,0.2,100,Published,2024-02-22T09:00:00Z
+AS37-2,RPS37,A2,UTS Internet of Things,Test,0.2,100,Published,2024-03-21T09:00:00Z
+AS37-3,RPS37,A3,Proyek/UAS Internet of Things,Project,0.6,100,Published,2024-05-16T09:00:00Z
+AS38-1,RPS38,A1,Tugas Visualisasi Data,Test,0.2,100,Published,2024-02-22T09:00:00Z
+AS38-2,RPS38,A2,UTS Visualisasi Data,Test,0.2,100,Published,2024-03-21T09:00:00Z
+AS38-3,RPS38,A3,Proyek/UAS Visualisasi Data,Project,0.6,100,Published,2024-05-16T09:00:00Z
+AS39-1,RPS39,A1,Tugas Etika Profesi,Test,0.2,100,Published,2024-02-22T09:00:00Z
+AS39-2,RPS39,A2,UTS Etika Profesi,Test,0.2,100,Published,2024-03-21T09:00:00Z
+AS39-3,RPS39,A3,Proyek/UAS Etika Profesi,Project,0.6,100,Published,2024-05-16T09:00:00Z
+AS40-1,RPS40,A1,Tugas Proyek Integrasi,Test,0.2,100,Published,2024-02-22T09:00:00Z
+AS40-2,RPS40,A2,UTS Proyek Integrasi,Test,0.2,100,Published,2024-03-21T09:00:00Z
+AS40-3,RPS40,A3,Proyek/UAS Proyek Integrasi,Project,0.6,100,Published,2024-05-16T09:00:00Z
+AS41-1,RPS41,A1,Tugas Pemrograman,Test,0.2,100,Published,2024-08-22T09:00:00Z
+AS41-2,RPS41,A2,UTS Pemrograman,Test,0.2,100,Published,2024-09-19T09:00:00Z
+AS41-3,RPS41,A3,Proyek/UAS Pemrograman,Project,0.6,100,Published,2024-11-14T09:00:00Z
+AS42-1,RPS42,A1,Tugas Struktur Data,Test,0.2,100,Published,2024-08-22T09:00:00Z
+AS42-2,RPS42,A2,UTS Struktur Data,Test,0.2,100,Published,2024-09-19T09:00:00Z
+AS42-3,RPS42,A3,Proyek/UAS Struktur Data,Project,0.6,100,Published,2024-11-14T09:00:00Z
+AS43-1,RPS43,A1,Tugas Basis Data,Test,0.2,100,Published,2024-08-22T09:00:00Z
+AS43-2,RPS43,A2,UTS Basis Data,Test,0.2,100,Published,2024-09-19T09:00:00Z
+AS43-3,RPS43,A3,Proyek/UAS Basis Data,Project,0.6,100,Published,2024-11-14T09:00:00Z
+AS44-1,RPS44,A1,Tugas Rekayasa Perangkat Lunak,Test,0.2,100,Published,2024-08-22T09:00:00Z
+AS44-2,RPS44,A2,UTS Rekayasa Perangkat Lunak,Test,0.2,100,Published,2024-09-19T09:00:00Z
+AS44-3,RPS44,A3,Proyek/UAS Rekayasa Perangkat Lunak,Project,0.6,100,Published,2024-11-14T09:00:00Z
+AS45-1,RPS45,A1,Tugas Pembelajaran Mesin,Test,0.2,100,Published,2024-08-22T09:00:00Z
+AS45-2,RPS45,A2,UTS Pembelajaran Mesin,Test,0.2,100,Published,2024-09-19T09:00:00Z
+AS45-3,RPS45,A3,Proyek/UAS Pembelajaran Mesin,Project,0.6,100,Published,2024-11-14T09:00:00Z
+AS46-1,RPS46,A1,Tugas Jaringan Komputer,Test,0.2,100,Published,2025-02-22T09:00:00Z
+AS46-2,RPS46,A2,UTS Jaringan Komputer,Test,0.2,100,Published,2025-03-22T09:00:00Z
+AS46-3,RPS46,A3,Proyek/UAS Jaringan Komputer,Project,0.6,100,Published,2025-05-17T09:00:00Z
+AS47-1,RPS47,A1,Tugas Internet of Things,Test,0.2,100,Published,2025-02-22T09:00:00Z
+AS47-2,RPS47,A2,UTS Internet of Things,Test,0.2,100,Published,2025-03-22T09:00:00Z
+AS47-3,RPS47,A3,Proyek/UAS Internet of Things,Project,0.6,100,Published,2025-05-17T09:00:00Z
+AS48-1,RPS48,A1,Tugas Visualisasi Data,Test,0.2,100,Published,2025-02-22T09:00:00Z
+AS48-2,RPS48,A2,UTS Visualisasi Data,Test,0.2,100,Published,2025-03-22T09:00:00Z
+AS48-3,RPS48,A3,Proyek/UAS Visualisasi Data,Project,0.6,100,Published,2025-05-17T09:00:00Z
+AS49-1,RPS49,A1,Tugas Etika Profesi,Test,0.2,100,Published,2025-02-22T09:00:00Z
+AS49-2,RPS49,A2,UTS Etika Profesi,Test,0.2,100,Published,2025-03-22T09:00:00Z
+AS49-3,RPS49,A3,Proyek/UAS Etika Profesi,Project,0.6,100,Published,2025-05-17T09:00:00Z
+AS50-1,RPS50,A1,Tugas Proyek Integrasi,Test,0.2,100,Published,2025-02-22T09:00:00Z
+AS50-2,RPS50,A2,UTS Proyek Integrasi,Test,0.2,100,Published,2025-03-22T09:00:00Z
+AS50-3,RPS50,A3,Proyek/UAS Proyek Integrasi,Project,0.6,100,Published,2025-05-17T09:00:00Z
+AS51-1,RPS51,A1,Tugas Pemrograman,Test,0.2,100,Published,2025-08-22T09:00:00Z
+AS51-2,RPS51,A2,UTS Pemrograman,Test,0.2,100,Published,2025-09-19T09:00:00Z
+AS51-3,RPS51,A3,Proyek/UAS Pemrograman,Project,0.6,100,Published,2025-11-14T09:00:00Z
+AS52-1,RPS52,A1,Tugas Struktur Data,Test,0.2,100,Published,2025-08-22T09:00:00Z
+AS52-2,RPS52,A2,UTS Struktur Data,Test,0.2,100,Published,2025-09-19T09:00:00Z
+AS52-3,RPS52,A3,Proyek/UAS Struktur Data,Project,0.6,100,Published,2025-11-14T09:00:00Z
+AS53-1,RPS53,A1,Tugas Basis Data,Test,0.2,100,Published,2025-08-22T09:00:00Z
+AS53-2,RPS53,A2,UTS Basis Data,Test,0.2,100,Published,2025-09-19T09:00:00Z
+AS53-3,RPS53,A3,Proyek/UAS Basis Data,Project,0.6,100,Published,2025-11-14T09:00:00Z
+AS54-1,RPS54,A1,Tugas Rekayasa Perangkat Lunak,Test,0.2,100,Published,2025-08-22T09:00:00Z
+AS54-2,RPS54,A2,UTS Rekayasa Perangkat Lunak,Test,0.2,100,Published,2025-09-19T09:00:00Z
+AS54-3,RPS54,A3,Proyek/UAS Rekayasa Perangkat Lunak,Project,0.6,100,Published,2025-11-14T09:00:00Z
+AS55-1,RPS55,A1,Tugas Pembelajaran Mesin,Test,0.2,100,Published,2025-08-22T09:00:00Z
+AS55-2,RPS55,A2,UTS Pembelajaran Mesin,Test,0.2,100,Published,2025-09-19T09:00:00Z
+AS55-3,RPS55,A3,Proyek/UAS Pembelajaran Mesin,Project,0.6,100,Published,2025-11-14T09:00:00Z
+AS56-1,RPS56,A1,Tugas Jaringan Komputer,Test,0.2,100,Published,2026-02-22T09:00:00Z
+AS56-2,RPS56,A2,UTS Jaringan Komputer,Test,0.2,100,Published,2026-03-22T09:00:00Z
+AS56-3,RPS56,A3,Proyek/UAS Jaringan Komputer,Project,0.6,100,Published,2026-05-17T09:00:00Z
+AS57-1,RPS57,A1,Tugas Internet of Things,Test,0.2,100,Published,2026-02-22T09:00:00Z
+AS57-2,RPS57,A2,UTS Internet of Things,Test,0.2,100,Published,2026-03-22T09:00:00Z
+AS57-3,RPS57,A3,Proyek/UAS Internet of Things,Project,0.6,100,Published,2026-05-17T09:00:00Z
+AS58-1,RPS58,A1,Tugas Visualisasi Data,Test,0.2,100,Published,2026-02-22T09:00:00Z
+AS58-2,RPS58,A2,UTS Visualisasi Data,Test,0.2,100,Published,2026-03-22T09:00:00Z
+AS58-3,RPS58,A3,Proyek/UAS Visualisasi Data,Project,0.6,100,Published,2026-05-17T09:00:00Z
+AS59-1,RPS59,A1,Tugas Etika Profesi,Test,0.2,100,Published,2026-02-22T09:00:00Z
+AS59-2,RPS59,A2,UTS Etika Profesi,Test,0.2,100,Published,2026-03-22T09:00:00Z
+AS59-3,RPS59,A3,Proyek/UAS Etika Profesi,Project,0.6,100,Published,2026-05-17T09:00:00Z
+AS60-1,RPS60,A1,Tugas Proyek Integrasi,Test,0.2,100,Published,2026-02-22T09:00:00Z
+AS60-2,RPS60,A2,UTS Proyek Integrasi,Test,0.2,100,Published,2026-03-22T09:00:00Z
+AS60-3,RPS60,A3,Proyek/UAS Proyek Integrasi,Project,0.6,100,Published,2026-05-17T09:00:00Z
+AS61-1,RPS61,A1,Tugas Pemrograman,Test,0.2,100,Published,2026-08-22T09:00:00Z
+AS61-2,RPS61,A2,UTS Pemrograman,Test,0.2,100,Published,2026-09-19T09:00:00Z
+AS61-3,RPS61,A3,Proyek/UAS Pemrograman,Project,0.6,100,Published,2026-11-14T09:00:00Z
+AS62-1,RPS62,A1,Tugas Struktur Data,Test,0.2,100,Published,2026-08-22T09:00:00Z
+AS62-2,RPS62,A2,UTS Struktur Data,Test,0.2,100,Published,2026-09-19T09:00:00Z
+AS62-3,RPS62,A3,Proyek/UAS Struktur Data,Project,0.6,100,Published,2026-11-14T09:00:00Z
+AS63-1,RPS63,A1,Tugas Basis Data,Test,0.2,100,Published,2026-08-22T09:00:00Z
+AS63-2,RPS63,A2,UTS Basis Data,Test,0.2,100,Published,2026-09-19T09:00:00Z
+AS63-3,RPS63,A3,Proyek/UAS Basis Data,Project,0.6,100,Published,2026-11-14T09:00:00Z
+AS64-1,RPS64,A1,Tugas Rekayasa Perangkat Lunak,Test,0.2,100,Published,2026-08-22T09:00:00Z
+AS64-2,RPS64,A2,UTS Rekayasa Perangkat Lunak,Test,0.2,100,Published,2026-09-19T09:00:00Z
+AS64-3,RPS64,A3,Proyek/UAS Rekayasa Perangkat Lunak,Project,0.6,100,Published,2026-11-14T09:00:00Z
+AS65-1,RPS65,A1,Tugas Pembelajaran Mesin,Test,0.2,100,Published,2026-08-22T09:00:00Z
+AS65-2,RPS65,A2,UTS Pembelajaran Mesin,Test,0.2,100,Published,2026-09-19T09:00:00Z
+AS65-3,RPS65,A3,Proyek/UAS Pembelajaran Mesin,Project,0.6,100,Published,2026-11-14T09:00:00Z
+AS66-1,RPS66,A1,Tugas Jaringan Komputer,Test,0.2,100,Draft,2027-02-22T09:00:00Z
+AS66-2,RPS66,A2,UTS Jaringan Komputer,Test,0.2,100,Draft,2027-03-22T09:00:00Z
+AS66-3,RPS66,A3,Proyek/UAS Jaringan Komputer,Project,0.6,100,Draft,2027-05-17T09:00:00Z
+AS67-1,RPS67,A1,Tugas Internet of Things,Test,0.2,100,Draft,2027-02-22T09:00:00Z
+AS67-2,RPS67,A2,UTS Internet of Things,Test,0.2,100,Draft,2027-03-22T09:00:00Z
+AS67-3,RPS67,A3,Proyek/UAS Internet of Things,Project,0.6,100,Draft,2027-05-17T09:00:00Z
+AS68-1,RPS68,A1,Tugas Visualisasi Data,Test,0.2,100,Draft,2027-02-22T09:00:00Z
+AS68-2,RPS68,A2,UTS Visualisasi Data,Test,0.2,100,Draft,2027-03-22T09:00:00Z
+AS68-3,RPS68,A3,Proyek/UAS Visualisasi Data,Project,0.6,100,Draft,2027-05-17T09:00:00Z
+AS69-1,RPS69,A1,Tugas Etika Profesi,Test,0.2,100,Draft,2027-02-22T09:00:00Z
+AS69-2,RPS69,A2,UTS Etika Profesi,Test,0.2,100,Draft,2027-03-22T09:00:00Z
+AS69-3,RPS69,A3,Proyek/UAS Etika Profesi,Project,0.6,100,Draft,2027-05-17T09:00:00Z
+AS70-1,RPS70,A1,Tugas Proyek Integrasi,Test,0.2,100,Draft,2027-02-22T09:00:00Z
+AS70-2,RPS70,A2,UTS Proyek Integrasi,Test,0.2,100,Draft,2027-03-22T09:00:00Z
+AS70-3,RPS70,A3,Proyek/UAS Proyek Integrasi,Project,0.6,100,Draft,2027-05-17T09:00:00Z

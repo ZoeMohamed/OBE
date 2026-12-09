@@ -1,0 +1,6 @@
+\set ON_ERROR_STOP on
+BEGIN;
+\i sql/schema.sql
+\i sql/seed.sql
+\i sql/load_json.sql
+COMMIT;

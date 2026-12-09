@@ -1,0 +1,98 @@
+### Global Variables
+
+@baseUrl = http://localhost:3001/api
+@bkId = "BK-01"
+@mkId = 1
+@token = your_jwt_token_here
+
+
+### Create BK (Prerequisite)
+
+# @name createBk
+
+POST {{baseUrl}}/add/bk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Dlakjsdf asdlfkj lakdjf",
+  "id_bk": "{{bkId}}",
+  "nama": "Badan Keilmulan"
+}
+
+
+### Create MK (Prerequisite)
+
+# @name createMk
+
+POST {{baseUrl}}/add/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "Deskripsi",
+  "kode_mk": "MK-BKT",
+  "nama_mk": "Mata Kuliah for BK-MK Test"
+}
+
+
+### Associate BK and MK
+
+# @name createBkMk
+
+POST {{baseUrl}}/add/bk-mk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_bk": "{{bkId}}",
+  "id_mk": "{{mkId}}"
+}
+
+
+### Get all BK-MK associations
+
+# @name getAllBkMk
+
+GET {{baseUrl}}/list/bk-mk HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get BK-MK associations by BK ID
+
+# @name getBkMkByBkId
+
+GET {{baseUrl}}/list/bk-mk?id_bk={{bkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get BK-MK associations by MK ID
+
+# @name getBkMkByMkId
+
+GET {{baseUrl}}/list/bk-mk?id_mk={{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Delete BK-MK association
+
+# @name deleteBkMk
+
+DELETE {{baseUrl}}/delete/bk-mk/{{bkId}}/{{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete BK
+
+# @name deleteBk
+
+DELETE {{baseUrl}}/delete/bk/{{bkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete MK
+
+# @name deleteMk
+
+DELETE {{baseUrl}}/delete/mata-kuliah/{{mkId}} HTTP/1.1
+Authorization: Bearer {{token}}

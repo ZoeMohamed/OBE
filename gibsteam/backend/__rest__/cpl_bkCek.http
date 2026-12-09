@@ -1,0 +1,97 @@
+### Global Variables
+
+@baseUrl = http://localhost:3001/api
+@bkId = "BK-01"
+@cplId = "CPL-01"
+@token = your_jwt_token_here
+
+
+### Create CPL (Prerequisite)
+
+# @name createCpl
+
+POST {{baseUrl}}/add/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "CPL for CPL-BK Test",
+  "id_cpl": "{{cplId}}",
+  "id_pl": "PL-01"
+}
+
+
+### Create BK (Prerequisite)
+
+# @name createBk
+
+POST {{baseUrl}}/add/bk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_bk": "{{bkId}}",
+  "nama": "sfd"
+}
+
+
+### Associate CPL and BK
+
+# @name createCplBk
+
+POST {{baseUrl}}/add/cpl-bk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_bk": "{{bkId}}",
+  "id_cpl": "{{cplId}}"
+}
+
+
+### Get all CPL-BK associations
+
+# @name getAllCplBk
+
+GET {{baseUrl}}/list/cpl-bk HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get CPL-BK associations by CPL ID
+
+# @name getCplBkByCplId
+
+GET {{baseUrl}}/list/cpl-bk?id_cpl={{cplId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get CPL-BK associations by BK ID
+
+# @name getCplBkByBkId
+
+GET {{baseUrl}}/list/cpl-bk?id_bk={{bkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Delete CPL-BK association
+
+# @name deleteCplBk
+
+DELETE {{baseUrl}}/delete/cpl-bk/{{cplId}}/{{bkId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete CPL
+
+# @name deleteCpl
+
+DELETE {{baseUrl}}/delete/cpl/{{cplId}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete BK
+
+# @name deleteBk
+
+DELETE {{baseUrl}}/delete/bk/{{bkId}} HTTP/1.1
+Authorization: Bearer {{token}}

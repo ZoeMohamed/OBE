@@ -1,0 +1,102 @@
+### 
+
+@baseUrl = http://{{hostname}}:{{port}}/api
+@hostname = localhost
+@hostname2 = 103.150.197.239
+@hostname3 = 13.211.130.198
+@mahasiswa1 = Galih Nanda Wibowo
+@mahasiswa2 = Gibran Mahasiswa
+@mahasiswaNim1 = 24060120140005
+@mahasiswaNim2 = 24060120111111
+@mahasiswaPassword1 = 24060120140005
+@mahasiswaPassword2 = {{mahasiswaNim2}}
+@nama1 = shakilaAdmin
+@nama2 = haidarDosen
+@nip1 = 444444444444444444
+@nip2 = 555555555555555555
+@password1 = 444444444444444444
+@password2 = 555555555555555555
+@periode = 20201
+@port = 3001
+@role1 = Admin
+@role2 = Dosen
+
+
+### 
+
+# @name loginMahasiswa1
+
+POST {{baseUrl}}/login/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nim": "{{mahasiswaNim1}}",
+  "password": "{{mahasiswaPassword1}}"
+}
+
+
+### 
+
+# @name loginMahasiswa2
+
+POST {{baseUrl}}/login/mahasiswa HTTP/1.1
+Content-Type: application/json
+
+{
+  "nim": "{{mahasiswaNim2}}",
+  "password": "{{mahasiswaPassword2}}"
+}
+
+
+### 
+
+# @name getAllCpl
+
+GET {{baseUrl}}/list/cpl HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# @name getAllMahasiswa
+
+GET {{baseUrl}}/list/mahasiswa HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# @name getAllNilaiMk
+
+GET {{baseUrl}}/list/nilai-mk HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+
+### 
+
+# @name Get CPl per Grades per periode
+
+GET {{baseUrl}}/view/mahasiswa/cpl-per-grades/{{mahasiswaNim1}}/{{periode}}/ HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# @name Get all CPl per Grades
+
+GET {{baseUrl}}/view/mahasiswa/cpl-per-grades/{{mahasiswaNim1}}/ HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+
+### 
+
+# @name Get all CPl per Grades Peta
+
+GET {{baseUrl}}/view/mahasiswa/peta-nilai/{{mahasiswaNim1}}/ HTTP/1.1
+Authorization: Bearer {{token}}

@@ -1,0 +1,17 @@
+{
+  "chat": {
+    "elements": 22,
+    "buttons": 19,
+    "visible_error_indicators": false
+  },
+  "profile": {
+    "elements": 26,
+    "buttons": 13,
+    "visible_error_indicators": false
+  },
+  "forum": {
+    "elements": 39,
+    "buttons": 15,
+    "visible_error_indicators": false
+  }
+}

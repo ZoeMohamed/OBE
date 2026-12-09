@@ -1,0 +1,82 @@
+### Global Variables
+
+@baseUrl = http://localhost:3001/api
+@id_periode = "23241"
+@kode_mk = "IF101"
+@nim = "24060121120001"
+@token = your_jwt_token_here
+
+
+### Create Mahasiswa (Prerequisite)
+
+# @name createMahasiswa
+
+POST {{baseUrl}}/add/mahasiswa HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nama": "Test Mahasiswa for Nilai MK",
+  "nim": "{{nim}}"
+}
+
+
+### Create Nilai MK
+
+# @name createNilaiMk
+
+POST {{baseUrl}}/add/nilai-mk HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "id_periode": "{{id_periode}}",
+  "kode_mk": "{{kode_mk}}",
+  "nilai_akhir": 85.50,
+  "nim": "{{nim}}"
+}
+
+
+### Get all Nilai MK
+
+# @name getAllNilaiMk
+
+GET {{baseUrl}}/list/nilai-mk HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Get Nilai MK by ID
+
+# @name getNilaiMkById
+
+GET {{baseUrl}}/view/nilai-mk/{{id_periode}}/{{kode_mk}}/{{nim}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Update Nilai MK
+
+# @name updateNilaiMk
+
+PUT {{baseUrl}}/update/nilai-mk/{{id_periode}}/{{kode_mk}}/{{nim}} HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nilai_akhir": 90.00
+}
+
+
+### Delete Nilai MK
+
+# @name deleteNilaiMk
+
+DELETE {{baseUrl}}/delete/nilai-mk/{{id_periode}}/{{kode_mk}}/{{nim}} HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### Cleanup: Delete Mahasiswa
+
+# @name deleteMahasiswa
+
+DELETE {{baseUrl}}/delete/mahasiswa/{{nim}} HTTP/1.1
+Authorization: Bearer {{token}}

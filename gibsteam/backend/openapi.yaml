@@ -1,0 +1,1422 @@
+openapi: 3.1.0
+info:
+  title: SPMI Backend API
+  description: Dokumentasi API untuk aplikasi Backend SPMI (Sistem Penjaminan Mutu Internal).
+  version: 1.0.0
+servers:
+  - url: https://valeria-sandiest-melody.ngrok-free.dev/api
+    description: Server Development (Ngrok)
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    # --- Auth & Users ---
+    LoginRequest:
+      type: object
+      properties:
+        username: # Bisa NIP atau NIM tergantung endpoint
+          type: string
+        password:
+          type: string
+      required:
+        - username
+        - password
+    RegisterDosenRequest:
+      type: object
+      properties:
+        nip:
+          type: string
+        nama:
+          type: string
+        password:
+          type: string
+    RegisterMahasiswaRequest:
+      type: object
+      properties:
+        nim:
+          type: string
+        nama:
+          type: string
+        password:
+          type: string
+
+    # --- Data Models (Based on Prisma) ---
+    Pl:
+      type: object
+      properties:
+        id_pl:
+          type: string
+        deskripsi:
+          type: string
+    Cpl:
+      type: object
+      properties:
+        id_cpl:
+          type: string
+        deskripsi:
+          type: string
+        id_pl:
+          type: string
+    Cpmk:
+      type: object
+      properties:
+        id_cpmk:
+          type: string
+        deskripsi:
+          type: string
+        id_cpl:
+          type: string
+    Bk:
+      type: object
+      properties:
+        id_bk:
+          type: string
+        nama:
+          type: string
+        deskripsi:
+          type: string
+    Mk:
+      type: object
+      properties:
+        kode_mk:
+          type: string
+        nama_mk:
+          type: string
+        deskripsi:
+          type: string
+    Mahasiswa:
+      type: object
+      properties:
+        nim:
+          type: string
+        nama:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    Dosen:
+      type: object
+      properties:
+        nip:
+          type: string
+        nama:
+          type: string
+        role:
+          type: string
+          enum: [Admin, Dosen, Mahasiswa]
+    Kurikulum:
+      type: object
+      properties:
+        id_kurikulum:
+          type: string
+        nama_kurikulum:
+          type: string
+        tahun_mulai:
+          type: integer
+        jumlah_sks_minimal:
+          type: integer
+    CplSndikti:
+      type: object
+      properties:
+        id_sn:
+          type: string
+        aspek:
+          type: string
+        deskripsi:
+          type: string
+        id_cpl:
+          type: string
+    Periode:
+      type: object
+      properties:
+        id_periode:
+          type: string
+          example: "20241"
+
+    # --- Relational / Junction Tables ---
+    BkMk:
+      type: object
+      properties:
+        id_bk:
+          type: string
+        id_mk:
+          type: string
+    CpmkMk:
+      type: object
+      properties:
+        id_cpmk:
+          type: string
+        id_mk:
+          type: string
+    CplBk:
+      type: object
+      properties:
+        id_cpl:
+          type: string
+        id_bk:
+          type: string
+    KurikulumMk:
+      type: object
+      properties:
+        id_kurikulum:
+          type: string
+        kode_mk:
+          type: string
+        sks:
+          type: integer
+        semester:
+          type: integer
+    MkPeriode:
+      type: object
+      properties:
+        id_mk_periode:
+          type: integer
+        id_kurikulum:
+          type: string
+        kode_mk:
+          type: string
+        id_periode:
+          type: string
+        sks:
+          type: integer
+        jenis_mk:
+          type: string
+    NilaiMk:
+      type: object
+      properties:
+        nim:
+          type: string
+        id_mk_periode:
+          type: integer
+        nilai_akhir:
+          type: number
+          format: float
+    BobotCpmk:
+      type: object
+      properties:
+        id_mk_periode:
+          type: integer
+        id_cpmk:
+          type: string
+        bobot_persen:
+          type: number
+          format: float
+    NilaiCpmk:
+      type: object
+      properties:
+        nim:
+          type: string
+        id_mk_periode:
+          type: integer
+        id_cpmk:
+          type: string
+        nilai:
+          type: number
+          format: float
+
+security:
+  - bearerAuth: []
+
+paths:
+  # --- Authentication ---
+  /register/dosen:
+    post:
+      summary: Registrasi Dosen Baru
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterDosenRequest"
+      responses:
+        "201":
+          description: Dosen berhasil didaftarkan
+  /register/mahasiswa:
+    post:
+      summary: Registrasi Mahasiswa Baru
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterMahasiswaRequest"
+      responses:
+        "201":
+          description: Mahasiswa berhasil didaftarkan
+  /login/dosen:
+    post:
+      summary: Login Dosen
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nip:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Login berhasil, mengembalikan token
+  /login/mahasiswa:
+    post:
+      summary: Login Mahasiswa
+      tags: [Auth]
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nim:
+                  type: string
+                password:
+                  type: string
+      responses:
+        "200":
+          description: Login berhasil, mengembalikan token
+
+  # --- Profil Lulusan (PL) ---
+  /list/pl:
+    get:
+      summary: Ambil semua PL
+      tags: [Profil Lulusan]
+      responses:
+        "200":
+          description: List PL
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Pl"
+  /add/pl:
+    post:
+      summary: Tambah PL baru
+      tags: [Profil Lulusan]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pl"
+      responses:
+        "201":
+          description: Created
+  /view/pl/{id_pl}:
+    get:
+      summary: Lihat detail PL
+      tags: [Profil Lulusan]
+      parameters:
+        - in: path
+          name: id_pl
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Detail PL
+  /update/pl/{id_pl}:
+    put:
+      summary: Update PL
+      tags: [Profil Lulusan]
+      parameters:
+        - in: path
+          name: id_pl
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Pl"
+      responses:
+        "200":
+          description: Updated
+  /delete/pl/{id_pl}:
+    delete:
+      summary: Hapus PL
+      tags: [Profil Lulusan]
+      parameters:
+        - in: path
+          name: id_pl
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Mahasiswa ---
+  /list/mahasiswa:
+    get:
+      summary: Ambil semua data Mahasiswa
+      tags: [Mahasiswa]
+      responses:
+        "200":
+          description: List Mahasiswa
+  /add/mahasiswa:
+    post:
+      summary: Tambah Mahasiswa
+      tags: [Mahasiswa]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Mahasiswa"
+      responses:
+        "201":
+          description: Created
+  /view/mahasiswa/{nim}:
+    get:
+      summary: Detail Mahasiswa by NIM
+      tags: [Mahasiswa]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/mahasiswa/{nim}:
+    put:
+      summary: Update data Mahasiswa
+      tags: [Mahasiswa]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Mahasiswa"
+      responses:
+        "200":
+          description: Updated
+  /delete/mahasiswa/{nim}:
+    delete:
+      summary: Hapus Mahasiswa
+      tags: [Mahasiswa]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+  /view/mahasiswa/cpl-per-grades/{nim}/{periode}:
+    get:
+      summary: Lihat nilai CPL mahasiswa per periode
+      tags: [Mahasiswa]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: periode
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /view/mahasiswa/cpl-per-grades/{nim}:
+    get:
+      summary: Lihat semua nilai CPL mahasiswa
+      tags: [Mahasiswa]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /view/mahasiswa/peta-nilai/{nim}:
+    get:
+      summary: Lihat peta nilai mahasiswa
+      tags: [Mahasiswa]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+
+  # --- Mata Kuliah (MK) ---
+  /list/mata-kuliah:
+    get:
+      summary: List semua Mata Kuliah
+      tags: [Mata Kuliah]
+      responses:
+        "200":
+          description: OK
+  /add/mata-kuliah:
+    post:
+      summary: Tambah Mata Kuliah
+      tags: [Mata Kuliah]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Mk"
+      responses:
+        "201":
+          description: Created
+  /view/mata-kuliah/{id}:
+    get:
+      summary: Detail Mata Kuliah
+      tags: [Mata Kuliah]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/mata-kuliah/{id}:
+    put:
+      summary: Update Mata Kuliah
+      tags: [Mata Kuliah]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Mk"
+      responses:
+        "200":
+          description: Updated
+  /delete/mata-kuliah/{id}:
+    delete:
+      summary: Hapus Mata Kuliah
+      tags: [Mata Kuliah]
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Capaian Pembelajaran Lulusan (CPL) ---
+  /list/cpl:
+    get:
+      summary: List semua CPL
+      tags: [CPL]
+      responses:
+        "200":
+          description: OK
+  /add/cpl:
+    post:
+      summary: Tambah CPL
+      tags: [CPL]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cpl"
+      responses:
+        "201":
+          description: Created
+  /view/cpl/{id_cpl}:
+    get:
+      summary: Detail CPL
+      tags: [CPL]
+      parameters:
+        - in: path
+          name: id_cpl
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/cpl/{id_cpl}:
+    put:
+      summary: Update CPL
+      tags: [CPL]
+      parameters:
+        - in: path
+          name: id_cpl
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cpl"
+      responses:
+        "200":
+          description: Updated
+  /delete/cpl/{id_cpl}:
+    delete:
+      summary: Hapus CPL
+      tags: [CPL]
+      parameters:
+        - in: path
+          name: id_cpl
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- CPMK ---
+  /list/cpmk:
+    get:
+      summary: List semua CPMK
+      tags: [CPMK]
+      responses:
+        "200":
+          description: OK
+  /add/cpmk:
+    post:
+      summary: Tambah CPMK
+      tags: [CPMK]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cpmk"
+      responses:
+        "201":
+          description: Created
+  /view/cpmk/{id_cpmk}:
+    get:
+      summary: Detail CPMK
+      tags: [CPMK]
+      parameters:
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/cpmk/{id_cpmk}:
+    put:
+      summary: Update CPMK
+      tags: [CPMK]
+      parameters:
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Cpmk"
+      responses:
+        "200":
+          description: Updated
+  /delete/cpmk/{id_cpmk}:
+    delete:
+      summary: Hapus CPMK
+      tags: [CPMK]
+      parameters:
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Bahan Kajian (BK) ---
+  /list/bk:
+    get:
+      summary: List semua Bahan Kajian
+      tags: [Bahan Kajian]
+      responses:
+        "200":
+          description: OK
+  /add/bk:
+    post:
+      summary: Tambah Bahan Kajian
+      tags: [Bahan Kajian]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Bk"
+      responses:
+        "201":
+          description: Created
+  /view/bk/{id_bk}:
+    get:
+      summary: Detail Bahan Kajian
+      tags: [Bahan Kajian]
+      parameters:
+        - in: path
+          name: id_bk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/bk/{id_bk}:
+    put:
+      summary: Update Bahan Kajian
+      tags: [Bahan Kajian]
+      parameters:
+        - in: path
+          name: id_bk
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Bk"
+      responses:
+        "200":
+          description: Updated
+  /delete/bk/{id_bk}:
+    delete:
+      summary: Hapus Bahan Kajian
+      tags: [Bahan Kajian]
+      parameters:
+        - in: path
+          name: id_bk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Kurikulum ---
+  /list/kurikulum:
+    get:
+      summary: List semua Kurikulum
+      tags: [Kurikulum]
+      responses:
+        "200":
+          description: OK
+  /add/kurikulum:
+    post:
+      summary: Tambah Kurikulum
+      tags: [Kurikulum]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Kurikulum"
+      responses:
+        "201":
+          description: Created
+  /view/kurikulum/{id_kurikulum}:
+    get:
+      summary: Detail Kurikulum
+      tags: [Kurikulum]
+      parameters:
+        - in: path
+          name: id_kurikulum
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/kurikulum/{id_kurikulum}:
+    put:
+      summary: Update Kurikulum
+      tags: [Kurikulum]
+      parameters:
+        - in: path
+          name: id_kurikulum
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Kurikulum"
+      responses:
+        "200":
+          description: Updated
+  /delete/kurikulum/{id_kurikulum}:
+    delete:
+      summary: Hapus Kurikulum
+      tags: [Kurikulum]
+      parameters:
+        - in: path
+          name: id_kurikulum
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- CPL SNDIKTI ---
+  /list/cpl-sndikti:
+    get:
+      summary: List semua CPL SNDIKTI
+      tags: [CPL SNDIKTI]
+      responses:
+        "200":
+          description: OK
+  /add/cpl-sndikti:
+    post:
+      summary: Tambah CPL SNDIKTI
+      tags: [CPL SNDIKTI]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CplSndikti"
+      responses:
+        "201":
+          description: Created
+  /view/cpl-sndikti/{id_sn}:
+    get:
+      summary: Detail CPL SNDIKTI
+      tags: [CPL SNDIKTI]
+      parameters:
+        - in: path
+          name: id_sn
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/cpl-sndikti/{id_sn}:
+    put:
+      summary: Update CPL SNDIKTI
+      tags: [CPL SNDIKTI]
+      parameters:
+        - in: path
+          name: id_sn
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CplSndikti"
+      responses:
+        "200":
+          description: Updated
+  /delete/cpl-sndikti/{id_sn}:
+    delete:
+      summary: Hapus CPL SNDIKTI
+      tags: [CPL SNDIKTI]
+      parameters:
+        - in: path
+          name: id_sn
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Relasi (BK-MK, CPMK-MK, CPL-BK) ---
+  /list/bk-mk:
+    get:
+      summary: List relasi BK dan MK
+      tags: [Relasi]
+      responses:
+        "200":
+          description: OK
+  /add/bk-mk:
+    post:
+      summary: Tambah relasi BK-MK
+      tags: [Relasi]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BkMk"
+      responses:
+        "201":
+          description: Created
+  /delete/bk-mk/{id_bk}/{id_mk}:
+    delete:
+      summary: Hapus relasi BK-MK
+      tags: [Relasi]
+      parameters:
+        - in: path
+          name: id_bk
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  /list/cpmk-mk:
+    get:
+      summary: List relasi CPMK dan MK
+      tags: [Relasi]
+      responses:
+        "200":
+          description: OK
+  /add/cpmk-mk:
+    post:
+      summary: Tambah relasi CPMK-MK
+      tags: [Relasi]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CpmkMk"
+      responses:
+        "201":
+          description: Created
+  /delete/cpmk-mk/{id_cpmk}/{id_mk}:
+    delete:
+      summary: Hapus relasi CPMK-MK
+      tags: [Relasi]
+      parameters:
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  /list/cpl-bk:
+    get:
+      summary: List relasi CPL dan BK
+      tags: [Relasi]
+      responses:
+        "200":
+          description: OK
+  /add/cpl-bk:
+    post:
+      summary: Tambah relasi CPL-BK
+      tags: [Relasi]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CplBk"
+      responses:
+        "201":
+          description: Created
+  /delete/cpl-bk/{id_cpl}/{id_bk}:
+    delete:
+      summary: Hapus relasi CPL-BK
+      tags: [Relasi]
+      parameters:
+        - in: path
+          name: id_cpl
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_bk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Periode ---
+  /list/periode:
+    get:
+      summary: List semua Periode
+      tags: [Periode]
+      responses:
+        "200":
+          description: OK
+  /add/periode:
+    post:
+      summary: Tambah Periode
+      tags: [Periode]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Periode"
+      responses:
+        "201":
+          description: Created
+  /view/periode/{id_periode}:
+    get:
+      summary: Detail Periode
+      tags: [Periode]
+      parameters:
+        - in: path
+          name: id_periode
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/periode/{id_periode}:
+    put:
+      summary: Update Periode
+      tags: [Periode]
+      parameters:
+        - in: path
+          name: id_periode
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Periode"
+      responses:
+        "200":
+          description: Updated
+  /delete/periode/{id_periode}:
+    delete:
+      summary: Hapus Periode
+      tags: [Periode]
+      parameters:
+        - in: path
+          name: id_periode
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Kurikulum MK ---
+  /list/kurikulum-mk:
+    get:
+      summary: List Kurikulum-MK
+      tags: [Kurikulum MK]
+      responses:
+        "200":
+          description: OK
+  /add/kurikulum-mk:
+    post:
+      summary: Tambah relasi Kurikulum-MK
+      tags: [Kurikulum MK]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KurikulumMk"
+      responses:
+        "201":
+          description: Created
+  /update/kurikulum-mk/{id_kurikulum}/{kode_mk}:
+    put:
+      summary: Update relasi Kurikulum-MK
+      tags: [Kurikulum MK]
+      parameters:
+        - in: path
+          name: id_kurikulum
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: kode_mk
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/KurikulumMk"
+      responses:
+        "200":
+          description: Updated
+  /delete/kurikulum-mk/{id_kurikulum}/{kode_mk}:
+    delete:
+      summary: Hapus relasi Kurikulum-MK
+      tags: [Kurikulum MK]
+      parameters:
+        - in: path
+          name: id_kurikulum
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: kode_mk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+  # --- MK Periode ---
+  /list/mk-periode:
+    get:
+      summary: List MK Periode
+      tags: [MK Periode]
+      responses:
+        "200":
+          description: OK
+  /add/mk-periode:
+    post:
+      summary: Tambah MK Periode
+      tags: [MK Periode]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MkPeriode"
+      responses:
+        "201":
+          description: Created
+  /view/mk-periode/{id_mk_periode}:
+    get:
+      summary: Detail MK Periode
+      tags: [MK Periode]
+      parameters:
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+  /update/mk-periode/{id_mk_periode}:
+    put:
+      summary: Update MK Periode
+      tags: [MK Periode]
+      parameters:
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MkPeriode"
+      responses:
+        "200":
+          description: Updated
+  /delete/mk-periode/{id_mk_periode}:
+    delete:
+      summary: Hapus MK Periode
+      tags: [MK Periode]
+      parameters:
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Bobot CPMK ---
+  /list/bobot-cpmk:
+    get:
+      summary: List Bobot CPMK
+      tags: [Bobot CPMK]
+      responses:
+        "200":
+          description: OK
+  /add/bobot-cpmk:
+    post:
+      summary: Tambah Bobot CPMK
+      tags: [Bobot CPMK]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BobotCpmk"
+      responses:
+        "201":
+          description: Created
+  /view/bobot-cpmk/{id_mk_periode}/{id_cpmk}:
+    get:
+      summary: Detail Bobot CPMK
+      tags: [Bobot CPMK]
+      parameters:
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/bobot-cpmk/{id_mk_periode}/{id_cpmk}:
+    put:
+      summary: Update Bobot CPMK
+      tags: [Bobot CPMK]
+      parameters:
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BobotCpmk"
+      responses:
+        "200":
+          description: Updated
+  /delete/bobot-cpmk/{id_mk_periode}/{id_cpmk}:
+    delete:
+      summary: Hapus Bobot CPMK
+      tags: [Bobot CPMK]
+      parameters:
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Nilai MK ---
+  /list/nilai-mk:
+    get:
+      summary: List semua Nilai MK
+      tags: [Nilai MK]
+      responses:
+        "200":
+          description: OK
+  /add/nilai-mk:
+    post:
+      summary: Tambah Nilai MK
+      tags: [Nilai MK]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NilaiMk"
+      responses:
+        "201":
+          description: Created
+  /view/nilai-mk/{nim}/{id_mk_periode}:
+    get:
+      summary: Detail Nilai MK
+      tags: [Nilai MK]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OK
+  /update/nilai-mk/{nim}/{id_mk_periode}:
+    put:
+      summary: Update Nilai MK
+      tags: [Nilai MK]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NilaiMk"
+      responses:
+        "200":
+          description: Updated
+  /delete/nilai-mk/{nim}/{id_mk_periode}:
+    delete:
+      summary: Hapus Nilai MK
+      tags: [Nilai MK]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+
+  # --- Nilai CPMK ---
+  /list/nilai-cpmk:
+    get:
+      summary: List semua Nilai CPMK
+      tags: [Nilai CPMK]
+      responses:
+        "200":
+          description: OK
+  /add/nilai-cpmk:
+    post:
+      summary: Tambah Nilai CPMK
+      tags: [Nilai CPMK]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NilaiCpmk"
+      responses:
+        "201":
+          description: Created
+  /view/nilai-cpmk/{nim}/{id_mk_periode}/{id_cpmk}:
+    get:
+      summary: Detail Nilai CPMK
+      tags: [Nilai CPMK]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OK
+  /update/nilai-cpmk/{nim}/{id_mk_periode}/{id_cpmk}:
+    put:
+      summary: Update Nilai CPMK
+      tags: [Nilai CPMK]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NilaiCpmk"
+      responses:
+        "200":
+          description: Updated
+  /delete/nilai-cpmk/{nim}/{id_mk_periode}/{id_cpmk}:
+    delete:
+      summary: Hapus Nilai CPMK
+      tags: [Nilai CPMK]
+      parameters:
+        - in: path
+          name: nim
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: id_mk_periode
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: id_cpmk
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted

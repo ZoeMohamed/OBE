@@ -1,0 +1,99 @@
+### 
+
+# Variabel yang diperlukan
+
+@baseUrl = http://{{hostname}}:{{port}}/api
+@hostname = localhost
+@port = 3001
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJlbWFpbCI6InRlc3R1c2VyQGV4YW1wbGUuY29tIiwiaWF0IjoxNzU3MTg1NDk5LCJleHAiOjE3NTcyNzE4OTl9.j6VpI8GdRRQHggLBV4AorKagyobgTzUJXfXrmAu56Mk
+
+
+### 
+
+# ===============================================
+# WAJIB DIJALANKAN DULU: USER LOGIN
+# ===============================================
+
+# @name loginUser
+
+# Login untuk mendapatkan token otentikasi.
+# Token akan otomatis disimpan dalam variabel @token.
+
+POST {{baseUrl}}/login HTTP/1.1
+Content-Type: application/json
+
+{
+  "email": "testuser@example.com",
+  "password": "password123"
+}
+
+> {%
+  client.global.set("token", response.body.token);
+%}
+
+
+### 
+
+# ===============================================
+# MATA KULIAH (MK) ENDPOINTS
+# ===============================================
+
+# @name createMk
+
+# Membuat data mata kuliah baru
+
+POST {{baseUrl}}/add/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "deskripsi": "lasdf lkasjdf ljasdfaj lajsdfa laksjdflksa",
+  "nama_mk": "Dasar Pemrograman"
+}
+
+
+### 
+
+# @name getAllMk
+
+# Mendapatkan semua data mata kuliah
+
+GET {{baseUrl}}/list/mata-kuliah HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# @name getMkByKode
+
+# Mendapatkan detail mata kuliah berdasarkan kodenya
+
+GET {{baseUrl}}/mata-kuliah/IF101 HTTP/1.1
+Authorization: Bearer {{token}}
+
+
+### 
+
+# @name updateMk
+
+# Memperbarui data mata kuliah
+
+PUT {{baseUrl}}/mata-kuliah/IF101 HTTP/1.1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nama_mk": "Dasar Pemrograman Lanjutan",
+  "periode": "23242",
+  "sks": 3
+}
+
+
+### 
+
+# @name deleteMk
+
+# Menghapus data mata kuliah
+
+DELETE {{baseUrl}}/mata-kuliah/IF101 HTTP/1.1
+Authorization: Bearer {{token}}

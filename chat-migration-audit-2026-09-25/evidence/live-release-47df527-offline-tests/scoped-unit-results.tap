@@ -1,0 +1,646 @@
+TAP version 13
+# Subtest: OTP codes are hidden when runtime mode and exposure flag are unset
+ok 1 - OTP codes are hidden when runtime mode and exposure flag are unset
+  ---
+  duration_ms: 539.940625
+  type: 'test'
+  ...
+# Subtest: development can expose OTP codes only with an explicit opt-in
+ok 2 - development can expose OTP codes only with an explicit opt-in
+  ---
+  duration_ms: 294.813125
+  type: 'test'
+  ...
+# Subtest: production never exposes OTP codes even when the opt-in flag is set
+ok 3 - production never exposes OTP codes even when the opt-in flag is set
+  ---
+  duration_ms: 185.730167
+  type: 'test'
+  ...
+# Subtest: missing session token returns 401 without querying the database
+ok 4 - missing session token returns 401 without querying the database
+  ---
+  duration_ms: 1.953208
+  type: 'test'
+  ...
+# Subtest: unknown session token returns 401 and does not enter the route
+ok 5 - unknown session token returns 401 and does not enter the route
+  ---
+  duration_ms: 0.278833
+  type: 'test'
+  ...
+# Subtest: valid session token attaches the user and enters the route
+ok 6 - valid session token attaches the user and enters the route
+  ---
+  duration_ms: 0.367959
+  type: 'test'
+  ...
+# Subtest: role authorization uses 403 only after authentication succeeds
+ok 7 - role authorization uses 403 only after authentication succeeds
+  ---
+  duration_ms: 0.347334
+  type: 'test'
+  ...
+# Subtest: register assigns a member number and returns founding-father fields
+ok 8 - register assigns a member number and returns founding-father fields
+  ---
+  duration_ms: 157.276667
+  type: 'test'
+  ...
+# Subtest: registrant past the founding cap does not get the badge
+ok 9 - registrant past the founding cap does not get the badge
+  ---
+  duration_ms: 128.842625
+  type: 'test'
+  ...
+# Subtest: register rejects a duplicate email with 409
+ok 10 - register rejects a duplicate email with 409
+  ---
+  duration_ms: 0.8425
+  type: 'test'
+  ...
+# Subtest: register requires a username and a 6+ char password
+ok 11 - register requires a username and a 6+ char password
+  ---
+  duration_ms: 0.225417
+  type: 'test'
+  ...
+# Subtest: register enforces email verification when required
+ok 12 - register enforces email verification when required
+  ---
+  duration_ms: 115.573958
+  type: 'test'
+  ...
+# Subtest: register rejects disposable email domains
+ok 13 - register rejects disposable email domains
+  ---
+  duration_ms: 0.432167
+  type: 'test'
+  ...
+# Subtest: register stores canonical email and rejects a Gmail alias of an existing account
+ok 14 - register stores canonical email and rejects a Gmail alias of an existing account
+  ---
+  duration_ms: 0.543
+  type: 'test'
+  ...
+# Subtest: a device that already used its trial gets no new trial
+ok 15 - a device that already used its trial gets no new trial
+  ---
+  duration_ms: 121.457791
+  type: 'test'
+  ...
+# Subtest: /auth/email/send-otp applies the credential rate limiter before its handler
+ok 16 - /auth/email/send-otp applies the credential rate limiter before its handler
+  ---
+  duration_ms: 0.720875
+  type: 'test'
+  ...
+# Subtest: /auth/email/verify-otp applies the credential rate limiter before its handler
+ok 17 - /auth/email/verify-otp applies the credential rate limiter before its handler
+  ---
+  duration_ms: 0.090459
+  type: 'test'
+  ...
+# Subtest: /auth/google applies the credential rate limiter before its handler
+ok 18 - /auth/google applies the credential rate limiter before its handler
+  ---
+  duration_ms: 0.0685
+  type: 'test'
+  ...
+# Subtest: /auth/forgot-password applies the credential rate limiter before its handler
+ok 19 - /auth/forgot-password applies the credential rate limiter before its handler
+  ---
+  duration_ms: 0.057042
+  type: 'test'
+  ...
+# Subtest: /auth/reset-password applies the credential rate limiter before its handler
+ok 20 - /auth/reset-password applies the credential rate limiter before its handler
+  ---
+  duration_ms: 0.067791
+  type: 'test'
+  ...
+# Subtest: enqueueChatRequest writes an approved chat.request delivery
+ok 21 - enqueueChatRequest writes an approved chat.request delivery
+  ---
+  duration_ms: 1.796375
+  type: 'test'
+  ...
+# Subtest: enqueueChatRequest returns null on missing fields (no partial pushes)
+ok 22 - enqueueChatRequest returns null on missing fields (no partial pushes)
+  ---
+  duration_ms: 0.237417
+  type: 'test'
+  ...
+# Subtest: pure discovery keeps score-zero users after stronger matches
+ok 23 - pure discovery keeps score-zero users after stronger matches
+  ---
+  duration_ms: 4.333
+  type: 'test'
+  ...
+# Subtest: every benchmark anchor list runs fast-at-the-top
+ok 24 - every benchmark anchor list runs fast-at-the-top
+  ---
+  duration_ms: 1.689917
+  type: 'test'
+  ...
+# Subtest: men and women tables cover the same stations
+ok 25 - men and women tables cover the same stations
+  ---
+  duration_ms: 1.2235
+  type: 'test'
+  ...
+# Subtest: hitting an anchor exactly returns that anchor percentile
+ok 26 - hitting an anchor exactly returns that anchor percentile
+  ---
+  duration_ms: 0.381208
+  type: 'test'
+  ...
+# Subtest: a split between anchors interpolates
+ok 27 - a split between anchors interpolates
+  ---
+  duration_ms: 0.179667
+  type: 'test'
+  ...
+# Subtest: faster is always a higher percentile
+ok 28 - faster is always a higher percentile
+  ---
+  duration_ms: 0.164709
+  type: 'test'
+  ...
+# Subtest: the tails clamp instead of extrapolating past the table
+ok 29 - the tails clamp instead of extrapolating past the table
+  ---
+  duration_ms: 0.124
+  type: 'test'
+  ...
+# Subtest: a percentile is never reported as a certainty
+ok 30 - a percentile is never reported as a certainty
+  ---
+  duration_ms: 0.165042
+  type: 'test'
+  ...
+# Subtest: an unbenchmarked station returns null rather than a made-up number
+ok 31 - an unbenchmarked station returns null rather than a made-up number
+  ---
+  duration_ms: 0.140125
+  type: 'test'
+  ...
+# Subtest: a nonsense split returns null, not a percentile
+ok 32 - a nonsense split returns null, not a percentile
+  ---
+  duration_ms: 0.158125
+  type: 'test'
+  ...
+# Subtest: the same split scores differently for men and women
+ok 33 - the same split scores differently for men and women
+  ---
+  duration_ms: 0.465125
+  type: 'test'
+  ...
+# Subtest: gender maps to its own table
+ok 34 - gender maps to its own table
+  ---
+  duration_ms: 0.340542
+  type: 'test'
+  ...
+# Subtest: pro falls back to open and says it was not an exact match
+ok 35 - pro falls back to open and says it was not an exact match
+  ---
+  duration_ms: 0.584292
+  type: 'test'
+  ...
+# Subtest: an unset gender falls back to the default and flags it
+ok 36 - an unset gender falls back to the default and flags it
+  ---
+  duration_ms: 0.231667
+  type: 'test'
+  ...
+# Subtest: repeats of one station are averaged, not summed
+ok 37 - repeats of one station are averaged, not summed
+  ---
+  duration_ms: 0.317167
+  type: 'test'
+  ...
+# Subtest: unfinished and zero-length laps are ignored
+ok 38 - unfinished and zero-length laps are ignored
+  ---
+  duration_ms: 0.119917
+  type: 'test'
+  ...
+# Subtest: an empty session produces no groups rather than throwing
+ok 39 - an empty session produces no groups rather than throwing
+  ---
+  duration_ms: 0.079875
+  type: 'test'
+  ...
+# Subtest: the station map carries one entry per station, in session order
+ok 40 - the station map carries one entry per station, in session order
+  ---
+  duration_ms: 0.561667
+  type: 'test'
+  ...
+# Subtest: each benchmarked station lands on the radar with a percentile
+ok 41 - each benchmarked station lands on the radar with a percentile
+  ---
+  duration_ms: 0.226375
+  type: 'test'
+  ...
+# Subtest: an unbenchmarked station still shows its split, just off the radar
+ok 42 - an unbenchmarked station still shows its split, just off the radar
+  ---
+  duration_ms: 0.1005
+  type: 'test'
+  ...
+# Subtest: a repeated station reports how many times it was done
+ok 43 - a repeated station reports how many times it was done
+  ---
+  duration_ms: 0.390375
+  type: 'test'
+  ...
+# Subtest: a radar needs at least a triangle
+ok 44 - a radar needs at least a triangle
+  ---
+  duration_ms: 0.09175
+  type: 'test'
+  ...
+# Subtest: result times drop the hours field until they need it
+ok 45 - result times drop the hours field until they need it
+  ---
+  duration_ms: 0.248334
+  type: 'test'
+  ...
+# Subtest: result times clamp junk instead of printing NaN
+ok 46 - result times clamp junk instead of printing NaN
+  ---
+  duration_ms: 0.124791
+  type: 'test'
+  ...
+# Subtest: legacy sport rows preserve authenticated identity and backend region
+ok 47 - legacy sport rows preserve authenticated identity and backend region
+  ---
+  duration_ms: 2.3
+  type: 'test'
+  ...
+# Subtest: legacy result returns viewer outside the visible top-list limit
+ok 48 - legacy result returns viewer outside the visible top-list limit
+  ---
+  duration_ms: 0.390625
+  type: 'test'
+  ...
+# Subtest: legacy overall rows include username and return null for no ranked viewer
+ok 49 - legacy overall rows include username and return null for no ranked viewer
+  ---
+  duration_ms: 0.57225
+  type: 'test'
+  ...
+# Subtest: setSports rejects more than 3 sports
+ok 50 - setSports rejects more than 3 sports
+  ---
+  duration_ms: 2.339166
+  type: 'test'
+  ...
+# Subtest: setSports de-duplicates and accepts up to 3
+ok 51 - setSports de-duplicates and accepts up to 3
+  ---
+  duration_ms: 1.447416
+  type: 'test'
+  ...
+# Subtest: addSport refuses a 4th sport
+ok 52 - addSport refuses a 4th sport
+  ---
+  duration_ms: 6.563541
+  type: 'test'
+  ...
+# Subtest: addSport loses a race cleanly: the guarded write refuses a 4th sport
+ok 53 - addSport loses a race cleanly: the guarded write refuses a 4th sport
+  ---
+  duration_ms: 0.530708
+  type: 'test'
+  ...
+# Subtest: addSport answers 404 when the token user no longer exists
+ok 54 - addSport answers 404 when the token user no longer exists
+  ---
+  duration_ms: 0.291583
+  type: 'test'
+  ...
+# Subtest: finishing the profile auto-completes onboarding
+ok 55 - finishing the profile auto-completes onboarding
+  ---
+  duration_ms: 1.449542
+  type: 'test'
+  ...
+# Subtest: an incomplete update leaves onboarding pending
+ok 56 - an incomplete update leaves onboarding pending
+  ---
+  duration_ms: 0.314333
+  type: 'test'
+  ...
+# Subtest: explicit completeProfile flag finishes onboarding even if a field is blank
+ok 57 - explicit completeProfile flag finishes onboarding even if a field is blank
+  ---
+  duration_ms: 0.202292
+  type: 'test'
+  ...
+# Subtest: a completed profile is never un-completed by a later partial edit
+ok 58 - a completed profile is never un-completed by a later partial edit
+  ---
+  duration_ms: 0.156958
+  type: 'test'
+  ...
+# Subtest: summary view selects only fields required by the Profile card
+ok 59 - summary view selects only fields required by the Profile card
+  ---
+  duration_ms: 2.489292
+  type: 'test'
+  ...
+# Subtest: summary view keeps missing fullname explicit for username fallback
+ok 60 - summary view keeps missing fullname explicit for username fallback
+  ---
+  duration_ms: 0.790583
+  type: 'test'
+  ...
+# Subtest: summary returns the legacy general rank while V1 reads are disabled
+ok 61 - summary returns the legacy general rank while V1 reads are disabled
+  ---
+  duration_ms: 0.776167
+  type: 'test'
+  ...
+# Subtest: summary rank is null when the viewer has no legacy rating
+ok 62 - summary rank is null when the viewer has no legacy rating
+  ---
+  duration_ms: 0.8995
+  type: 'test'
+  ...
+# Subtest: pro plan without an expiry is premium
+ok 63 - pro plan without an expiry is premium
+  ---
+  duration_ms: 1.438
+  type: 'test'
+  ...
+# Subtest: pro plan with a future expiry is premium
+ok 64 - pro plan with a future expiry is premium
+  ---
+  duration_ms: 0.42275
+  type: 'test'
+  ...
+# Subtest: pro plan that already expired is not premium
+ok 65 - pro plan that already expired is not premium
+  ---
+  duration_ms: 0.228
+  type: 'test'
+  ...
+# Subtest: free plan is not premium
+ok 66 - free plan is not premium
+  ---
+  duration_ms: 0.185542
+  type: 'test'
+  ...
+# Subtest: missing subscribe is not premium and never leaks the raw field
+ok 67 - missing subscribe is not premium and never leaks the raw field
+  ---
+  duration_ms: 0.162583
+  type: 'test'
+  ...
+# Subtest: public profile includes the selected user picture
+ok 68 - public profile includes the selected user picture
+  ---
+  duration_ms: 7.485958
+  type: 'test'
+  ...
+# Subtest: getUserByUsername exposes picture and follower/following/match counts
+ok 69 - getUserByUsername exposes picture and follower/following/match counts
+  ---
+  duration_ms: 1.154
+  type: 'test'
+  ...
+# Subtest: mutation handler rejects a missing v2 command envelope before service work
+ok 70 - mutation handler rejects a missing v2 command envelope before service work
+  ---
+  duration_ms: 2.190667
+  type: 'test'
+  ...
+# Subtest: mutation handler forwards identity and expected revision explicitly
+ok 71 - mutation handler forwards identity and expected revision explicitly
+  ---
+  duration_ms: 1.241375
+  type: 'test'
+  ...
+# Subtest: timer-only handler rejects client-authored protected fields
+ok 72 - timer-only handler rejects client-authored protected fields
+  ---
+  duration_ms: 0.269667
+  type: 'test'
+  ...
+# Subtest: workout session schema exposes a non-negative revision
+ok 73 - workout session schema exposes a non-negative revision
+  ---
+  duration_ms: 1.184208
+  type: 'test'
+  ...
+# Subtest: HYROX station catalogue advertises the safe v2 capabilities
+ok 74 - HYROX station catalogue advertises the safe v2 capabilities
+  ---
+  duration_ms: 0.434458
+  type: 'test'
+  ...
+# Subtest: serialized session carries contract version and canonical revision
+ok 75 - serialized session carries contract version and canonical revision
+  ---
+  duration_ms: 5.209958
+  type: 'test'
+  ...
+# Subtest: HYROX lap payload rejects client-owned metrics and irrelevant weight
+ok 76 - HYROX lap payload rejects client-owned metrics and irrelevant weight
+  ---
+  duration_ms: 2.424625
+  type: 'test'
+  ...
+# Subtest: mutation context requires a bounded identity and whole expected revision
+ok 77 - mutation context requires a bounded identity and whole expected revision
+  ---
+  duration_ms: 0.550542
+  type: 'test'
+  ...
+# Subtest: a lap that has not started reads zero
+ok 78 - a lap that has not started reads zero
+  ---
+  duration_ms: 1.208833
+  type: 'test'
+  ...
+# Subtest: a running lap counts wall-clock time since start
+ok 79 - a running lap counts wall-clock time since start
+  ---
+  duration_ms: 0.138958
+  type: 'test'
+  ...
+# Subtest: settled pauses are excluded from a running lap
+ok 80 - settled pauses are excluded from a running lap
+  ---
+  duration_ms: 0.116167
+  type: 'test'
+  ...
+# Subtest: a paused lap reads the same value no matter when it is polled
+ok 81 - a paused lap reads the same value no matter when it is polled
+  ---
+  duration_ms: 0.218958
+  type: 'test'
+  ...
+# Subtest: a paused lap also excludes its earlier settled pauses
+ok 82 - a paused lap also excludes its earlier settled pauses
+  ---
+  duration_ms: 0.159583
+  type: 'test'
+  ...
+# Subtest: a completed lap returns its frozen duration and ignores now
+ok 83 - a completed lap returns its frozen duration and ignores now
+  ---
+  duration_ms: 0.1295
+  type: 'test'
+  ...
+# Subtest: a completed lap with no stored duration reads zero rather than NaN
+ok 84 - a completed lap with no stored duration reads zero rather than NaN
+  ---
+  duration_ms: 0.112458
+  type: 'test'
+  ...
+# Subtest: the clock never runs backwards if the server clock jumps back
+ok 85 - the clock never runs backwards if the server clock jumps back
+  ---
+  duration_ms: 0.108708
+  type: 'test'
+  ...
+# Subtest: a null lap reads zero
+ok 86 - a null lap reads zero
+  ---
+  duration_ms: 0.32725
+  type: 'test'
+  ...
+# Subtest: durations format as HH:MM:SS.CC with a fixed width
+ok 87 - durations format as HH:MM:SS.CC with a fixed width
+  ---
+  duration_ms: 0.433375
+  type: 'test'
+  ...
+# Subtest: centiseconds truncate rather than round, so the display never runs ahead
+ok 88 - centiseconds truncate rather than round, so the display never runs ahead
+  ---
+  duration_ms: 0.175667
+  type: 'test'
+  ...
+# Subtest: a Hyrox-length session stays inside the hours field
+ok 89 - a Hyrox-length session stays inside the hours field
+  ---
+  duration_ms: 0.200458
+  type: 'test'
+  ...
+# Subtest: negative and non-numeric input clamp to zero instead of printing NaN
+ok 90 - negative and non-numeric input clamp to zero instead of printing NaN
+  ---
+  duration_ms: 0.153625
+  type: 'test'
+  ...
+# Subtest: the Hyrox dropdown carries all eight stations plus the run
+ok 91 - the Hyrox dropdown carries all eight stations plus the run
+  ---
+  duration_ms: 0.842708
+  type: 'test'
+  ...
+# Subtest: station lookup is case-insensitive and scoped to the sport
+ok 92 - station lookup is case-insensitive and scoped to the sport
+  ---
+  duration_ms: 0.107125
+  type: 'test'
+  ...
+# Subtest: unknown sports and stations resolve to nothing rather than throwing
+ok 93 - unknown sports and stations resolve to nothing rather than throwing
+  ---
+  duration_ms: 0.070083
+  type: 'test'
+  ...
+# Subtest: weighted stations are flagged so the client knows to show the kg field
+ok 94 - weighted stations are flagged so the client knows to show the kg field
+  ---
+  duration_ms: 0.070542
+  type: 'test'
+  ...
+# Subtest: hyrox and running are the solo sports, and nothing else is
+ok 95 - hyrox and running are the solo sports, and nothing else is
+  ---
+  duration_ms: 0.069208
+  type: 'test'
+  ...
+# Subtest: solo detection tolerates the casing and padding the Sport doc uses
+ok 96 - solo detection tolerates the casing and padding the Sport doc uses
+  ---
+  duration_ms: 0.0565
+  type: 'test'
+  ...
+# Subtest: each solo sport maps to a Tournament.type the model accepts
+ok 97 - each solo sport maps to a Tournament.type the model accepts
+  ---
+  duration_ms: 0.236375
+  type: 'test'
+  ...
+# Subtest: the sweep window matches the 7-day draft window
+ok 98 - the sweep window matches the 7-day draft window
+  ---
+  duration_ms: 0.047833
+  type: 'test'
+  ...
+# Subtest: a still-open station is dropped, never banked
+ok 99 - a still-open station is dropped, never banked
+  ---
+  duration_ms: 0.2025
+  type: 'test'
+  ...
+# Subtest: a paused station is dropped too — we still do not know when it ended
+ok 100 - a paused station is dropped too — we still do not know when it ended
+  ---
+  duration_ms: 0.077625
+  type: 'test'
+  ...
+# Subtest: a never-started station is dropped rather than saved as a zero
+ok 101 - a never-started station is dropped rather than saved as a zero
+  ---
+  duration_ms: 1.909125
+  type: 'test'
+  ...
+# Subtest: a session with every station banked loses nothing
+ok 102 - a session with every station banked loses nothing
+  ---
+  duration_ms: 0.121042
+  type: 'test'
+  ...
+# Subtest: finishedAt is the last activity, not the moment the sweep ran
+ok 103 - finishedAt is the last activity, not the moment the sweep ran
+  ---
+  duration_ms: 1.847041
+  type: 'test'
+  ...
+# Subtest: elapsedWallMs still exceeds working time — that gap is the roxzone
+ok 104 - elapsedWallMs still exceeds working time — that gap is the roxzone
+  ---
+  duration_ms: 0.085208
+  type: 'test'
+  ...
+# Subtest: a session that never started falls back to its banked total
+ok 105 - a session that never started falls back to its banked total
+  ---
+  duration_ms: 0.066292
+  type: 'test'
+  ...
+# Subtest: a missing lastActivityAt falls back to the start, never to now
+ok 106 - a missing lastActivityAt falls back to the start, never to now
+  ---
+  duration_ms: 0.063042
+  type: 'test'
+  ...
+1..106
+# tests 106
+# suites 0
+# pass 106
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1820.790458

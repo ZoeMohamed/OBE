@@ -1,0 +1,1681 @@
+id,rubric_item_id,level,descriptor,min_points,max_points
+RL1-1-1-1,RI1-1-1,1,Perlu perbaikan,0,29.99
+RL1-1-1-2,RI1-1-1,2,Dasar,30.0,41.99
+RL1-1-1-3,RI1-1-1,3,Baik,42.0,50.99
+RL1-1-1-4,RI1-1-1,4,Sangat baik,51.0,60
+RL1-1-2-1,RI1-1-2,1,Perlu perbaikan,0,19.99
+RL1-1-2-2,RI1-1-2,2,Dasar,20.0,27.99
+RL1-1-2-3,RI1-1-2,3,Baik,28.0,33.99
+RL1-1-2-4,RI1-1-2,4,Sangat baik,34.0,40
+RL1-2-1-1,RI1-2-1,1,Perlu perbaikan,0,29.99
+RL1-2-1-2,RI1-2-1,2,Dasar,30.0,41.99
+RL1-2-1-3,RI1-2-1,3,Baik,42.0,50.99
+RL1-2-1-4,RI1-2-1,4,Sangat baik,51.0,60
+RL1-2-2-1,RI1-2-2,1,Perlu perbaikan,0,19.99
+RL1-2-2-2,RI1-2-2,2,Dasar,20.0,27.99
+RL1-2-2-3,RI1-2-2,3,Baik,28.0,33.99
+RL1-2-2-4,RI1-2-2,4,Sangat baik,34.0,40
+RL1-3-1-1,RI1-3-1,1,Perlu perbaikan,0,29.99
+RL1-3-1-2,RI1-3-1,2,Dasar,30.0,41.99
+RL1-3-1-3,RI1-3-1,3,Baik,42.0,50.99
+RL1-3-1-4,RI1-3-1,4,Sangat baik,51.0,60
+RL1-3-2-1,RI1-3-2,1,Perlu perbaikan,0,19.99
+RL1-3-2-2,RI1-3-2,2,Dasar,20.0,27.99
+RL1-3-2-3,RI1-3-2,3,Baik,28.0,33.99
+RL1-3-2-4,RI1-3-2,4,Sangat baik,34.0,40
+RL2-1-1-1,RI2-1-1,1,Perlu perbaikan,0,29.99
+RL2-1-1-2,RI2-1-1,2,Dasar,30.0,41.99
+RL2-1-1-3,RI2-1-1,3,Baik,42.0,50.99
+RL2-1-1-4,RI2-1-1,4,Sangat baik,51.0,60
+RL2-1-2-1,RI2-1-2,1,Perlu perbaikan,0,19.99
+RL2-1-2-2,RI2-1-2,2,Dasar,20.0,27.99
+RL2-1-2-3,RI2-1-2,3,Baik,28.0,33.99
+RL2-1-2-4,RI2-1-2,4,Sangat baik,34.0,40
+RL2-2-1-1,RI2-2-1,1,Perlu perbaikan,0,29.99
+RL2-2-1-2,RI2-2-1,2,Dasar,30.0,41.99
+RL2-2-1-3,RI2-2-1,3,Baik,42.0,50.99
+RL2-2-1-4,RI2-2-1,4,Sangat baik,51.0,60
+RL2-2-2-1,RI2-2-2,1,Perlu perbaikan,0,19.99
+RL2-2-2-2,RI2-2-2,2,Dasar,20.0,27.99
+RL2-2-2-3,RI2-2-2,3,Baik,28.0,33.99
+RL2-2-2-4,RI2-2-2,4,Sangat baik,34.0,40
+RL2-3-1-1,RI2-3-1,1,Perlu perbaikan,0,29.99
+RL2-3-1-2,RI2-3-1,2,Dasar,30.0,41.99
+RL2-3-1-3,RI2-3-1,3,Baik,42.0,50.99
+RL2-3-1-4,RI2-3-1,4,Sangat baik,51.0,60
+RL2-3-2-1,RI2-3-2,1,Perlu perbaikan,0,19.99
+RL2-3-2-2,RI2-3-2,2,Dasar,20.0,27.99
+RL2-3-2-3,RI2-3-2,3,Baik,28.0,33.99
+RL2-3-2-4,RI2-3-2,4,Sangat baik,34.0,40
+RL3-1-1-1,RI3-1-1,1,Perlu perbaikan,0,29.99
+RL3-1-1-2,RI3-1-1,2,Dasar,30.0,41.99
+RL3-1-1-3,RI3-1-1,3,Baik,42.0,50.99
+RL3-1-1-4,RI3-1-1,4,Sangat baik,51.0,60
+RL3-1-2-1,RI3-1-2,1,Perlu perbaikan,0,19.99
+RL3-1-2-2,RI3-1-2,2,Dasar,20.0,27.99
+RL3-1-2-3,RI3-1-2,3,Baik,28.0,33.99
+RL3-1-2-4,RI3-1-2,4,Sangat baik,34.0,40
+RL3-2-1-1,RI3-2-1,1,Perlu perbaikan,0,29.99
+RL3-2-1-2,RI3-2-1,2,Dasar,30.0,41.99
+RL3-2-1-3,RI3-2-1,3,Baik,42.0,50.99
+RL3-2-1-4,RI3-2-1,4,Sangat baik,51.0,60
+RL3-2-2-1,RI3-2-2,1,Perlu perbaikan,0,19.99
+RL3-2-2-2,RI3-2-2,2,Dasar,20.0,27.99
+RL3-2-2-3,RI3-2-2,3,Baik,28.0,33.99
+RL3-2-2-4,RI3-2-2,4,Sangat baik,34.0,40
+RL3-3-1-1,RI3-3-1,1,Perlu perbaikan,0,29.99
+RL3-3-1-2,RI3-3-1,2,Dasar,30.0,41.99
+RL3-3-1-3,RI3-3-1,3,Baik,42.0,50.99
+RL3-3-1-4,RI3-3-1,4,Sangat baik,51.0,60
+RL3-3-2-1,RI3-3-2,1,Perlu perbaikan,0,19.99
+RL3-3-2-2,RI3-3-2,2,Dasar,20.0,27.99
+RL3-3-2-3,RI3-3-2,3,Baik,28.0,33.99
+RL3-3-2-4,RI3-3-2,4,Sangat baik,34.0,40
+RL4-1-1-1,RI4-1-1,1,Perlu perbaikan,0,29.99
+RL4-1-1-2,RI4-1-1,2,Dasar,30.0,41.99
+RL4-1-1-3,RI4-1-1,3,Baik,42.0,50.99
+RL4-1-1-4,RI4-1-1,4,Sangat baik,51.0,60
+RL4-1-2-1,RI4-1-2,1,Perlu perbaikan,0,19.99
+RL4-1-2-2,RI4-1-2,2,Dasar,20.0,27.99
+RL4-1-2-3,RI4-1-2,3,Baik,28.0,33.99
+RL4-1-2-4,RI4-1-2,4,Sangat baik,34.0,40
+RL4-2-1-1,RI4-2-1,1,Perlu perbaikan,0,29.99
+RL4-2-1-2,RI4-2-1,2,Dasar,30.0,41.99
+RL4-2-1-3,RI4-2-1,3,Baik,42.0,50.99
+RL4-2-1-4,RI4-2-1,4,Sangat baik,51.0,60
+RL4-2-2-1,RI4-2-2,1,Perlu perbaikan,0,19.99
+RL4-2-2-2,RI4-2-2,2,Dasar,20.0,27.99
+RL4-2-2-3,RI4-2-2,3,Baik,28.0,33.99
+RL4-2-2-4,RI4-2-2,4,Sangat baik,34.0,40
+RL4-3-1-1,RI4-3-1,1,Perlu perbaikan,0,29.99
+RL4-3-1-2,RI4-3-1,2,Dasar,30.0,41.99
+RL4-3-1-3,RI4-3-1,3,Baik,42.0,50.99
+RL4-3-1-4,RI4-3-1,4,Sangat baik,51.0,60
+RL4-3-2-1,RI4-3-2,1,Perlu perbaikan,0,19.99
+RL4-3-2-2,RI4-3-2,2,Dasar,20.0,27.99
+RL4-3-2-3,RI4-3-2,3,Baik,28.0,33.99
+RL4-3-2-4,RI4-3-2,4,Sangat baik,34.0,40
+RL5-1-1-1,RI5-1-1,1,Perlu perbaikan,0,29.99
+RL5-1-1-2,RI5-1-1,2,Dasar,30.0,41.99
+RL5-1-1-3,RI5-1-1,3,Baik,42.0,50.99
+RL5-1-1-4,RI5-1-1,4,Sangat baik,51.0,60
+RL5-1-2-1,RI5-1-2,1,Perlu perbaikan,0,19.99
+RL5-1-2-2,RI5-1-2,2,Dasar,20.0,27.99
+RL5-1-2-3,RI5-1-2,3,Baik,28.0,33.99
+RL5-1-2-4,RI5-1-2,4,Sangat baik,34.0,40
+RL5-2-1-1,RI5-2-1,1,Perlu perbaikan,0,29.99
+RL5-2-1-2,RI5-2-1,2,Dasar,30.0,41.99
+RL5-2-1-3,RI5-2-1,3,Baik,42.0,50.99
+RL5-2-1-4,RI5-2-1,4,Sangat baik,51.0,60
+RL5-2-2-1,RI5-2-2,1,Perlu perbaikan,0,19.99
+RL5-2-2-2,RI5-2-2,2,Dasar,20.0,27.99
+RL5-2-2-3,RI5-2-2,3,Baik,28.0,33.99
+RL5-2-2-4,RI5-2-2,4,Sangat baik,34.0,40
+RL5-3-1-1,RI5-3-1,1,Perlu perbaikan,0,29.99
+RL5-3-1-2,RI5-3-1,2,Dasar,30.0,41.99
+RL5-3-1-3,RI5-3-1,3,Baik,42.0,50.99
+RL5-3-1-4,RI5-3-1,4,Sangat baik,51.0,60
+RL5-3-2-1,RI5-3-2,1,Perlu perbaikan,0,19.99
+RL5-3-2-2,RI5-3-2,2,Dasar,20.0,27.99
+RL5-3-2-3,RI5-3-2,3,Baik,28.0,33.99
+RL5-3-2-4,RI5-3-2,4,Sangat baik,34.0,40
+RL6-1-1-1,RI6-1-1,1,Perlu perbaikan,0,29.99
+RL6-1-1-2,RI6-1-1,2,Dasar,30.0,41.99
+RL6-1-1-3,RI6-1-1,3,Baik,42.0,50.99
+RL6-1-1-4,RI6-1-1,4,Sangat baik,51.0,60
+RL6-1-2-1,RI6-1-2,1,Perlu perbaikan,0,19.99
+RL6-1-2-2,RI6-1-2,2,Dasar,20.0,27.99
+RL6-1-2-3,RI6-1-2,3,Baik,28.0,33.99
+RL6-1-2-4,RI6-1-2,4,Sangat baik,34.0,40
+RL6-2-1-1,RI6-2-1,1,Perlu perbaikan,0,29.99
+RL6-2-1-2,RI6-2-1,2,Dasar,30.0,41.99
+RL6-2-1-3,RI6-2-1,3,Baik,42.0,50.99
+RL6-2-1-4,RI6-2-1,4,Sangat baik,51.0,60
+RL6-2-2-1,RI6-2-2,1,Perlu perbaikan,0,19.99
+RL6-2-2-2,RI6-2-2,2,Dasar,20.0,27.99
+RL6-2-2-3,RI6-2-2,3,Baik,28.0,33.99
+RL6-2-2-4,RI6-2-2,4,Sangat baik,34.0,40
+RL6-3-1-1,RI6-3-1,1,Perlu perbaikan,0,29.99
+RL6-3-1-2,RI6-3-1,2,Dasar,30.0,41.99
+RL6-3-1-3,RI6-3-1,3,Baik,42.0,50.99
+RL6-3-1-4,RI6-3-1,4,Sangat baik,51.0,60
+RL6-3-2-1,RI6-3-2,1,Perlu perbaikan,0,19.99
+RL6-3-2-2,RI6-3-2,2,Dasar,20.0,27.99
+RL6-3-2-3,RI6-3-2,3,Baik,28.0,33.99
+RL6-3-2-4,RI6-3-2,4,Sangat baik,34.0,40
+RL7-1-1-1,RI7-1-1,1,Perlu perbaikan,0,29.99
+RL7-1-1-2,RI7-1-1,2,Dasar,30.0,41.99
+RL7-1-1-3,RI7-1-1,3,Baik,42.0,50.99
+RL7-1-1-4,RI7-1-1,4,Sangat baik,51.0,60
+RL7-1-2-1,RI7-1-2,1,Perlu perbaikan,0,19.99
+RL7-1-2-2,RI7-1-2,2,Dasar,20.0,27.99
+RL7-1-2-3,RI7-1-2,3,Baik,28.0,33.99
+RL7-1-2-4,RI7-1-2,4,Sangat baik,34.0,40
+RL7-2-1-1,RI7-2-1,1,Perlu perbaikan,0,29.99
+RL7-2-1-2,RI7-2-1,2,Dasar,30.0,41.99
+RL7-2-1-3,RI7-2-1,3,Baik,42.0,50.99
+RL7-2-1-4,RI7-2-1,4,Sangat baik,51.0,60
+RL7-2-2-1,RI7-2-2,1,Perlu perbaikan,0,19.99
+RL7-2-2-2,RI7-2-2,2,Dasar,20.0,27.99
+RL7-2-2-3,RI7-2-2,3,Baik,28.0,33.99
+RL7-2-2-4,RI7-2-2,4,Sangat baik,34.0,40
+RL7-3-1-1,RI7-3-1,1,Perlu perbaikan,0,29.99
+RL7-3-1-2,RI7-3-1,2,Dasar,30.0,41.99
+RL7-3-1-3,RI7-3-1,3,Baik,42.0,50.99
+RL7-3-1-4,RI7-3-1,4,Sangat baik,51.0,60
+RL7-3-2-1,RI7-3-2,1,Perlu perbaikan,0,19.99
+RL7-3-2-2,RI7-3-2,2,Dasar,20.0,27.99
+RL7-3-2-3,RI7-3-2,3,Baik,28.0,33.99
+RL7-3-2-4,RI7-3-2,4,Sangat baik,34.0,40
+RL8-1-1-1,RI8-1-1,1,Perlu perbaikan,0,29.99
+RL8-1-1-2,RI8-1-1,2,Dasar,30.0,41.99
+RL8-1-1-3,RI8-1-1,3,Baik,42.0,50.99
+RL8-1-1-4,RI8-1-1,4,Sangat baik,51.0,60
+RL8-1-2-1,RI8-1-2,1,Perlu perbaikan,0,19.99
+RL8-1-2-2,RI8-1-2,2,Dasar,20.0,27.99
+RL8-1-2-3,RI8-1-2,3,Baik,28.0,33.99
+RL8-1-2-4,RI8-1-2,4,Sangat baik,34.0,40
+RL8-2-1-1,RI8-2-1,1,Perlu perbaikan,0,29.99
+RL8-2-1-2,RI8-2-1,2,Dasar,30.0,41.99
+RL8-2-1-3,RI8-2-1,3,Baik,42.0,50.99
+RL8-2-1-4,RI8-2-1,4,Sangat baik,51.0,60
+RL8-2-2-1,RI8-2-2,1,Perlu perbaikan,0,19.99
+RL8-2-2-2,RI8-2-2,2,Dasar,20.0,27.99
+RL8-2-2-3,RI8-2-2,3,Baik,28.0,33.99
+RL8-2-2-4,RI8-2-2,4,Sangat baik,34.0,40
+RL8-3-1-1,RI8-3-1,1,Perlu perbaikan,0,29.99
+RL8-3-1-2,RI8-3-1,2,Dasar,30.0,41.99
+RL8-3-1-3,RI8-3-1,3,Baik,42.0,50.99
+RL8-3-1-4,RI8-3-1,4,Sangat baik,51.0,60
+RL8-3-2-1,RI8-3-2,1,Perlu perbaikan,0,19.99
+RL8-3-2-2,RI8-3-2,2,Dasar,20.0,27.99
+RL8-3-2-3,RI8-3-2,3,Baik,28.0,33.99
+RL8-3-2-4,RI8-3-2,4,Sangat baik,34.0,40
+RL9-1-1-1,RI9-1-1,1,Perlu perbaikan,0,29.99
+RL9-1-1-2,RI9-1-1,2,Dasar,30.0,41.99
+RL9-1-1-3,RI9-1-1,3,Baik,42.0,50.99
+RL9-1-1-4,RI9-1-1,4,Sangat baik,51.0,60
+RL9-1-2-1,RI9-1-2,1,Perlu perbaikan,0,19.99
+RL9-1-2-2,RI9-1-2,2,Dasar,20.0,27.99
+RL9-1-2-3,RI9-1-2,3,Baik,28.0,33.99
+RL9-1-2-4,RI9-1-2,4,Sangat baik,34.0,40
+RL9-2-1-1,RI9-2-1,1,Perlu perbaikan,0,29.99
+RL9-2-1-2,RI9-2-1,2,Dasar,30.0,41.99
+RL9-2-1-3,RI9-2-1,3,Baik,42.0,50.99
+RL9-2-1-4,RI9-2-1,4,Sangat baik,51.0,60
+RL9-2-2-1,RI9-2-2,1,Perlu perbaikan,0,19.99
+RL9-2-2-2,RI9-2-2,2,Dasar,20.0,27.99
+RL9-2-2-3,RI9-2-2,3,Baik,28.0,33.99
+RL9-2-2-4,RI9-2-2,4,Sangat baik,34.0,40
+RL9-3-1-1,RI9-3-1,1,Perlu perbaikan,0,29.99
+RL9-3-1-2,RI9-3-1,2,Dasar,30.0,41.99
+RL9-3-1-3,RI9-3-1,3,Baik,42.0,50.99
+RL9-3-1-4,RI9-3-1,4,Sangat baik,51.0,60
+RL9-3-2-1,RI9-3-2,1,Perlu perbaikan,0,19.99
+RL9-3-2-2,RI9-3-2,2,Dasar,20.0,27.99
+RL9-3-2-3,RI9-3-2,3,Baik,28.0,33.99
+RL9-3-2-4,RI9-3-2,4,Sangat baik,34.0,40
+RL10-1-1-1,RI10-1-1,1,Perlu perbaikan,0,29.99
+RL10-1-1-2,RI10-1-1,2,Dasar,30.0,41.99
+RL10-1-1-3,RI10-1-1,3,Baik,42.0,50.99
+RL10-1-1-4,RI10-1-1,4,Sangat baik,51.0,60
+RL10-1-2-1,RI10-1-2,1,Perlu perbaikan,0,19.99
+RL10-1-2-2,RI10-1-2,2,Dasar,20.0,27.99
+RL10-1-2-3,RI10-1-2,3,Baik,28.0,33.99
+RL10-1-2-4,RI10-1-2,4,Sangat baik,34.0,40
+RL10-2-1-1,RI10-2-1,1,Perlu perbaikan,0,29.99
+RL10-2-1-2,RI10-2-1,2,Dasar,30.0,41.99
+RL10-2-1-3,RI10-2-1,3,Baik,42.0,50.99
+RL10-2-1-4,RI10-2-1,4,Sangat baik,51.0,60
+RL10-2-2-1,RI10-2-2,1,Perlu perbaikan,0,19.99
+RL10-2-2-2,RI10-2-2,2,Dasar,20.0,27.99
+RL10-2-2-3,RI10-2-2,3,Baik,28.0,33.99
+RL10-2-2-4,RI10-2-2,4,Sangat baik,34.0,40
+RL10-3-1-1,RI10-3-1,1,Perlu perbaikan,0,29.99
+RL10-3-1-2,RI10-3-1,2,Dasar,30.0,41.99
+RL10-3-1-3,RI10-3-1,3,Baik,42.0,50.99
+RL10-3-1-4,RI10-3-1,4,Sangat baik,51.0,60
+RL10-3-2-1,RI10-3-2,1,Perlu perbaikan,0,19.99
+RL10-3-2-2,RI10-3-2,2,Dasar,20.0,27.99
+RL10-3-2-3,RI10-3-2,3,Baik,28.0,33.99
+RL10-3-2-4,RI10-3-2,4,Sangat baik,34.0,40
+RL11-1-1-1,RI11-1-1,1,Perlu perbaikan,0,29.99
+RL11-1-1-2,RI11-1-1,2,Dasar,30.0,41.99
+RL11-1-1-3,RI11-1-1,3,Baik,42.0,50.99
+RL11-1-1-4,RI11-1-1,4,Sangat baik,51.0,60
+RL11-1-2-1,RI11-1-2,1,Perlu perbaikan,0,19.99
+RL11-1-2-2,RI11-1-2,2,Dasar,20.0,27.99
+RL11-1-2-3,RI11-1-2,3,Baik,28.0,33.99
+RL11-1-2-4,RI11-1-2,4,Sangat baik,34.0,40
+RL11-2-1-1,RI11-2-1,1,Perlu perbaikan,0,29.99
+RL11-2-1-2,RI11-2-1,2,Dasar,30.0,41.99
+RL11-2-1-3,RI11-2-1,3,Baik,42.0,50.99
+RL11-2-1-4,RI11-2-1,4,Sangat baik,51.0,60
+RL11-2-2-1,RI11-2-2,1,Perlu perbaikan,0,19.99
+RL11-2-2-2,RI11-2-2,2,Dasar,20.0,27.99
+RL11-2-2-3,RI11-2-2,3,Baik,28.0,33.99
+RL11-2-2-4,RI11-2-2,4,Sangat baik,34.0,40
+RL11-3-1-1,RI11-3-1,1,Perlu perbaikan,0,29.99
+RL11-3-1-2,RI11-3-1,2,Dasar,30.0,41.99
+RL11-3-1-3,RI11-3-1,3,Baik,42.0,50.99
+RL11-3-1-4,RI11-3-1,4,Sangat baik,51.0,60
+RL11-3-2-1,RI11-3-2,1,Perlu perbaikan,0,19.99
+RL11-3-2-2,RI11-3-2,2,Dasar,20.0,27.99
+RL11-3-2-3,RI11-3-2,3,Baik,28.0,33.99
+RL11-3-2-4,RI11-3-2,4,Sangat baik,34.0,40
+RL12-1-1-1,RI12-1-1,1,Perlu perbaikan,0,29.99
+RL12-1-1-2,RI12-1-1,2,Dasar,30.0,41.99
+RL12-1-1-3,RI12-1-1,3,Baik,42.0,50.99
+RL12-1-1-4,RI12-1-1,4,Sangat baik,51.0,60
+RL12-1-2-1,RI12-1-2,1,Perlu perbaikan,0,19.99
+RL12-1-2-2,RI12-1-2,2,Dasar,20.0,27.99
+RL12-1-2-3,RI12-1-2,3,Baik,28.0,33.99
+RL12-1-2-4,RI12-1-2,4,Sangat baik,34.0,40
+RL12-2-1-1,RI12-2-1,1,Perlu perbaikan,0,29.99
+RL12-2-1-2,RI12-2-1,2,Dasar,30.0,41.99
+RL12-2-1-3,RI12-2-1,3,Baik,42.0,50.99
+RL12-2-1-4,RI12-2-1,4,Sangat baik,51.0,60
+RL12-2-2-1,RI12-2-2,1,Perlu perbaikan,0,19.99
+RL12-2-2-2,RI12-2-2,2,Dasar,20.0,27.99
+RL12-2-2-3,RI12-2-2,3,Baik,28.0,33.99
+RL12-2-2-4,RI12-2-2,4,Sangat baik,34.0,40
+RL12-3-1-1,RI12-3-1,1,Perlu perbaikan,0,29.99
+RL12-3-1-2,RI12-3-1,2,Dasar,30.0,41.99
+RL12-3-1-3,RI12-3-1,3,Baik,42.0,50.99
+RL12-3-1-4,RI12-3-1,4,Sangat baik,51.0,60
+RL12-3-2-1,RI12-3-2,1,Perlu perbaikan,0,19.99
+RL12-3-2-2,RI12-3-2,2,Dasar,20.0,27.99
+RL12-3-2-3,RI12-3-2,3,Baik,28.0,33.99
+RL12-3-2-4,RI12-3-2,4,Sangat baik,34.0,40
+RL13-1-1-1,RI13-1-1,1,Perlu perbaikan,0,29.99
+RL13-1-1-2,RI13-1-1,2,Dasar,30.0,41.99
+RL13-1-1-3,RI13-1-1,3,Baik,42.0,50.99
+RL13-1-1-4,RI13-1-1,4,Sangat baik,51.0,60
+RL13-1-2-1,RI13-1-2,1,Perlu perbaikan,0,19.99
+RL13-1-2-2,RI13-1-2,2,Dasar,20.0,27.99
+RL13-1-2-3,RI13-1-2,3,Baik,28.0,33.99
+RL13-1-2-4,RI13-1-2,4,Sangat baik,34.0,40
+RL13-2-1-1,RI13-2-1,1,Perlu perbaikan,0,29.99
+RL13-2-1-2,RI13-2-1,2,Dasar,30.0,41.99
+RL13-2-1-3,RI13-2-1,3,Baik,42.0,50.99
+RL13-2-1-4,RI13-2-1,4,Sangat baik,51.0,60
+RL13-2-2-1,RI13-2-2,1,Perlu perbaikan,0,19.99
+RL13-2-2-2,RI13-2-2,2,Dasar,20.0,27.99
+RL13-2-2-3,RI13-2-2,3,Baik,28.0,33.99
+RL13-2-2-4,RI13-2-2,4,Sangat baik,34.0,40
+RL13-3-1-1,RI13-3-1,1,Perlu perbaikan,0,29.99
+RL13-3-1-2,RI13-3-1,2,Dasar,30.0,41.99
+RL13-3-1-3,RI13-3-1,3,Baik,42.0,50.99
+RL13-3-1-4,RI13-3-1,4,Sangat baik,51.0,60
+RL13-3-2-1,RI13-3-2,1,Perlu perbaikan,0,19.99
+RL13-3-2-2,RI13-3-2,2,Dasar,20.0,27.99
+RL13-3-2-3,RI13-3-2,3,Baik,28.0,33.99
+RL13-3-2-4,RI13-3-2,4,Sangat baik,34.0,40
+RL14-1-1-1,RI14-1-1,1,Perlu perbaikan,0,29.99
+RL14-1-1-2,RI14-1-1,2,Dasar,30.0,41.99
+RL14-1-1-3,RI14-1-1,3,Baik,42.0,50.99
+RL14-1-1-4,RI14-1-1,4,Sangat baik,51.0,60
+RL14-1-2-1,RI14-1-2,1,Perlu perbaikan,0,19.99
+RL14-1-2-2,RI14-1-2,2,Dasar,20.0,27.99
+RL14-1-2-3,RI14-1-2,3,Baik,28.0,33.99
+RL14-1-2-4,RI14-1-2,4,Sangat baik,34.0,40
+RL14-2-1-1,RI14-2-1,1,Perlu perbaikan,0,29.99
+RL14-2-1-2,RI14-2-1,2,Dasar,30.0,41.99
+RL14-2-1-3,RI14-2-1,3,Baik,42.0,50.99
+RL14-2-1-4,RI14-2-1,4,Sangat baik,51.0,60
+RL14-2-2-1,RI14-2-2,1,Perlu perbaikan,0,19.99
+RL14-2-2-2,RI14-2-2,2,Dasar,20.0,27.99
+RL14-2-2-3,RI14-2-2,3,Baik,28.0,33.99
+RL14-2-2-4,RI14-2-2,4,Sangat baik,34.0,40
+RL14-3-1-1,RI14-3-1,1,Perlu perbaikan,0,29.99
+RL14-3-1-2,RI14-3-1,2,Dasar,30.0,41.99
+RL14-3-1-3,RI14-3-1,3,Baik,42.0,50.99
+RL14-3-1-4,RI14-3-1,4,Sangat baik,51.0,60
+RL14-3-2-1,RI14-3-2,1,Perlu perbaikan,0,19.99
+RL14-3-2-2,RI14-3-2,2,Dasar,20.0,27.99
+RL14-3-2-3,RI14-3-2,3,Baik,28.0,33.99
+RL14-3-2-4,RI14-3-2,4,Sangat baik,34.0,40
+RL15-1-1-1,RI15-1-1,1,Perlu perbaikan,0,29.99
+RL15-1-1-2,RI15-1-1,2,Dasar,30.0,41.99
+RL15-1-1-3,RI15-1-1,3,Baik,42.0,50.99
+RL15-1-1-4,RI15-1-1,4,Sangat baik,51.0,60
+RL15-1-2-1,RI15-1-2,1,Perlu perbaikan,0,19.99
+RL15-1-2-2,RI15-1-2,2,Dasar,20.0,27.99
+RL15-1-2-3,RI15-1-2,3,Baik,28.0,33.99
+RL15-1-2-4,RI15-1-2,4,Sangat baik,34.0,40
+RL15-2-1-1,RI15-2-1,1,Perlu perbaikan,0,29.99
+RL15-2-1-2,RI15-2-1,2,Dasar,30.0,41.99
+RL15-2-1-3,RI15-2-1,3,Baik,42.0,50.99
+RL15-2-1-4,RI15-2-1,4,Sangat baik,51.0,60
+RL15-2-2-1,RI15-2-2,1,Perlu perbaikan,0,19.99
+RL15-2-2-2,RI15-2-2,2,Dasar,20.0,27.99
+RL15-2-2-3,RI15-2-2,3,Baik,28.0,33.99
+RL15-2-2-4,RI15-2-2,4,Sangat baik,34.0,40
+RL15-3-1-1,RI15-3-1,1,Perlu perbaikan,0,29.99
+RL15-3-1-2,RI15-3-1,2,Dasar,30.0,41.99
+RL15-3-1-3,RI15-3-1,3,Baik,42.0,50.99
+RL15-3-1-4,RI15-3-1,4,Sangat baik,51.0,60
+RL15-3-2-1,RI15-3-2,1,Perlu perbaikan,0,19.99
+RL15-3-2-2,RI15-3-2,2,Dasar,20.0,27.99
+RL15-3-2-3,RI15-3-2,3,Baik,28.0,33.99
+RL15-3-2-4,RI15-3-2,4,Sangat baik,34.0,40
+RL16-1-1-1,RI16-1-1,1,Perlu perbaikan,0,29.99
+RL16-1-1-2,RI16-1-1,2,Dasar,30.0,41.99
+RL16-1-1-3,RI16-1-1,3,Baik,42.0,50.99
+RL16-1-1-4,RI16-1-1,4,Sangat baik,51.0,60
+RL16-1-2-1,RI16-1-2,1,Perlu perbaikan,0,19.99
+RL16-1-2-2,RI16-1-2,2,Dasar,20.0,27.99
+RL16-1-2-3,RI16-1-2,3,Baik,28.0,33.99
+RL16-1-2-4,RI16-1-2,4,Sangat baik,34.0,40
+RL16-2-1-1,RI16-2-1,1,Perlu perbaikan,0,29.99
+RL16-2-1-2,RI16-2-1,2,Dasar,30.0,41.99
+RL16-2-1-3,RI16-2-1,3,Baik,42.0,50.99
+RL16-2-1-4,RI16-2-1,4,Sangat baik,51.0,60
+RL16-2-2-1,RI16-2-2,1,Perlu perbaikan,0,19.99
+RL16-2-2-2,RI16-2-2,2,Dasar,20.0,27.99
+RL16-2-2-3,RI16-2-2,3,Baik,28.0,33.99
+RL16-2-2-4,RI16-2-2,4,Sangat baik,34.0,40
+RL16-3-1-1,RI16-3-1,1,Perlu perbaikan,0,29.99
+RL16-3-1-2,RI16-3-1,2,Dasar,30.0,41.99
+RL16-3-1-3,RI16-3-1,3,Baik,42.0,50.99
+RL16-3-1-4,RI16-3-1,4,Sangat baik,51.0,60
+RL16-3-2-1,RI16-3-2,1,Perlu perbaikan,0,19.99
+RL16-3-2-2,RI16-3-2,2,Dasar,20.0,27.99
+RL16-3-2-3,RI16-3-2,3,Baik,28.0,33.99
+RL16-3-2-4,RI16-3-2,4,Sangat baik,34.0,40
+RL17-1-1-1,RI17-1-1,1,Perlu perbaikan,0,29.99
+RL17-1-1-2,RI17-1-1,2,Dasar,30.0,41.99
+RL17-1-1-3,RI17-1-1,3,Baik,42.0,50.99
+RL17-1-1-4,RI17-1-1,4,Sangat baik,51.0,60
+RL17-1-2-1,RI17-1-2,1,Perlu perbaikan,0,19.99
+RL17-1-2-2,RI17-1-2,2,Dasar,20.0,27.99
+RL17-1-2-3,RI17-1-2,3,Baik,28.0,33.99
+RL17-1-2-4,RI17-1-2,4,Sangat baik,34.0,40
+RL17-2-1-1,RI17-2-1,1,Perlu perbaikan,0,29.99
+RL17-2-1-2,RI17-2-1,2,Dasar,30.0,41.99
+RL17-2-1-3,RI17-2-1,3,Baik,42.0,50.99
+RL17-2-1-4,RI17-2-1,4,Sangat baik,51.0,60
+RL17-2-2-1,RI17-2-2,1,Perlu perbaikan,0,19.99
+RL17-2-2-2,RI17-2-2,2,Dasar,20.0,27.99
+RL17-2-2-3,RI17-2-2,3,Baik,28.0,33.99
+RL17-2-2-4,RI17-2-2,4,Sangat baik,34.0,40
+RL17-3-1-1,RI17-3-1,1,Perlu perbaikan,0,29.99
+RL17-3-1-2,RI17-3-1,2,Dasar,30.0,41.99
+RL17-3-1-3,RI17-3-1,3,Baik,42.0,50.99
+RL17-3-1-4,RI17-3-1,4,Sangat baik,51.0,60
+RL17-3-2-1,RI17-3-2,1,Perlu perbaikan,0,19.99
+RL17-3-2-2,RI17-3-2,2,Dasar,20.0,27.99
+RL17-3-2-3,RI17-3-2,3,Baik,28.0,33.99
+RL17-3-2-4,RI17-3-2,4,Sangat baik,34.0,40
+RL18-1-1-1,RI18-1-1,1,Perlu perbaikan,0,29.99
+RL18-1-1-2,RI18-1-1,2,Dasar,30.0,41.99
+RL18-1-1-3,RI18-1-1,3,Baik,42.0,50.99
+RL18-1-1-4,RI18-1-1,4,Sangat baik,51.0,60
+RL18-1-2-1,RI18-1-2,1,Perlu perbaikan,0,19.99
+RL18-1-2-2,RI18-1-2,2,Dasar,20.0,27.99
+RL18-1-2-3,RI18-1-2,3,Baik,28.0,33.99
+RL18-1-2-4,RI18-1-2,4,Sangat baik,34.0,40
+RL18-2-1-1,RI18-2-1,1,Perlu perbaikan,0,29.99
+RL18-2-1-2,RI18-2-1,2,Dasar,30.0,41.99
+RL18-2-1-3,RI18-2-1,3,Baik,42.0,50.99
+RL18-2-1-4,RI18-2-1,4,Sangat baik,51.0,60
+RL18-2-2-1,RI18-2-2,1,Perlu perbaikan,0,19.99
+RL18-2-2-2,RI18-2-2,2,Dasar,20.0,27.99
+RL18-2-2-3,RI18-2-2,3,Baik,28.0,33.99
+RL18-2-2-4,RI18-2-2,4,Sangat baik,34.0,40
+RL18-3-1-1,RI18-3-1,1,Perlu perbaikan,0,29.99
+RL18-3-1-2,RI18-3-1,2,Dasar,30.0,41.99
+RL18-3-1-3,RI18-3-1,3,Baik,42.0,50.99
+RL18-3-1-4,RI18-3-1,4,Sangat baik,51.0,60
+RL18-3-2-1,RI18-3-2,1,Perlu perbaikan,0,19.99
+RL18-3-2-2,RI18-3-2,2,Dasar,20.0,27.99
+RL18-3-2-3,RI18-3-2,3,Baik,28.0,33.99
+RL18-3-2-4,RI18-3-2,4,Sangat baik,34.0,40
+RL19-1-1-1,RI19-1-1,1,Perlu perbaikan,0,29.99
+RL19-1-1-2,RI19-1-1,2,Dasar,30.0,41.99
+RL19-1-1-3,RI19-1-1,3,Baik,42.0,50.99
+RL19-1-1-4,RI19-1-1,4,Sangat baik,51.0,60
+RL19-1-2-1,RI19-1-2,1,Perlu perbaikan,0,19.99
+RL19-1-2-2,RI19-1-2,2,Dasar,20.0,27.99
+RL19-1-2-3,RI19-1-2,3,Baik,28.0,33.99
+RL19-1-2-4,RI19-1-2,4,Sangat baik,34.0,40
+RL19-2-1-1,RI19-2-1,1,Perlu perbaikan,0,29.99
+RL19-2-1-2,RI19-2-1,2,Dasar,30.0,41.99
+RL19-2-1-3,RI19-2-1,3,Baik,42.0,50.99
+RL19-2-1-4,RI19-2-1,4,Sangat baik,51.0,60
+RL19-2-2-1,RI19-2-2,1,Perlu perbaikan,0,19.99
+RL19-2-2-2,RI19-2-2,2,Dasar,20.0,27.99
+RL19-2-2-3,RI19-2-2,3,Baik,28.0,33.99
+RL19-2-2-4,RI19-2-2,4,Sangat baik,34.0,40
+RL19-3-1-1,RI19-3-1,1,Perlu perbaikan,0,29.99
+RL19-3-1-2,RI19-3-1,2,Dasar,30.0,41.99
+RL19-3-1-3,RI19-3-1,3,Baik,42.0,50.99
+RL19-3-1-4,RI19-3-1,4,Sangat baik,51.0,60
+RL19-3-2-1,RI19-3-2,1,Perlu perbaikan,0,19.99
+RL19-3-2-2,RI19-3-2,2,Dasar,20.0,27.99
+RL19-3-2-3,RI19-3-2,3,Baik,28.0,33.99
+RL19-3-2-4,RI19-3-2,4,Sangat baik,34.0,40
+RL20-1-1-1,RI20-1-1,1,Perlu perbaikan,0,29.99
+RL20-1-1-2,RI20-1-1,2,Dasar,30.0,41.99
+RL20-1-1-3,RI20-1-1,3,Baik,42.0,50.99
+RL20-1-1-4,RI20-1-1,4,Sangat baik,51.0,60
+RL20-1-2-1,RI20-1-2,1,Perlu perbaikan,0,19.99
+RL20-1-2-2,RI20-1-2,2,Dasar,20.0,27.99
+RL20-1-2-3,RI20-1-2,3,Baik,28.0,33.99
+RL20-1-2-4,RI20-1-2,4,Sangat baik,34.0,40
+RL20-2-1-1,RI20-2-1,1,Perlu perbaikan,0,29.99
+RL20-2-1-2,RI20-2-1,2,Dasar,30.0,41.99
+RL20-2-1-3,RI20-2-1,3,Baik,42.0,50.99
+RL20-2-1-4,RI20-2-1,4,Sangat baik,51.0,60
+RL20-2-2-1,RI20-2-2,1,Perlu perbaikan,0,19.99
+RL20-2-2-2,RI20-2-2,2,Dasar,20.0,27.99
+RL20-2-2-3,RI20-2-2,3,Baik,28.0,33.99
+RL20-2-2-4,RI20-2-2,4,Sangat baik,34.0,40
+RL20-3-1-1,RI20-3-1,1,Perlu perbaikan,0,29.99
+RL20-3-1-2,RI20-3-1,2,Dasar,30.0,41.99
+RL20-3-1-3,RI20-3-1,3,Baik,42.0,50.99
+RL20-3-1-4,RI20-3-1,4,Sangat baik,51.0,60
+RL20-3-2-1,RI20-3-2,1,Perlu perbaikan,0,19.99
+RL20-3-2-2,RI20-3-2,2,Dasar,20.0,27.99
+RL20-3-2-3,RI20-3-2,3,Baik,28.0,33.99
+RL20-3-2-4,RI20-3-2,4,Sangat baik,34.0,40
+RL21-1-1-1,RI21-1-1,1,Perlu perbaikan,0,29.99
+RL21-1-1-2,RI21-1-1,2,Dasar,30.0,41.99
+RL21-1-1-3,RI21-1-1,3,Baik,42.0,50.99
+RL21-1-1-4,RI21-1-1,4,Sangat baik,51.0,60
+RL21-1-2-1,RI21-1-2,1,Perlu perbaikan,0,19.99
+RL21-1-2-2,RI21-1-2,2,Dasar,20.0,27.99
+RL21-1-2-3,RI21-1-2,3,Baik,28.0,33.99
+RL21-1-2-4,RI21-1-2,4,Sangat baik,34.0,40
+RL21-2-1-1,RI21-2-1,1,Perlu perbaikan,0,29.99
+RL21-2-1-2,RI21-2-1,2,Dasar,30.0,41.99
+RL21-2-1-3,RI21-2-1,3,Baik,42.0,50.99
+RL21-2-1-4,RI21-2-1,4,Sangat baik,51.0,60
+RL21-2-2-1,RI21-2-2,1,Perlu perbaikan,0,19.99
+RL21-2-2-2,RI21-2-2,2,Dasar,20.0,27.99
+RL21-2-2-3,RI21-2-2,3,Baik,28.0,33.99
+RL21-2-2-4,RI21-2-2,4,Sangat baik,34.0,40
+RL21-3-1-1,RI21-3-1,1,Perlu perbaikan,0,29.99
+RL21-3-1-2,RI21-3-1,2,Dasar,30.0,41.99
+RL21-3-1-3,RI21-3-1,3,Baik,42.0,50.99
+RL21-3-1-4,RI21-3-1,4,Sangat baik,51.0,60
+RL21-3-2-1,RI21-3-2,1,Perlu perbaikan,0,19.99
+RL21-3-2-2,RI21-3-2,2,Dasar,20.0,27.99
+RL21-3-2-3,RI21-3-2,3,Baik,28.0,33.99
+RL21-3-2-4,RI21-3-2,4,Sangat baik,34.0,40
+RL22-1-1-1,RI22-1-1,1,Perlu perbaikan,0,29.99
+RL22-1-1-2,RI22-1-1,2,Dasar,30.0,41.99
+RL22-1-1-3,RI22-1-1,3,Baik,42.0,50.99
+RL22-1-1-4,RI22-1-1,4,Sangat baik,51.0,60
+RL22-1-2-1,RI22-1-2,1,Perlu perbaikan,0,19.99
+RL22-1-2-2,RI22-1-2,2,Dasar,20.0,27.99
+RL22-1-2-3,RI22-1-2,3,Baik,28.0,33.99
+RL22-1-2-4,RI22-1-2,4,Sangat baik,34.0,40
+RL22-2-1-1,RI22-2-1,1,Perlu perbaikan,0,29.99
+RL22-2-1-2,RI22-2-1,2,Dasar,30.0,41.99
+RL22-2-1-3,RI22-2-1,3,Baik,42.0,50.99
+RL22-2-1-4,RI22-2-1,4,Sangat baik,51.0,60
+RL22-2-2-1,RI22-2-2,1,Perlu perbaikan,0,19.99
+RL22-2-2-2,RI22-2-2,2,Dasar,20.0,27.99
+RL22-2-2-3,RI22-2-2,3,Baik,28.0,33.99
+RL22-2-2-4,RI22-2-2,4,Sangat baik,34.0,40
+RL22-3-1-1,RI22-3-1,1,Perlu perbaikan,0,29.99
+RL22-3-1-2,RI22-3-1,2,Dasar,30.0,41.99
+RL22-3-1-3,RI22-3-1,3,Baik,42.0,50.99
+RL22-3-1-4,RI22-3-1,4,Sangat baik,51.0,60
+RL22-3-2-1,RI22-3-2,1,Perlu perbaikan,0,19.99
+RL22-3-2-2,RI22-3-2,2,Dasar,20.0,27.99
+RL22-3-2-3,RI22-3-2,3,Baik,28.0,33.99
+RL22-3-2-4,RI22-3-2,4,Sangat baik,34.0,40
+RL23-1-1-1,RI23-1-1,1,Perlu perbaikan,0,29.99
+RL23-1-1-2,RI23-1-1,2,Dasar,30.0,41.99
+RL23-1-1-3,RI23-1-1,3,Baik,42.0,50.99
+RL23-1-1-4,RI23-1-1,4,Sangat baik,51.0,60
+RL23-1-2-1,RI23-1-2,1,Perlu perbaikan,0,19.99
+RL23-1-2-2,RI23-1-2,2,Dasar,20.0,27.99
+RL23-1-2-3,RI23-1-2,3,Baik,28.0,33.99
+RL23-1-2-4,RI23-1-2,4,Sangat baik,34.0,40
+RL23-2-1-1,RI23-2-1,1,Perlu perbaikan,0,29.99
+RL23-2-1-2,RI23-2-1,2,Dasar,30.0,41.99
+RL23-2-1-3,RI23-2-1,3,Baik,42.0,50.99
+RL23-2-1-4,RI23-2-1,4,Sangat baik,51.0,60
+RL23-2-2-1,RI23-2-2,1,Perlu perbaikan,0,19.99
+RL23-2-2-2,RI23-2-2,2,Dasar,20.0,27.99
+RL23-2-2-3,RI23-2-2,3,Baik,28.0,33.99
+RL23-2-2-4,RI23-2-2,4,Sangat baik,34.0,40
+RL23-3-1-1,RI23-3-1,1,Perlu perbaikan,0,29.99
+RL23-3-1-2,RI23-3-1,2,Dasar,30.0,41.99
+RL23-3-1-3,RI23-3-1,3,Baik,42.0,50.99
+RL23-3-1-4,RI23-3-1,4,Sangat baik,51.0,60
+RL23-3-2-1,RI23-3-2,1,Perlu perbaikan,0,19.99
+RL23-3-2-2,RI23-3-2,2,Dasar,20.0,27.99
+RL23-3-2-3,RI23-3-2,3,Baik,28.0,33.99
+RL23-3-2-4,RI23-3-2,4,Sangat baik,34.0,40
+RL24-1-1-1,RI24-1-1,1,Perlu perbaikan,0,29.99
+RL24-1-1-2,RI24-1-1,2,Dasar,30.0,41.99
+RL24-1-1-3,RI24-1-1,3,Baik,42.0,50.99
+RL24-1-1-4,RI24-1-1,4,Sangat baik,51.0,60
+RL24-1-2-1,RI24-1-2,1,Perlu perbaikan,0,19.99
+RL24-1-2-2,RI24-1-2,2,Dasar,20.0,27.99
+RL24-1-2-3,RI24-1-2,3,Baik,28.0,33.99
+RL24-1-2-4,RI24-1-2,4,Sangat baik,34.0,40
+RL24-2-1-1,RI24-2-1,1,Perlu perbaikan,0,29.99
+RL24-2-1-2,RI24-2-1,2,Dasar,30.0,41.99
+RL24-2-1-3,RI24-2-1,3,Baik,42.0,50.99
+RL24-2-1-4,RI24-2-1,4,Sangat baik,51.0,60
+RL24-2-2-1,RI24-2-2,1,Perlu perbaikan,0,19.99
+RL24-2-2-2,RI24-2-2,2,Dasar,20.0,27.99
+RL24-2-2-3,RI24-2-2,3,Baik,28.0,33.99
+RL24-2-2-4,RI24-2-2,4,Sangat baik,34.0,40
+RL24-3-1-1,RI24-3-1,1,Perlu perbaikan,0,29.99
+RL24-3-1-2,RI24-3-1,2,Dasar,30.0,41.99
+RL24-3-1-3,RI24-3-1,3,Baik,42.0,50.99
+RL24-3-1-4,RI24-3-1,4,Sangat baik,51.0,60
+RL24-3-2-1,RI24-3-2,1,Perlu perbaikan,0,19.99
+RL24-3-2-2,RI24-3-2,2,Dasar,20.0,27.99
+RL24-3-2-3,RI24-3-2,3,Baik,28.0,33.99
+RL24-3-2-4,RI24-3-2,4,Sangat baik,34.0,40
+RL25-1-1-1,RI25-1-1,1,Perlu perbaikan,0,29.99
+RL25-1-1-2,RI25-1-1,2,Dasar,30.0,41.99
+RL25-1-1-3,RI25-1-1,3,Baik,42.0,50.99
+RL25-1-1-4,RI25-1-1,4,Sangat baik,51.0,60
+RL25-1-2-1,RI25-1-2,1,Perlu perbaikan,0,19.99
+RL25-1-2-2,RI25-1-2,2,Dasar,20.0,27.99
+RL25-1-2-3,RI25-1-2,3,Baik,28.0,33.99
+RL25-1-2-4,RI25-1-2,4,Sangat baik,34.0,40
+RL25-2-1-1,RI25-2-1,1,Perlu perbaikan,0,29.99
+RL25-2-1-2,RI25-2-1,2,Dasar,30.0,41.99
+RL25-2-1-3,RI25-2-1,3,Baik,42.0,50.99
+RL25-2-1-4,RI25-2-1,4,Sangat baik,51.0,60
+RL25-2-2-1,RI25-2-2,1,Perlu perbaikan,0,19.99
+RL25-2-2-2,RI25-2-2,2,Dasar,20.0,27.99
+RL25-2-2-3,RI25-2-2,3,Baik,28.0,33.99
+RL25-2-2-4,RI25-2-2,4,Sangat baik,34.0,40
+RL25-3-1-1,RI25-3-1,1,Perlu perbaikan,0,29.99
+RL25-3-1-2,RI25-3-1,2,Dasar,30.0,41.99
+RL25-3-1-3,RI25-3-1,3,Baik,42.0,50.99
+RL25-3-1-4,RI25-3-1,4,Sangat baik,51.0,60
+RL25-3-2-1,RI25-3-2,1,Perlu perbaikan,0,19.99
+RL25-3-2-2,RI25-3-2,2,Dasar,20.0,27.99
+RL25-3-2-3,RI25-3-2,3,Baik,28.0,33.99
+RL25-3-2-4,RI25-3-2,4,Sangat baik,34.0,40
+RL26-1-1-1,RI26-1-1,1,Perlu perbaikan,0,29.99
+RL26-1-1-2,RI26-1-1,2,Dasar,30.0,41.99
+RL26-1-1-3,RI26-1-1,3,Baik,42.0,50.99
+RL26-1-1-4,RI26-1-1,4,Sangat baik,51.0,60
+RL26-1-2-1,RI26-1-2,1,Perlu perbaikan,0,19.99
+RL26-1-2-2,RI26-1-2,2,Dasar,20.0,27.99
+RL26-1-2-3,RI26-1-2,3,Baik,28.0,33.99
+RL26-1-2-4,RI26-1-2,4,Sangat baik,34.0,40
+RL26-2-1-1,RI26-2-1,1,Perlu perbaikan,0,29.99
+RL26-2-1-2,RI26-2-1,2,Dasar,30.0,41.99
+RL26-2-1-3,RI26-2-1,3,Baik,42.0,50.99
+RL26-2-1-4,RI26-2-1,4,Sangat baik,51.0,60
+RL26-2-2-1,RI26-2-2,1,Perlu perbaikan,0,19.99
+RL26-2-2-2,RI26-2-2,2,Dasar,20.0,27.99
+RL26-2-2-3,RI26-2-2,3,Baik,28.0,33.99
+RL26-2-2-4,RI26-2-2,4,Sangat baik,34.0,40
+RL26-3-1-1,RI26-3-1,1,Perlu perbaikan,0,29.99
+RL26-3-1-2,RI26-3-1,2,Dasar,30.0,41.99
+RL26-3-1-3,RI26-3-1,3,Baik,42.0,50.99
+RL26-3-1-4,RI26-3-1,4,Sangat baik,51.0,60
+RL26-3-2-1,RI26-3-2,1,Perlu perbaikan,0,19.99
+RL26-3-2-2,RI26-3-2,2,Dasar,20.0,27.99
+RL26-3-2-3,RI26-3-2,3,Baik,28.0,33.99
+RL26-3-2-4,RI26-3-2,4,Sangat baik,34.0,40
+RL27-1-1-1,RI27-1-1,1,Perlu perbaikan,0,29.99
+RL27-1-1-2,RI27-1-1,2,Dasar,30.0,41.99
+RL27-1-1-3,RI27-1-1,3,Baik,42.0,50.99
+RL27-1-1-4,RI27-1-1,4,Sangat baik,51.0,60
+RL27-1-2-1,RI27-1-2,1,Perlu perbaikan,0,19.99
+RL27-1-2-2,RI27-1-2,2,Dasar,20.0,27.99
+RL27-1-2-3,RI27-1-2,3,Baik,28.0,33.99
+RL27-1-2-4,RI27-1-2,4,Sangat baik,34.0,40
+RL27-2-1-1,RI27-2-1,1,Perlu perbaikan,0,29.99
+RL27-2-1-2,RI27-2-1,2,Dasar,30.0,41.99
+RL27-2-1-3,RI27-2-1,3,Baik,42.0,50.99
+RL27-2-1-4,RI27-2-1,4,Sangat baik,51.0,60
+RL27-2-2-1,RI27-2-2,1,Perlu perbaikan,0,19.99
+RL27-2-2-2,RI27-2-2,2,Dasar,20.0,27.99
+RL27-2-2-3,RI27-2-2,3,Baik,28.0,33.99
+RL27-2-2-4,RI27-2-2,4,Sangat baik,34.0,40
+RL27-3-1-1,RI27-3-1,1,Perlu perbaikan,0,29.99
+RL27-3-1-2,RI27-3-1,2,Dasar,30.0,41.99
+RL27-3-1-3,RI27-3-1,3,Baik,42.0,50.99
+RL27-3-1-4,RI27-3-1,4,Sangat baik,51.0,60
+RL27-3-2-1,RI27-3-2,1,Perlu perbaikan,0,19.99
+RL27-3-2-2,RI27-3-2,2,Dasar,20.0,27.99
+RL27-3-2-3,RI27-3-2,3,Baik,28.0,33.99
+RL27-3-2-4,RI27-3-2,4,Sangat baik,34.0,40
+RL28-1-1-1,RI28-1-1,1,Perlu perbaikan,0,29.99
+RL28-1-1-2,RI28-1-1,2,Dasar,30.0,41.99
+RL28-1-1-3,RI28-1-1,3,Baik,42.0,50.99
+RL28-1-1-4,RI28-1-1,4,Sangat baik,51.0,60
+RL28-1-2-1,RI28-1-2,1,Perlu perbaikan,0,19.99
+RL28-1-2-2,RI28-1-2,2,Dasar,20.0,27.99
+RL28-1-2-3,RI28-1-2,3,Baik,28.0,33.99
+RL28-1-2-4,RI28-1-2,4,Sangat baik,34.0,40
+RL28-2-1-1,RI28-2-1,1,Perlu perbaikan,0,29.99
+RL28-2-1-2,RI28-2-1,2,Dasar,30.0,41.99
+RL28-2-1-3,RI28-2-1,3,Baik,42.0,50.99
+RL28-2-1-4,RI28-2-1,4,Sangat baik,51.0,60
+RL28-2-2-1,RI28-2-2,1,Perlu perbaikan,0,19.99
+RL28-2-2-2,RI28-2-2,2,Dasar,20.0,27.99
+RL28-2-2-3,RI28-2-2,3,Baik,28.0,33.99
+RL28-2-2-4,RI28-2-2,4,Sangat baik,34.0,40
+RL28-3-1-1,RI28-3-1,1,Perlu perbaikan,0,29.99
+RL28-3-1-2,RI28-3-1,2,Dasar,30.0,41.99
+RL28-3-1-3,RI28-3-1,3,Baik,42.0,50.99
+RL28-3-1-4,RI28-3-1,4,Sangat baik,51.0,60
+RL28-3-2-1,RI28-3-2,1,Perlu perbaikan,0,19.99
+RL28-3-2-2,RI28-3-2,2,Dasar,20.0,27.99
+RL28-3-2-3,RI28-3-2,3,Baik,28.0,33.99
+RL28-3-2-4,RI28-3-2,4,Sangat baik,34.0,40
+RL29-1-1-1,RI29-1-1,1,Perlu perbaikan,0,29.99
+RL29-1-1-2,RI29-1-1,2,Dasar,30.0,41.99
+RL29-1-1-3,RI29-1-1,3,Baik,42.0,50.99
+RL29-1-1-4,RI29-1-1,4,Sangat baik,51.0,60
+RL29-1-2-1,RI29-1-2,1,Perlu perbaikan,0,19.99
+RL29-1-2-2,RI29-1-2,2,Dasar,20.0,27.99
+RL29-1-2-3,RI29-1-2,3,Baik,28.0,33.99
+RL29-1-2-4,RI29-1-2,4,Sangat baik,34.0,40
+RL29-2-1-1,RI29-2-1,1,Perlu perbaikan,0,29.99
+RL29-2-1-2,RI29-2-1,2,Dasar,30.0,41.99
+RL29-2-1-3,RI29-2-1,3,Baik,42.0,50.99
+RL29-2-1-4,RI29-2-1,4,Sangat baik,51.0,60
+RL29-2-2-1,RI29-2-2,1,Perlu perbaikan,0,19.99
+RL29-2-2-2,RI29-2-2,2,Dasar,20.0,27.99
+RL29-2-2-3,RI29-2-2,3,Baik,28.0,33.99
+RL29-2-2-4,RI29-2-2,4,Sangat baik,34.0,40
+RL29-3-1-1,RI29-3-1,1,Perlu perbaikan,0,29.99
+RL29-3-1-2,RI29-3-1,2,Dasar,30.0,41.99
+RL29-3-1-3,RI29-3-1,3,Baik,42.0,50.99
+RL29-3-1-4,RI29-3-1,4,Sangat baik,51.0,60
+RL29-3-2-1,RI29-3-2,1,Perlu perbaikan,0,19.99
+RL29-3-2-2,RI29-3-2,2,Dasar,20.0,27.99
+RL29-3-2-3,RI29-3-2,3,Baik,28.0,33.99
+RL29-3-2-4,RI29-3-2,4,Sangat baik,34.0,40
+RL30-1-1-1,RI30-1-1,1,Perlu perbaikan,0,29.99
+RL30-1-1-2,RI30-1-1,2,Dasar,30.0,41.99
+RL30-1-1-3,RI30-1-1,3,Baik,42.0,50.99
+RL30-1-1-4,RI30-1-1,4,Sangat baik,51.0,60
+RL30-1-2-1,RI30-1-2,1,Perlu perbaikan,0,19.99
+RL30-1-2-2,RI30-1-2,2,Dasar,20.0,27.99
+RL30-1-2-3,RI30-1-2,3,Baik,28.0,33.99
+RL30-1-2-4,RI30-1-2,4,Sangat baik,34.0,40
+RL30-2-1-1,RI30-2-1,1,Perlu perbaikan,0,29.99
+RL30-2-1-2,RI30-2-1,2,Dasar,30.0,41.99
+RL30-2-1-3,RI30-2-1,3,Baik,42.0,50.99
+RL30-2-1-4,RI30-2-1,4,Sangat baik,51.0,60
+RL30-2-2-1,RI30-2-2,1,Perlu perbaikan,0,19.99
+RL30-2-2-2,RI30-2-2,2,Dasar,20.0,27.99
+RL30-2-2-3,RI30-2-2,3,Baik,28.0,33.99
+RL30-2-2-4,RI30-2-2,4,Sangat baik,34.0,40
+RL30-3-1-1,RI30-3-1,1,Perlu perbaikan,0,29.99
+RL30-3-1-2,RI30-3-1,2,Dasar,30.0,41.99
+RL30-3-1-3,RI30-3-1,3,Baik,42.0,50.99
+RL30-3-1-4,RI30-3-1,4,Sangat baik,51.0,60
+RL30-3-2-1,RI30-3-2,1,Perlu perbaikan,0,19.99
+RL30-3-2-2,RI30-3-2,2,Dasar,20.0,27.99
+RL30-3-2-3,RI30-3-2,3,Baik,28.0,33.99
+RL30-3-2-4,RI30-3-2,4,Sangat baik,34.0,40
+RL31-1-1-1,RI31-1-1,1,Perlu perbaikan,0,29.99
+RL31-1-1-2,RI31-1-1,2,Dasar,30.0,41.99
+RL31-1-1-3,RI31-1-1,3,Baik,42.0,50.99
+RL31-1-1-4,RI31-1-1,4,Sangat baik,51.0,60
+RL31-1-2-1,RI31-1-2,1,Perlu perbaikan,0,19.99
+RL31-1-2-2,RI31-1-2,2,Dasar,20.0,27.99
+RL31-1-2-3,RI31-1-2,3,Baik,28.0,33.99
+RL31-1-2-4,RI31-1-2,4,Sangat baik,34.0,40
+RL31-2-1-1,RI31-2-1,1,Perlu perbaikan,0,29.99
+RL31-2-1-2,RI31-2-1,2,Dasar,30.0,41.99
+RL31-2-1-3,RI31-2-1,3,Baik,42.0,50.99
+RL31-2-1-4,RI31-2-1,4,Sangat baik,51.0,60
+RL31-2-2-1,RI31-2-2,1,Perlu perbaikan,0,19.99
+RL31-2-2-2,RI31-2-2,2,Dasar,20.0,27.99
+RL31-2-2-3,RI31-2-2,3,Baik,28.0,33.99
+RL31-2-2-4,RI31-2-2,4,Sangat baik,34.0,40
+RL31-3-1-1,RI31-3-1,1,Perlu perbaikan,0,29.99
+RL31-3-1-2,RI31-3-1,2,Dasar,30.0,41.99
+RL31-3-1-3,RI31-3-1,3,Baik,42.0,50.99
+RL31-3-1-4,RI31-3-1,4,Sangat baik,51.0,60
+RL31-3-2-1,RI31-3-2,1,Perlu perbaikan,0,19.99
+RL31-3-2-2,RI31-3-2,2,Dasar,20.0,27.99
+RL31-3-2-3,RI31-3-2,3,Baik,28.0,33.99
+RL31-3-2-4,RI31-3-2,4,Sangat baik,34.0,40
+RL32-1-1-1,RI32-1-1,1,Perlu perbaikan,0,29.99
+RL32-1-1-2,RI32-1-1,2,Dasar,30.0,41.99
+RL32-1-1-3,RI32-1-1,3,Baik,42.0,50.99
+RL32-1-1-4,RI32-1-1,4,Sangat baik,51.0,60
+RL32-1-2-1,RI32-1-2,1,Perlu perbaikan,0,19.99
+RL32-1-2-2,RI32-1-2,2,Dasar,20.0,27.99
+RL32-1-2-3,RI32-1-2,3,Baik,28.0,33.99
+RL32-1-2-4,RI32-1-2,4,Sangat baik,34.0,40
+RL32-2-1-1,RI32-2-1,1,Perlu perbaikan,0,29.99
+RL32-2-1-2,RI32-2-1,2,Dasar,30.0,41.99
+RL32-2-1-3,RI32-2-1,3,Baik,42.0,50.99
+RL32-2-1-4,RI32-2-1,4,Sangat baik,51.0,60
+RL32-2-2-1,RI32-2-2,1,Perlu perbaikan,0,19.99
+RL32-2-2-2,RI32-2-2,2,Dasar,20.0,27.99
+RL32-2-2-3,RI32-2-2,3,Baik,28.0,33.99
+RL32-2-2-4,RI32-2-2,4,Sangat baik,34.0,40
+RL32-3-1-1,RI32-3-1,1,Perlu perbaikan,0,29.99
+RL32-3-1-2,RI32-3-1,2,Dasar,30.0,41.99
+RL32-3-1-3,RI32-3-1,3,Baik,42.0,50.99
+RL32-3-1-4,RI32-3-1,4,Sangat baik,51.0,60
+RL32-3-2-1,RI32-3-2,1,Perlu perbaikan,0,19.99
+RL32-3-2-2,RI32-3-2,2,Dasar,20.0,27.99
+RL32-3-2-3,RI32-3-2,3,Baik,28.0,33.99
+RL32-3-2-4,RI32-3-2,4,Sangat baik,34.0,40
+RL33-1-1-1,RI33-1-1,1,Perlu perbaikan,0,29.99
+RL33-1-1-2,RI33-1-1,2,Dasar,30.0,41.99
+RL33-1-1-3,RI33-1-1,3,Baik,42.0,50.99
+RL33-1-1-4,RI33-1-1,4,Sangat baik,51.0,60
+RL33-1-2-1,RI33-1-2,1,Perlu perbaikan,0,19.99
+RL33-1-2-2,RI33-1-2,2,Dasar,20.0,27.99
+RL33-1-2-3,RI33-1-2,3,Baik,28.0,33.99
+RL33-1-2-4,RI33-1-2,4,Sangat baik,34.0,40
+RL33-2-1-1,RI33-2-1,1,Perlu perbaikan,0,29.99
+RL33-2-1-2,RI33-2-1,2,Dasar,30.0,41.99
+RL33-2-1-3,RI33-2-1,3,Baik,42.0,50.99
+RL33-2-1-4,RI33-2-1,4,Sangat baik,51.0,60
+RL33-2-2-1,RI33-2-2,1,Perlu perbaikan,0,19.99
+RL33-2-2-2,RI33-2-2,2,Dasar,20.0,27.99
+RL33-2-2-3,RI33-2-2,3,Baik,28.0,33.99
+RL33-2-2-4,RI33-2-2,4,Sangat baik,34.0,40
+RL33-3-1-1,RI33-3-1,1,Perlu perbaikan,0,29.99
+RL33-3-1-2,RI33-3-1,2,Dasar,30.0,41.99
+RL33-3-1-3,RI33-3-1,3,Baik,42.0,50.99
+RL33-3-1-4,RI33-3-1,4,Sangat baik,51.0,60
+RL33-3-2-1,RI33-3-2,1,Perlu perbaikan,0,19.99
+RL33-3-2-2,RI33-3-2,2,Dasar,20.0,27.99
+RL33-3-2-3,RI33-3-2,3,Baik,28.0,33.99
+RL33-3-2-4,RI33-3-2,4,Sangat baik,34.0,40
+RL34-1-1-1,RI34-1-1,1,Perlu perbaikan,0,29.99
+RL34-1-1-2,RI34-1-1,2,Dasar,30.0,41.99
+RL34-1-1-3,RI34-1-1,3,Baik,42.0,50.99
+RL34-1-1-4,RI34-1-1,4,Sangat baik,51.0,60
+RL34-1-2-1,RI34-1-2,1,Perlu perbaikan,0,19.99
+RL34-1-2-2,RI34-1-2,2,Dasar,20.0,27.99
+RL34-1-2-3,RI34-1-2,3,Baik,28.0,33.99
+RL34-1-2-4,RI34-1-2,4,Sangat baik,34.0,40
+RL34-2-1-1,RI34-2-1,1,Perlu perbaikan,0,29.99
+RL34-2-1-2,RI34-2-1,2,Dasar,30.0,41.99
+RL34-2-1-3,RI34-2-1,3,Baik,42.0,50.99
+RL34-2-1-4,RI34-2-1,4,Sangat baik,51.0,60
+RL34-2-2-1,RI34-2-2,1,Perlu perbaikan,0,19.99
+RL34-2-2-2,RI34-2-2,2,Dasar,20.0,27.99
+RL34-2-2-3,RI34-2-2,3,Baik,28.0,33.99
+RL34-2-2-4,RI34-2-2,4,Sangat baik,34.0,40
+RL34-3-1-1,RI34-3-1,1,Perlu perbaikan,0,29.99
+RL34-3-1-2,RI34-3-1,2,Dasar,30.0,41.99
+RL34-3-1-3,RI34-3-1,3,Baik,42.0,50.99
+RL34-3-1-4,RI34-3-1,4,Sangat baik,51.0,60
+RL34-3-2-1,RI34-3-2,1,Perlu perbaikan,0,19.99
+RL34-3-2-2,RI34-3-2,2,Dasar,20.0,27.99
+RL34-3-2-3,RI34-3-2,3,Baik,28.0,33.99
+RL34-3-2-4,RI34-3-2,4,Sangat baik,34.0,40
+RL35-1-1-1,RI35-1-1,1,Perlu perbaikan,0,29.99
+RL35-1-1-2,RI35-1-1,2,Dasar,30.0,41.99
+RL35-1-1-3,RI35-1-1,3,Baik,42.0,50.99
+RL35-1-1-4,RI35-1-1,4,Sangat baik,51.0,60
+RL35-1-2-1,RI35-1-2,1,Perlu perbaikan,0,19.99
+RL35-1-2-2,RI35-1-2,2,Dasar,20.0,27.99
+RL35-1-2-3,RI35-1-2,3,Baik,28.0,33.99
+RL35-1-2-4,RI35-1-2,4,Sangat baik,34.0,40
+RL35-2-1-1,RI35-2-1,1,Perlu perbaikan,0,29.99
+RL35-2-1-2,RI35-2-1,2,Dasar,30.0,41.99
+RL35-2-1-3,RI35-2-1,3,Baik,42.0,50.99
+RL35-2-1-4,RI35-2-1,4,Sangat baik,51.0,60
+RL35-2-2-1,RI35-2-2,1,Perlu perbaikan,0,19.99
+RL35-2-2-2,RI35-2-2,2,Dasar,20.0,27.99
+RL35-2-2-3,RI35-2-2,3,Baik,28.0,33.99
+RL35-2-2-4,RI35-2-2,4,Sangat baik,34.0,40
+RL35-3-1-1,RI35-3-1,1,Perlu perbaikan,0,29.99
+RL35-3-1-2,RI35-3-1,2,Dasar,30.0,41.99
+RL35-3-1-3,RI35-3-1,3,Baik,42.0,50.99
+RL35-3-1-4,RI35-3-1,4,Sangat baik,51.0,60
+RL35-3-2-1,RI35-3-2,1,Perlu perbaikan,0,19.99
+RL35-3-2-2,RI35-3-2,2,Dasar,20.0,27.99
+RL35-3-2-3,RI35-3-2,3,Baik,28.0,33.99
+RL35-3-2-4,RI35-3-2,4,Sangat baik,34.0,40
+RL36-1-1-1,RI36-1-1,1,Perlu perbaikan,0,29.99
+RL36-1-1-2,RI36-1-1,2,Dasar,30.0,41.99
+RL36-1-1-3,RI36-1-1,3,Baik,42.0,50.99
+RL36-1-1-4,RI36-1-1,4,Sangat baik,51.0,60
+RL36-1-2-1,RI36-1-2,1,Perlu perbaikan,0,19.99
+RL36-1-2-2,RI36-1-2,2,Dasar,20.0,27.99
+RL36-1-2-3,RI36-1-2,3,Baik,28.0,33.99
+RL36-1-2-4,RI36-1-2,4,Sangat baik,34.0,40
+RL36-2-1-1,RI36-2-1,1,Perlu perbaikan,0,29.99
+RL36-2-1-2,RI36-2-1,2,Dasar,30.0,41.99
+RL36-2-1-3,RI36-2-1,3,Baik,42.0,50.99
+RL36-2-1-4,RI36-2-1,4,Sangat baik,51.0,60
+RL36-2-2-1,RI36-2-2,1,Perlu perbaikan,0,19.99
+RL36-2-2-2,RI36-2-2,2,Dasar,20.0,27.99
+RL36-2-2-3,RI36-2-2,3,Baik,28.0,33.99
+RL36-2-2-4,RI36-2-2,4,Sangat baik,34.0,40
+RL36-3-1-1,RI36-3-1,1,Perlu perbaikan,0,29.99
+RL36-3-1-2,RI36-3-1,2,Dasar,30.0,41.99
+RL36-3-1-3,RI36-3-1,3,Baik,42.0,50.99
+RL36-3-1-4,RI36-3-1,4,Sangat baik,51.0,60
+RL36-3-2-1,RI36-3-2,1,Perlu perbaikan,0,19.99
+RL36-3-2-2,RI36-3-2,2,Dasar,20.0,27.99
+RL36-3-2-3,RI36-3-2,3,Baik,28.0,33.99
+RL36-3-2-4,RI36-3-2,4,Sangat baik,34.0,40
+RL37-1-1-1,RI37-1-1,1,Perlu perbaikan,0,29.99
+RL37-1-1-2,RI37-1-1,2,Dasar,30.0,41.99
+RL37-1-1-3,RI37-1-1,3,Baik,42.0,50.99
+RL37-1-1-4,RI37-1-1,4,Sangat baik,51.0,60
+RL37-1-2-1,RI37-1-2,1,Perlu perbaikan,0,19.99
+RL37-1-2-2,RI37-1-2,2,Dasar,20.0,27.99
+RL37-1-2-3,RI37-1-2,3,Baik,28.0,33.99
+RL37-1-2-4,RI37-1-2,4,Sangat baik,34.0,40
+RL37-2-1-1,RI37-2-1,1,Perlu perbaikan,0,29.99
+RL37-2-1-2,RI37-2-1,2,Dasar,30.0,41.99
+RL37-2-1-3,RI37-2-1,3,Baik,42.0,50.99
+RL37-2-1-4,RI37-2-1,4,Sangat baik,51.0,60
+RL37-2-2-1,RI37-2-2,1,Perlu perbaikan,0,19.99
+RL37-2-2-2,RI37-2-2,2,Dasar,20.0,27.99
+RL37-2-2-3,RI37-2-2,3,Baik,28.0,33.99
+RL37-2-2-4,RI37-2-2,4,Sangat baik,34.0,40
+RL37-3-1-1,RI37-3-1,1,Perlu perbaikan,0,29.99
+RL37-3-1-2,RI37-3-1,2,Dasar,30.0,41.99
+RL37-3-1-3,RI37-3-1,3,Baik,42.0,50.99
+RL37-3-1-4,RI37-3-1,4,Sangat baik,51.0,60
+RL37-3-2-1,RI37-3-2,1,Perlu perbaikan,0,19.99
+RL37-3-2-2,RI37-3-2,2,Dasar,20.0,27.99
+RL37-3-2-3,RI37-3-2,3,Baik,28.0,33.99
+RL37-3-2-4,RI37-3-2,4,Sangat baik,34.0,40
+RL38-1-1-1,RI38-1-1,1,Perlu perbaikan,0,29.99
+RL38-1-1-2,RI38-1-1,2,Dasar,30.0,41.99
+RL38-1-1-3,RI38-1-1,3,Baik,42.0,50.99
+RL38-1-1-4,RI38-1-1,4,Sangat baik,51.0,60
+RL38-1-2-1,RI38-1-2,1,Perlu perbaikan,0,19.99
+RL38-1-2-2,RI38-1-2,2,Dasar,20.0,27.99
+RL38-1-2-3,RI38-1-2,3,Baik,28.0,33.99
+RL38-1-2-4,RI38-1-2,4,Sangat baik,34.0,40
+RL38-2-1-1,RI38-2-1,1,Perlu perbaikan,0,29.99
+RL38-2-1-2,RI38-2-1,2,Dasar,30.0,41.99
+RL38-2-1-3,RI38-2-1,3,Baik,42.0,50.99
+RL38-2-1-4,RI38-2-1,4,Sangat baik,51.0,60
+RL38-2-2-1,RI38-2-2,1,Perlu perbaikan,0,19.99
+RL38-2-2-2,RI38-2-2,2,Dasar,20.0,27.99
+RL38-2-2-3,RI38-2-2,3,Baik,28.0,33.99
+RL38-2-2-4,RI38-2-2,4,Sangat baik,34.0,40
+RL38-3-1-1,RI38-3-1,1,Perlu perbaikan,0,29.99
+RL38-3-1-2,RI38-3-1,2,Dasar,30.0,41.99
+RL38-3-1-3,RI38-3-1,3,Baik,42.0,50.99
+RL38-3-1-4,RI38-3-1,4,Sangat baik,51.0,60
+RL38-3-2-1,RI38-3-2,1,Perlu perbaikan,0,19.99
+RL38-3-2-2,RI38-3-2,2,Dasar,20.0,27.99
+RL38-3-2-3,RI38-3-2,3,Baik,28.0,33.99
+RL38-3-2-4,RI38-3-2,4,Sangat baik,34.0,40
+RL39-1-1-1,RI39-1-1,1,Perlu perbaikan,0,29.99
+RL39-1-1-2,RI39-1-1,2,Dasar,30.0,41.99
+RL39-1-1-3,RI39-1-1,3,Baik,42.0,50.99
+RL39-1-1-4,RI39-1-1,4,Sangat baik,51.0,60
+RL39-1-2-1,RI39-1-2,1,Perlu perbaikan,0,19.99
+RL39-1-2-2,RI39-1-2,2,Dasar,20.0,27.99
+RL39-1-2-3,RI39-1-2,3,Baik,28.0,33.99
+RL39-1-2-4,RI39-1-2,4,Sangat baik,34.0,40
+RL39-2-1-1,RI39-2-1,1,Perlu perbaikan,0,29.99
+RL39-2-1-2,RI39-2-1,2,Dasar,30.0,41.99
+RL39-2-1-3,RI39-2-1,3,Baik,42.0,50.99
+RL39-2-1-4,RI39-2-1,4,Sangat baik,51.0,60
+RL39-2-2-1,RI39-2-2,1,Perlu perbaikan,0,19.99
+RL39-2-2-2,RI39-2-2,2,Dasar,20.0,27.99
+RL39-2-2-3,RI39-2-2,3,Baik,28.0,33.99
+RL39-2-2-4,RI39-2-2,4,Sangat baik,34.0,40
+RL39-3-1-1,RI39-3-1,1,Perlu perbaikan,0,29.99
+RL39-3-1-2,RI39-3-1,2,Dasar,30.0,41.99
+RL39-3-1-3,RI39-3-1,3,Baik,42.0,50.99
+RL39-3-1-4,RI39-3-1,4,Sangat baik,51.0,60
+RL39-3-2-1,RI39-3-2,1,Perlu perbaikan,0,19.99
+RL39-3-2-2,RI39-3-2,2,Dasar,20.0,27.99
+RL39-3-2-3,RI39-3-2,3,Baik,28.0,33.99
+RL39-3-2-4,RI39-3-2,4,Sangat baik,34.0,40
+RL40-1-1-1,RI40-1-1,1,Perlu perbaikan,0,29.99
+RL40-1-1-2,RI40-1-1,2,Dasar,30.0,41.99
+RL40-1-1-3,RI40-1-1,3,Baik,42.0,50.99
+RL40-1-1-4,RI40-1-1,4,Sangat baik,51.0,60
+RL40-1-2-1,RI40-1-2,1,Perlu perbaikan,0,19.99
+RL40-1-2-2,RI40-1-2,2,Dasar,20.0,27.99
+RL40-1-2-3,RI40-1-2,3,Baik,28.0,33.99
+RL40-1-2-4,RI40-1-2,4,Sangat baik,34.0,40
+RL40-2-1-1,RI40-2-1,1,Perlu perbaikan,0,29.99
+RL40-2-1-2,RI40-2-1,2,Dasar,30.0,41.99
+RL40-2-1-3,RI40-2-1,3,Baik,42.0,50.99
+RL40-2-1-4,RI40-2-1,4,Sangat baik,51.0,60
+RL40-2-2-1,RI40-2-2,1,Perlu perbaikan,0,19.99
+RL40-2-2-2,RI40-2-2,2,Dasar,20.0,27.99
+RL40-2-2-3,RI40-2-2,3,Baik,28.0,33.99
+RL40-2-2-4,RI40-2-2,4,Sangat baik,34.0,40
+RL40-3-1-1,RI40-3-1,1,Perlu perbaikan,0,29.99
+RL40-3-1-2,RI40-3-1,2,Dasar,30.0,41.99
+RL40-3-1-3,RI40-3-1,3,Baik,42.0,50.99
+RL40-3-1-4,RI40-3-1,4,Sangat baik,51.0,60
+RL40-3-2-1,RI40-3-2,1,Perlu perbaikan,0,19.99
+RL40-3-2-2,RI40-3-2,2,Dasar,20.0,27.99
+RL40-3-2-3,RI40-3-2,3,Baik,28.0,33.99
+RL40-3-2-4,RI40-3-2,4,Sangat baik,34.0,40
+RL41-1-1-1,RI41-1-1,1,Perlu perbaikan,0,29.99
+RL41-1-1-2,RI41-1-1,2,Dasar,30.0,41.99
+RL41-1-1-3,RI41-1-1,3,Baik,42.0,50.99
+RL41-1-1-4,RI41-1-1,4,Sangat baik,51.0,60
+RL41-1-2-1,RI41-1-2,1,Perlu perbaikan,0,19.99
+RL41-1-2-2,RI41-1-2,2,Dasar,20.0,27.99
+RL41-1-2-3,RI41-1-2,3,Baik,28.0,33.99
+RL41-1-2-4,RI41-1-2,4,Sangat baik,34.0,40
+RL41-2-1-1,RI41-2-1,1,Perlu perbaikan,0,29.99
+RL41-2-1-2,RI41-2-1,2,Dasar,30.0,41.99
+RL41-2-1-3,RI41-2-1,3,Baik,42.0,50.99
+RL41-2-1-4,RI41-2-1,4,Sangat baik,51.0,60
+RL41-2-2-1,RI41-2-2,1,Perlu perbaikan,0,19.99
+RL41-2-2-2,RI41-2-2,2,Dasar,20.0,27.99
+RL41-2-2-3,RI41-2-2,3,Baik,28.0,33.99
+RL41-2-2-4,RI41-2-2,4,Sangat baik,34.0,40
+RL41-3-1-1,RI41-3-1,1,Perlu perbaikan,0,29.99
+RL41-3-1-2,RI41-3-1,2,Dasar,30.0,41.99
+RL41-3-1-3,RI41-3-1,3,Baik,42.0,50.99
+RL41-3-1-4,RI41-3-1,4,Sangat baik,51.0,60
+RL41-3-2-1,RI41-3-2,1,Perlu perbaikan,0,19.99
+RL41-3-2-2,RI41-3-2,2,Dasar,20.0,27.99
+RL41-3-2-3,RI41-3-2,3,Baik,28.0,33.99
+RL41-3-2-4,RI41-3-2,4,Sangat baik,34.0,40
+RL42-1-1-1,RI42-1-1,1,Perlu perbaikan,0,29.99
+RL42-1-1-2,RI42-1-1,2,Dasar,30.0,41.99
+RL42-1-1-3,RI42-1-1,3,Baik,42.0,50.99
+RL42-1-1-4,RI42-1-1,4,Sangat baik,51.0,60
+RL42-1-2-1,RI42-1-2,1,Perlu perbaikan,0,19.99
+RL42-1-2-2,RI42-1-2,2,Dasar,20.0,27.99
+RL42-1-2-3,RI42-1-2,3,Baik,28.0,33.99
+RL42-1-2-4,RI42-1-2,4,Sangat baik,34.0,40
+RL42-2-1-1,RI42-2-1,1,Perlu perbaikan,0,29.99
+RL42-2-1-2,RI42-2-1,2,Dasar,30.0,41.99
+RL42-2-1-3,RI42-2-1,3,Baik,42.0,50.99
+RL42-2-1-4,RI42-2-1,4,Sangat baik,51.0,60
+RL42-2-2-1,RI42-2-2,1,Perlu perbaikan,0,19.99
+RL42-2-2-2,RI42-2-2,2,Dasar,20.0,27.99
+RL42-2-2-3,RI42-2-2,3,Baik,28.0,33.99
+RL42-2-2-4,RI42-2-2,4,Sangat baik,34.0,40
+RL42-3-1-1,RI42-3-1,1,Perlu perbaikan,0,29.99
+RL42-3-1-2,RI42-3-1,2,Dasar,30.0,41.99
+RL42-3-1-3,RI42-3-1,3,Baik,42.0,50.99
+RL42-3-1-4,RI42-3-1,4,Sangat baik,51.0,60
+RL42-3-2-1,RI42-3-2,1,Perlu perbaikan,0,19.99
+RL42-3-2-2,RI42-3-2,2,Dasar,20.0,27.99
+RL42-3-2-3,RI42-3-2,3,Baik,28.0,33.99
+RL42-3-2-4,RI42-3-2,4,Sangat baik,34.0,40
+RL43-1-1-1,RI43-1-1,1,Perlu perbaikan,0,29.99
+RL43-1-1-2,RI43-1-1,2,Dasar,30.0,41.99
+RL43-1-1-3,RI43-1-1,3,Baik,42.0,50.99
+RL43-1-1-4,RI43-1-1,4,Sangat baik,51.0,60
+RL43-1-2-1,RI43-1-2,1,Perlu perbaikan,0,19.99
+RL43-1-2-2,RI43-1-2,2,Dasar,20.0,27.99
+RL43-1-2-3,RI43-1-2,3,Baik,28.0,33.99
+RL43-1-2-4,RI43-1-2,4,Sangat baik,34.0,40
+RL43-2-1-1,RI43-2-1,1,Perlu perbaikan,0,29.99
+RL43-2-1-2,RI43-2-1,2,Dasar,30.0,41.99
+RL43-2-1-3,RI43-2-1,3,Baik,42.0,50.99
+RL43-2-1-4,RI43-2-1,4,Sangat baik,51.0,60
+RL43-2-2-1,RI43-2-2,1,Perlu perbaikan,0,19.99
+RL43-2-2-2,RI43-2-2,2,Dasar,20.0,27.99
+RL43-2-2-3,RI43-2-2,3,Baik,28.0,33.99
+RL43-2-2-4,RI43-2-2,4,Sangat baik,34.0,40
+RL43-3-1-1,RI43-3-1,1,Perlu perbaikan,0,29.99
+RL43-3-1-2,RI43-3-1,2,Dasar,30.0,41.99
+RL43-3-1-3,RI43-3-1,3,Baik,42.0,50.99
+RL43-3-1-4,RI43-3-1,4,Sangat baik,51.0,60
+RL43-3-2-1,RI43-3-2,1,Perlu perbaikan,0,19.99
+RL43-3-2-2,RI43-3-2,2,Dasar,20.0,27.99
+RL43-3-2-3,RI43-3-2,3,Baik,28.0,33.99
+RL43-3-2-4,RI43-3-2,4,Sangat baik,34.0,40
+RL44-1-1-1,RI44-1-1,1,Perlu perbaikan,0,29.99
+RL44-1-1-2,RI44-1-1,2,Dasar,30.0,41.99
+RL44-1-1-3,RI44-1-1,3,Baik,42.0,50.99
+RL44-1-1-4,RI44-1-1,4,Sangat baik,51.0,60
+RL44-1-2-1,RI44-1-2,1,Perlu perbaikan,0,19.99
+RL44-1-2-2,RI44-1-2,2,Dasar,20.0,27.99
+RL44-1-2-3,RI44-1-2,3,Baik,28.0,33.99
+RL44-1-2-4,RI44-1-2,4,Sangat baik,34.0,40
+RL44-2-1-1,RI44-2-1,1,Perlu perbaikan,0,29.99
+RL44-2-1-2,RI44-2-1,2,Dasar,30.0,41.99
+RL44-2-1-3,RI44-2-1,3,Baik,42.0,50.99
+RL44-2-1-4,RI44-2-1,4,Sangat baik,51.0,60
+RL44-2-2-1,RI44-2-2,1,Perlu perbaikan,0,19.99
+RL44-2-2-2,RI44-2-2,2,Dasar,20.0,27.99
+RL44-2-2-3,RI44-2-2,3,Baik,28.0,33.99
+RL44-2-2-4,RI44-2-2,4,Sangat baik,34.0,40
+RL44-3-1-1,RI44-3-1,1,Perlu perbaikan,0,29.99
+RL44-3-1-2,RI44-3-1,2,Dasar,30.0,41.99
+RL44-3-1-3,RI44-3-1,3,Baik,42.0,50.99
+RL44-3-1-4,RI44-3-1,4,Sangat baik,51.0,60
+RL44-3-2-1,RI44-3-2,1,Perlu perbaikan,0,19.99
+RL44-3-2-2,RI44-3-2,2,Dasar,20.0,27.99
+RL44-3-2-3,RI44-3-2,3,Baik,28.0,33.99
+RL44-3-2-4,RI44-3-2,4,Sangat baik,34.0,40
+RL45-1-1-1,RI45-1-1,1,Perlu perbaikan,0,29.99
+RL45-1-1-2,RI45-1-1,2,Dasar,30.0,41.99
+RL45-1-1-3,RI45-1-1,3,Baik,42.0,50.99
+RL45-1-1-4,RI45-1-1,4,Sangat baik,51.0,60
+RL45-1-2-1,RI45-1-2,1,Perlu perbaikan,0,19.99
+RL45-1-2-2,RI45-1-2,2,Dasar,20.0,27.99
+RL45-1-2-3,RI45-1-2,3,Baik,28.0,33.99
+RL45-1-2-4,RI45-1-2,4,Sangat baik,34.0,40
+RL45-2-1-1,RI45-2-1,1,Perlu perbaikan,0,29.99
+RL45-2-1-2,RI45-2-1,2,Dasar,30.0,41.99
+RL45-2-1-3,RI45-2-1,3,Baik,42.0,50.99
+RL45-2-1-4,RI45-2-1,4,Sangat baik,51.0,60
+RL45-2-2-1,RI45-2-2,1,Perlu perbaikan,0,19.99
+RL45-2-2-2,RI45-2-2,2,Dasar,20.0,27.99
+RL45-2-2-3,RI45-2-2,3,Baik,28.0,33.99
+RL45-2-2-4,RI45-2-2,4,Sangat baik,34.0,40
+RL45-3-1-1,RI45-3-1,1,Perlu perbaikan,0,29.99
+RL45-3-1-2,RI45-3-1,2,Dasar,30.0,41.99
+RL45-3-1-3,RI45-3-1,3,Baik,42.0,50.99
+RL45-3-1-4,RI45-3-1,4,Sangat baik,51.0,60
+RL45-3-2-1,RI45-3-2,1,Perlu perbaikan,0,19.99
+RL45-3-2-2,RI45-3-2,2,Dasar,20.0,27.99
+RL45-3-2-3,RI45-3-2,3,Baik,28.0,33.99
+RL45-3-2-4,RI45-3-2,4,Sangat baik,34.0,40
+RL46-1-1-1,RI46-1-1,1,Perlu perbaikan,0,29.99
+RL46-1-1-2,RI46-1-1,2,Dasar,30.0,41.99
+RL46-1-1-3,RI46-1-1,3,Baik,42.0,50.99
+RL46-1-1-4,RI46-1-1,4,Sangat baik,51.0,60
+RL46-1-2-1,RI46-1-2,1,Perlu perbaikan,0,19.99
+RL46-1-2-2,RI46-1-2,2,Dasar,20.0,27.99
+RL46-1-2-3,RI46-1-2,3,Baik,28.0,33.99
+RL46-1-2-4,RI46-1-2,4,Sangat baik,34.0,40
+RL46-2-1-1,RI46-2-1,1,Perlu perbaikan,0,29.99
+RL46-2-1-2,RI46-2-1,2,Dasar,30.0,41.99
+RL46-2-1-3,RI46-2-1,3,Baik,42.0,50.99
+RL46-2-1-4,RI46-2-1,4,Sangat baik,51.0,60
+RL46-2-2-1,RI46-2-2,1,Perlu perbaikan,0,19.99
+RL46-2-2-2,RI46-2-2,2,Dasar,20.0,27.99
+RL46-2-2-3,RI46-2-2,3,Baik,28.0,33.99
+RL46-2-2-4,RI46-2-2,4,Sangat baik,34.0,40
+RL46-3-1-1,RI46-3-1,1,Perlu perbaikan,0,29.99
+RL46-3-1-2,RI46-3-1,2,Dasar,30.0,41.99
+RL46-3-1-3,RI46-3-1,3,Baik,42.0,50.99
+RL46-3-1-4,RI46-3-1,4,Sangat baik,51.0,60
+RL46-3-2-1,RI46-3-2,1,Perlu perbaikan,0,19.99
+RL46-3-2-2,RI46-3-2,2,Dasar,20.0,27.99
+RL46-3-2-3,RI46-3-2,3,Baik,28.0,33.99
+RL46-3-2-4,RI46-3-2,4,Sangat baik,34.0,40
+RL47-1-1-1,RI47-1-1,1,Perlu perbaikan,0,29.99
+RL47-1-1-2,RI47-1-1,2,Dasar,30.0,41.99
+RL47-1-1-3,RI47-1-1,3,Baik,42.0,50.99
+RL47-1-1-4,RI47-1-1,4,Sangat baik,51.0,60
+RL47-1-2-1,RI47-1-2,1,Perlu perbaikan,0,19.99
+RL47-1-2-2,RI47-1-2,2,Dasar,20.0,27.99
+RL47-1-2-3,RI47-1-2,3,Baik,28.0,33.99
+RL47-1-2-4,RI47-1-2,4,Sangat baik,34.0,40
+RL47-2-1-1,RI47-2-1,1,Perlu perbaikan,0,29.99
+RL47-2-1-2,RI47-2-1,2,Dasar,30.0,41.99
+RL47-2-1-3,RI47-2-1,3,Baik,42.0,50.99
+RL47-2-1-4,RI47-2-1,4,Sangat baik,51.0,60
+RL47-2-2-1,RI47-2-2,1,Perlu perbaikan,0,19.99
+RL47-2-2-2,RI47-2-2,2,Dasar,20.0,27.99
+RL47-2-2-3,RI47-2-2,3,Baik,28.0,33.99
+RL47-2-2-4,RI47-2-2,4,Sangat baik,34.0,40
+RL47-3-1-1,RI47-3-1,1,Perlu perbaikan,0,29.99
+RL47-3-1-2,RI47-3-1,2,Dasar,30.0,41.99
+RL47-3-1-3,RI47-3-1,3,Baik,42.0,50.99
+RL47-3-1-4,RI47-3-1,4,Sangat baik,51.0,60
+RL47-3-2-1,RI47-3-2,1,Perlu perbaikan,0,19.99
+RL47-3-2-2,RI47-3-2,2,Dasar,20.0,27.99
+RL47-3-2-3,RI47-3-2,3,Baik,28.0,33.99
+RL47-3-2-4,RI47-3-2,4,Sangat baik,34.0,40
+RL48-1-1-1,RI48-1-1,1,Perlu perbaikan,0,29.99
+RL48-1-1-2,RI48-1-1,2,Dasar,30.0,41.99
+RL48-1-1-3,RI48-1-1,3,Baik,42.0,50.99
+RL48-1-1-4,RI48-1-1,4,Sangat baik,51.0,60
+RL48-1-2-1,RI48-1-2,1,Perlu perbaikan,0,19.99
+RL48-1-2-2,RI48-1-2,2,Dasar,20.0,27.99
+RL48-1-2-3,RI48-1-2,3,Baik,28.0,33.99
+RL48-1-2-4,RI48-1-2,4,Sangat baik,34.0,40
+RL48-2-1-1,RI48-2-1,1,Perlu perbaikan,0,29.99
+RL48-2-1-2,RI48-2-1,2,Dasar,30.0,41.99
+RL48-2-1-3,RI48-2-1,3,Baik,42.0,50.99
+RL48-2-1-4,RI48-2-1,4,Sangat baik,51.0,60
+RL48-2-2-1,RI48-2-2,1,Perlu perbaikan,0,19.99
+RL48-2-2-2,RI48-2-2,2,Dasar,20.0,27.99
+RL48-2-2-3,RI48-2-2,3,Baik,28.0,33.99
+RL48-2-2-4,RI48-2-2,4,Sangat baik,34.0,40
+RL48-3-1-1,RI48-3-1,1,Perlu perbaikan,0,29.99
+RL48-3-1-2,RI48-3-1,2,Dasar,30.0,41.99
+RL48-3-1-3,RI48-3-1,3,Baik,42.0,50.99
+RL48-3-1-4,RI48-3-1,4,Sangat baik,51.0,60
+RL48-3-2-1,RI48-3-2,1,Perlu perbaikan,0,19.99
+RL48-3-2-2,RI48-3-2,2,Dasar,20.0,27.99
+RL48-3-2-3,RI48-3-2,3,Baik,28.0,33.99
+RL48-3-2-4,RI48-3-2,4,Sangat baik,34.0,40
+RL49-1-1-1,RI49-1-1,1,Perlu perbaikan,0,29.99
+RL49-1-1-2,RI49-1-1,2,Dasar,30.0,41.99
+RL49-1-1-3,RI49-1-1,3,Baik,42.0,50.99
+RL49-1-1-4,RI49-1-1,4,Sangat baik,51.0,60
+RL49-1-2-1,RI49-1-2,1,Perlu perbaikan,0,19.99
+RL49-1-2-2,RI49-1-2,2,Dasar,20.0,27.99
+RL49-1-2-3,RI49-1-2,3,Baik,28.0,33.99
+RL49-1-2-4,RI49-1-2,4,Sangat baik,34.0,40
+RL49-2-1-1,RI49-2-1,1,Perlu perbaikan,0,29.99
+RL49-2-1-2,RI49-2-1,2,Dasar,30.0,41.99
+RL49-2-1-3,RI49-2-1,3,Baik,42.0,50.99
+RL49-2-1-4,RI49-2-1,4,Sangat baik,51.0,60
+RL49-2-2-1,RI49-2-2,1,Perlu perbaikan,0,19.99
+RL49-2-2-2,RI49-2-2,2,Dasar,20.0,27.99
+RL49-2-2-3,RI49-2-2,3,Baik,28.0,33.99
+RL49-2-2-4,RI49-2-2,4,Sangat baik,34.0,40
+RL49-3-1-1,RI49-3-1,1,Perlu perbaikan,0,29.99
+RL49-3-1-2,RI49-3-1,2,Dasar,30.0,41.99
+RL49-3-1-3,RI49-3-1,3,Baik,42.0,50.99
+RL49-3-1-4,RI49-3-1,4,Sangat baik,51.0,60
+RL49-3-2-1,RI49-3-2,1,Perlu perbaikan,0,19.99
+RL49-3-2-2,RI49-3-2,2,Dasar,20.0,27.99
+RL49-3-2-3,RI49-3-2,3,Baik,28.0,33.99
+RL49-3-2-4,RI49-3-2,4,Sangat baik,34.0,40
+RL50-1-1-1,RI50-1-1,1,Perlu perbaikan,0,29.99
+RL50-1-1-2,RI50-1-1,2,Dasar,30.0,41.99
+RL50-1-1-3,RI50-1-1,3,Baik,42.0,50.99
+RL50-1-1-4,RI50-1-1,4,Sangat baik,51.0,60
+RL50-1-2-1,RI50-1-2,1,Perlu perbaikan,0,19.99
+RL50-1-2-2,RI50-1-2,2,Dasar,20.0,27.99
+RL50-1-2-3,RI50-1-2,3,Baik,28.0,33.99
+RL50-1-2-4,RI50-1-2,4,Sangat baik,34.0,40
+RL50-2-1-1,RI50-2-1,1,Perlu perbaikan,0,29.99
+RL50-2-1-2,RI50-2-1,2,Dasar,30.0,41.99
+RL50-2-1-3,RI50-2-1,3,Baik,42.0,50.99
+RL50-2-1-4,RI50-2-1,4,Sangat baik,51.0,60
+RL50-2-2-1,RI50-2-2,1,Perlu perbaikan,0,19.99
+RL50-2-2-2,RI50-2-2,2,Dasar,20.0,27.99
+RL50-2-2-3,RI50-2-2,3,Baik,28.0,33.99
+RL50-2-2-4,RI50-2-2,4,Sangat baik,34.0,40
+RL50-3-1-1,RI50-3-1,1,Perlu perbaikan,0,29.99
+RL50-3-1-2,RI50-3-1,2,Dasar,30.0,41.99
+RL50-3-1-3,RI50-3-1,3,Baik,42.0,50.99
+RL50-3-1-4,RI50-3-1,4,Sangat baik,51.0,60
+RL50-3-2-1,RI50-3-2,1,Perlu perbaikan,0,19.99
+RL50-3-2-2,RI50-3-2,2,Dasar,20.0,27.99
+RL50-3-2-3,RI50-3-2,3,Baik,28.0,33.99
+RL50-3-2-4,RI50-3-2,4,Sangat baik,34.0,40
+RL51-1-1-1,RI51-1-1,1,Perlu perbaikan,0,29.99
+RL51-1-1-2,RI51-1-1,2,Dasar,30.0,41.99
+RL51-1-1-3,RI51-1-1,3,Baik,42.0,50.99
+RL51-1-1-4,RI51-1-1,4,Sangat baik,51.0,60
+RL51-1-2-1,RI51-1-2,1,Perlu perbaikan,0,19.99
+RL51-1-2-2,RI51-1-2,2,Dasar,20.0,27.99
+RL51-1-2-3,RI51-1-2,3,Baik,28.0,33.99
+RL51-1-2-4,RI51-1-2,4,Sangat baik,34.0,40
+RL51-2-1-1,RI51-2-1,1,Perlu perbaikan,0,29.99
+RL51-2-1-2,RI51-2-1,2,Dasar,30.0,41.99
+RL51-2-1-3,RI51-2-1,3,Baik,42.0,50.99
+RL51-2-1-4,RI51-2-1,4,Sangat baik,51.0,60
+RL51-2-2-1,RI51-2-2,1,Perlu perbaikan,0,19.99
+RL51-2-2-2,RI51-2-2,2,Dasar,20.0,27.99
+RL51-2-2-3,RI51-2-2,3,Baik,28.0,33.99
+RL51-2-2-4,RI51-2-2,4,Sangat baik,34.0,40
+RL51-3-1-1,RI51-3-1,1,Perlu perbaikan,0,29.99
+RL51-3-1-2,RI51-3-1,2,Dasar,30.0,41.99
+RL51-3-1-3,RI51-3-1,3,Baik,42.0,50.99
+RL51-3-1-4,RI51-3-1,4,Sangat baik,51.0,60
+RL51-3-2-1,RI51-3-2,1,Perlu perbaikan,0,19.99
+RL51-3-2-2,RI51-3-2,2,Dasar,20.0,27.99
+RL51-3-2-3,RI51-3-2,3,Baik,28.0,33.99
+RL51-3-2-4,RI51-3-2,4,Sangat baik,34.0,40
+RL52-1-1-1,RI52-1-1,1,Perlu perbaikan,0,29.99
+RL52-1-1-2,RI52-1-1,2,Dasar,30.0,41.99
+RL52-1-1-3,RI52-1-1,3,Baik,42.0,50.99
+RL52-1-1-4,RI52-1-1,4,Sangat baik,51.0,60
+RL52-1-2-1,RI52-1-2,1,Perlu perbaikan,0,19.99
+RL52-1-2-2,RI52-1-2,2,Dasar,20.0,27.99
+RL52-1-2-3,RI52-1-2,3,Baik,28.0,33.99
+RL52-1-2-4,RI52-1-2,4,Sangat baik,34.0,40
+RL52-2-1-1,RI52-2-1,1,Perlu perbaikan,0,29.99
+RL52-2-1-2,RI52-2-1,2,Dasar,30.0,41.99
+RL52-2-1-3,RI52-2-1,3,Baik,42.0,50.99
+RL52-2-1-4,RI52-2-1,4,Sangat baik,51.0,60
+RL52-2-2-1,RI52-2-2,1,Perlu perbaikan,0,19.99
+RL52-2-2-2,RI52-2-2,2,Dasar,20.0,27.99
+RL52-2-2-3,RI52-2-2,3,Baik,28.0,33.99
+RL52-2-2-4,RI52-2-2,4,Sangat baik,34.0,40
+RL52-3-1-1,RI52-3-1,1,Perlu perbaikan,0,29.99
+RL52-3-1-2,RI52-3-1,2,Dasar,30.0,41.99
+RL52-3-1-3,RI52-3-1,3,Baik,42.0,50.99
+RL52-3-1-4,RI52-3-1,4,Sangat baik,51.0,60
+RL52-3-2-1,RI52-3-2,1,Perlu perbaikan,0,19.99
+RL52-3-2-2,RI52-3-2,2,Dasar,20.0,27.99
+RL52-3-2-3,RI52-3-2,3,Baik,28.0,33.99
+RL52-3-2-4,RI52-3-2,4,Sangat baik,34.0,40
+RL53-1-1-1,RI53-1-1,1,Perlu perbaikan,0,29.99
+RL53-1-1-2,RI53-1-1,2,Dasar,30.0,41.99
+RL53-1-1-3,RI53-1-1,3,Baik,42.0,50.99
+RL53-1-1-4,RI53-1-1,4,Sangat baik,51.0,60
+RL53-1-2-1,RI53-1-2,1,Perlu perbaikan,0,19.99
+RL53-1-2-2,RI53-1-2,2,Dasar,20.0,27.99
+RL53-1-2-3,RI53-1-2,3,Baik,28.0,33.99
+RL53-1-2-4,RI53-1-2,4,Sangat baik,34.0,40
+RL53-2-1-1,RI53-2-1,1,Perlu perbaikan,0,29.99
+RL53-2-1-2,RI53-2-1,2,Dasar,30.0,41.99
+RL53-2-1-3,RI53-2-1,3,Baik,42.0,50.99
+RL53-2-1-4,RI53-2-1,4,Sangat baik,51.0,60
+RL53-2-2-1,RI53-2-2,1,Perlu perbaikan,0,19.99
+RL53-2-2-2,RI53-2-2,2,Dasar,20.0,27.99
+RL53-2-2-3,RI53-2-2,3,Baik,28.0,33.99
+RL53-2-2-4,RI53-2-2,4,Sangat baik,34.0,40
+RL53-3-1-1,RI53-3-1,1,Perlu perbaikan,0,29.99
+RL53-3-1-2,RI53-3-1,2,Dasar,30.0,41.99
+RL53-3-1-3,RI53-3-1,3,Baik,42.0,50.99
+RL53-3-1-4,RI53-3-1,4,Sangat baik,51.0,60
+RL53-3-2-1,RI53-3-2,1,Perlu perbaikan,0,19.99
+RL53-3-2-2,RI53-3-2,2,Dasar,20.0,27.99
+RL53-3-2-3,RI53-3-2,3,Baik,28.0,33.99
+RL53-3-2-4,RI53-3-2,4,Sangat baik,34.0,40
+RL54-1-1-1,RI54-1-1,1,Perlu perbaikan,0,29.99
+RL54-1-1-2,RI54-1-1,2,Dasar,30.0,41.99
+RL54-1-1-3,RI54-1-1,3,Baik,42.0,50.99
+RL54-1-1-4,RI54-1-1,4,Sangat baik,51.0,60
+RL54-1-2-1,RI54-1-2,1,Perlu perbaikan,0,19.99
+RL54-1-2-2,RI54-1-2,2,Dasar,20.0,27.99
+RL54-1-2-3,RI54-1-2,3,Baik,28.0,33.99
+RL54-1-2-4,RI54-1-2,4,Sangat baik,34.0,40
+RL54-2-1-1,RI54-2-1,1,Perlu perbaikan,0,29.99
+RL54-2-1-2,RI54-2-1,2,Dasar,30.0,41.99
+RL54-2-1-3,RI54-2-1,3,Baik,42.0,50.99
+RL54-2-1-4,RI54-2-1,4,Sangat baik,51.0,60
+RL54-2-2-1,RI54-2-2,1,Perlu perbaikan,0,19.99
+RL54-2-2-2,RI54-2-2,2,Dasar,20.0,27.99
+RL54-2-2-3,RI54-2-2,3,Baik,28.0,33.99
+RL54-2-2-4,RI54-2-2,4,Sangat baik,34.0,40
+RL54-3-1-1,RI54-3-1,1,Perlu perbaikan,0,29.99
+RL54-3-1-2,RI54-3-1,2,Dasar,30.0,41.99
+RL54-3-1-3,RI54-3-1,3,Baik,42.0,50.99
+RL54-3-1-4,RI54-3-1,4,Sangat baik,51.0,60
+RL54-3-2-1,RI54-3-2,1,Perlu perbaikan,0,19.99
+RL54-3-2-2,RI54-3-2,2,Dasar,20.0,27.99
+RL54-3-2-3,RI54-3-2,3,Baik,28.0,33.99
+RL54-3-2-4,RI54-3-2,4,Sangat baik,34.0,40
+RL55-1-1-1,RI55-1-1,1,Perlu perbaikan,0,29.99
+RL55-1-1-2,RI55-1-1,2,Dasar,30.0,41.99
+RL55-1-1-3,RI55-1-1,3,Baik,42.0,50.99
+RL55-1-1-4,RI55-1-1,4,Sangat baik,51.0,60
+RL55-1-2-1,RI55-1-2,1,Perlu perbaikan,0,19.99
+RL55-1-2-2,RI55-1-2,2,Dasar,20.0,27.99
+RL55-1-2-3,RI55-1-2,3,Baik,28.0,33.99
+RL55-1-2-4,RI55-1-2,4,Sangat baik,34.0,40
+RL55-2-1-1,RI55-2-1,1,Perlu perbaikan,0,29.99
+RL55-2-1-2,RI55-2-1,2,Dasar,30.0,41.99
+RL55-2-1-3,RI55-2-1,3,Baik,42.0,50.99
+RL55-2-1-4,RI55-2-1,4,Sangat baik,51.0,60
+RL55-2-2-1,RI55-2-2,1,Perlu perbaikan,0,19.99
+RL55-2-2-2,RI55-2-2,2,Dasar,20.0,27.99
+RL55-2-2-3,RI55-2-2,3,Baik,28.0,33.99
+RL55-2-2-4,RI55-2-2,4,Sangat baik,34.0,40
+RL55-3-1-1,RI55-3-1,1,Perlu perbaikan,0,29.99
+RL55-3-1-2,RI55-3-1,2,Dasar,30.0,41.99
+RL55-3-1-3,RI55-3-1,3,Baik,42.0,50.99
+RL55-3-1-4,RI55-3-1,4,Sangat baik,51.0,60
+RL55-3-2-1,RI55-3-2,1,Perlu perbaikan,0,19.99
+RL55-3-2-2,RI55-3-2,2,Dasar,20.0,27.99
+RL55-3-2-3,RI55-3-2,3,Baik,28.0,33.99
+RL55-3-2-4,RI55-3-2,4,Sangat baik,34.0,40
+RL56-1-1-1,RI56-1-1,1,Perlu perbaikan,0,29.99
+RL56-1-1-2,RI56-1-1,2,Dasar,30.0,41.99
+RL56-1-1-3,RI56-1-1,3,Baik,42.0,50.99
+RL56-1-1-4,RI56-1-1,4,Sangat baik,51.0,60
+RL56-1-2-1,RI56-1-2,1,Perlu perbaikan,0,19.99
+RL56-1-2-2,RI56-1-2,2,Dasar,20.0,27.99
+RL56-1-2-3,RI56-1-2,3,Baik,28.0,33.99
+RL56-1-2-4,RI56-1-2,4,Sangat baik,34.0,40
+RL56-2-1-1,RI56-2-1,1,Perlu perbaikan,0,29.99
+RL56-2-1-2,RI56-2-1,2,Dasar,30.0,41.99
+RL56-2-1-3,RI56-2-1,3,Baik,42.0,50.99
+RL56-2-1-4,RI56-2-1,4,Sangat baik,51.0,60
+RL56-2-2-1,RI56-2-2,1,Perlu perbaikan,0,19.99
+RL56-2-2-2,RI56-2-2,2,Dasar,20.0,27.99
+RL56-2-2-3,RI56-2-2,3,Baik,28.0,33.99
+RL56-2-2-4,RI56-2-2,4,Sangat baik,34.0,40
+RL56-3-1-1,RI56-3-1,1,Perlu perbaikan,0,29.99
+RL56-3-1-2,RI56-3-1,2,Dasar,30.0,41.99
+RL56-3-1-3,RI56-3-1,3,Baik,42.0,50.99
+RL56-3-1-4,RI56-3-1,4,Sangat baik,51.0,60
+RL56-3-2-1,RI56-3-2,1,Perlu perbaikan,0,19.99
+RL56-3-2-2,RI56-3-2,2,Dasar,20.0,27.99
+RL56-3-2-3,RI56-3-2,3,Baik,28.0,33.99
+RL56-3-2-4,RI56-3-2,4,Sangat baik,34.0,40
+RL57-1-1-1,RI57-1-1,1,Perlu perbaikan,0,29.99
+RL57-1-1-2,RI57-1-1,2,Dasar,30.0,41.99
+RL57-1-1-3,RI57-1-1,3,Baik,42.0,50.99
+RL57-1-1-4,RI57-1-1,4,Sangat baik,51.0,60
+RL57-1-2-1,RI57-1-2,1,Perlu perbaikan,0,19.99
+RL57-1-2-2,RI57-1-2,2,Dasar,20.0,27.99
+RL57-1-2-3,RI57-1-2,3,Baik,28.0,33.99
+RL57-1-2-4,RI57-1-2,4,Sangat baik,34.0,40
+RL57-2-1-1,RI57-2-1,1,Perlu perbaikan,0,29.99
+RL57-2-1-2,RI57-2-1,2,Dasar,30.0,41.99
+RL57-2-1-3,RI57-2-1,3,Baik,42.0,50.99
+RL57-2-1-4,RI57-2-1,4,Sangat baik,51.0,60
+RL57-2-2-1,RI57-2-2,1,Perlu perbaikan,0,19.99
+RL57-2-2-2,RI57-2-2,2,Dasar,20.0,27.99
+RL57-2-2-3,RI57-2-2,3,Baik,28.0,33.99
+RL57-2-2-4,RI57-2-2,4,Sangat baik,34.0,40
+RL57-3-1-1,RI57-3-1,1,Perlu perbaikan,0,29.99
+RL57-3-1-2,RI57-3-1,2,Dasar,30.0,41.99
+RL57-3-1-3,RI57-3-1,3,Baik,42.0,50.99
+RL57-3-1-4,RI57-3-1,4,Sangat baik,51.0,60
+RL57-3-2-1,RI57-3-2,1,Perlu perbaikan,0,19.99
+RL57-3-2-2,RI57-3-2,2,Dasar,20.0,27.99
+RL57-3-2-3,RI57-3-2,3,Baik,28.0,33.99
+RL57-3-2-4,RI57-3-2,4,Sangat baik,34.0,40
+RL58-1-1-1,RI58-1-1,1,Perlu perbaikan,0,29.99
+RL58-1-1-2,RI58-1-1,2,Dasar,30.0,41.99
+RL58-1-1-3,RI58-1-1,3,Baik,42.0,50.99
+RL58-1-1-4,RI58-1-1,4,Sangat baik,51.0,60
+RL58-1-2-1,RI58-1-2,1,Perlu perbaikan,0,19.99
+RL58-1-2-2,RI58-1-2,2,Dasar,20.0,27.99
+RL58-1-2-3,RI58-1-2,3,Baik,28.0,33.99
+RL58-1-2-4,RI58-1-2,4,Sangat baik,34.0,40
+RL58-2-1-1,RI58-2-1,1,Perlu perbaikan,0,29.99
+RL58-2-1-2,RI58-2-1,2,Dasar,30.0,41.99
+RL58-2-1-3,RI58-2-1,3,Baik,42.0,50.99
+RL58-2-1-4,RI58-2-1,4,Sangat baik,51.0,60
+RL58-2-2-1,RI58-2-2,1,Perlu perbaikan,0,19.99
+RL58-2-2-2,RI58-2-2,2,Dasar,20.0,27.99
+RL58-2-2-3,RI58-2-2,3,Baik,28.0,33.99
+RL58-2-2-4,RI58-2-2,4,Sangat baik,34.0,40
+RL58-3-1-1,RI58-3-1,1,Perlu perbaikan,0,29.99
+RL58-3-1-2,RI58-3-1,2,Dasar,30.0,41.99
+RL58-3-1-3,RI58-3-1,3,Baik,42.0,50.99
+RL58-3-1-4,RI58-3-1,4,Sangat baik,51.0,60
+RL58-3-2-1,RI58-3-2,1,Perlu perbaikan,0,19.99
+RL58-3-2-2,RI58-3-2,2,Dasar,20.0,27.99
+RL58-3-2-3,RI58-3-2,3,Baik,28.0,33.99
+RL58-3-2-4,RI58-3-2,4,Sangat baik,34.0,40
+RL59-1-1-1,RI59-1-1,1,Perlu perbaikan,0,29.99
+RL59-1-1-2,RI59-1-1,2,Dasar,30.0,41.99
+RL59-1-1-3,RI59-1-1,3,Baik,42.0,50.99
+RL59-1-1-4,RI59-1-1,4,Sangat baik,51.0,60
+RL59-1-2-1,RI59-1-2,1,Perlu perbaikan,0,19.99
+RL59-1-2-2,RI59-1-2,2,Dasar,20.0,27.99
+RL59-1-2-3,RI59-1-2,3,Baik,28.0,33.99
+RL59-1-2-4,RI59-1-2,4,Sangat baik,34.0,40
+RL59-2-1-1,RI59-2-1,1,Perlu perbaikan,0,29.99
+RL59-2-1-2,RI59-2-1,2,Dasar,30.0,41.99
+RL59-2-1-3,RI59-2-1,3,Baik,42.0,50.99
+RL59-2-1-4,RI59-2-1,4,Sangat baik,51.0,60
+RL59-2-2-1,RI59-2-2,1,Perlu perbaikan,0,19.99
+RL59-2-2-2,RI59-2-2,2,Dasar,20.0,27.99
+RL59-2-2-3,RI59-2-2,3,Baik,28.0,33.99
+RL59-2-2-4,RI59-2-2,4,Sangat baik,34.0,40
+RL59-3-1-1,RI59-3-1,1,Perlu perbaikan,0,29.99
+RL59-3-1-2,RI59-3-1,2,Dasar,30.0,41.99
+RL59-3-1-3,RI59-3-1,3,Baik,42.0,50.99
+RL59-3-1-4,RI59-3-1,4,Sangat baik,51.0,60
+RL59-3-2-1,RI59-3-2,1,Perlu perbaikan,0,19.99
+RL59-3-2-2,RI59-3-2,2,Dasar,20.0,27.99
+RL59-3-2-3,RI59-3-2,3,Baik,28.0,33.99
+RL59-3-2-4,RI59-3-2,4,Sangat baik,34.0,40
+RL60-1-1-1,RI60-1-1,1,Perlu perbaikan,0,29.99
+RL60-1-1-2,RI60-1-1,2,Dasar,30.0,41.99
+RL60-1-1-3,RI60-1-1,3,Baik,42.0,50.99
+RL60-1-1-4,RI60-1-1,4,Sangat baik,51.0,60
+RL60-1-2-1,RI60-1-2,1,Perlu perbaikan,0,19.99
+RL60-1-2-2,RI60-1-2,2,Dasar,20.0,27.99
+RL60-1-2-3,RI60-1-2,3,Baik,28.0,33.99
+RL60-1-2-4,RI60-1-2,4,Sangat baik,34.0,40
+RL60-2-1-1,RI60-2-1,1,Perlu perbaikan,0,29.99
+RL60-2-1-2,RI60-2-1,2,Dasar,30.0,41.99
+RL60-2-1-3,RI60-2-1,3,Baik,42.0,50.99
+RL60-2-1-4,RI60-2-1,4,Sangat baik,51.0,60
+RL60-2-2-1,RI60-2-2,1,Perlu perbaikan,0,19.99
+RL60-2-2-2,RI60-2-2,2,Dasar,20.0,27.99
+RL60-2-2-3,RI60-2-2,3,Baik,28.0,33.99
+RL60-2-2-4,RI60-2-2,4,Sangat baik,34.0,40
+RL60-3-1-1,RI60-3-1,1,Perlu perbaikan,0,29.99
+RL60-3-1-2,RI60-3-1,2,Dasar,30.0,41.99
+RL60-3-1-3,RI60-3-1,3,Baik,42.0,50.99
+RL60-3-1-4,RI60-3-1,4,Sangat baik,51.0,60
+RL60-3-2-1,RI60-3-2,1,Perlu perbaikan,0,19.99
+RL60-3-2-2,RI60-3-2,2,Dasar,20.0,27.99
+RL60-3-2-3,RI60-3-2,3,Baik,28.0,33.99
+RL60-3-2-4,RI60-3-2,4,Sangat baik,34.0,40
+RL61-1-1-1,RI61-1-1,1,Perlu perbaikan,0,29.99
+RL61-1-1-2,RI61-1-1,2,Dasar,30.0,41.99
+RL61-1-1-3,RI61-1-1,3,Baik,42.0,50.99
+RL61-1-1-4,RI61-1-1,4,Sangat baik,51.0,60
+RL61-1-2-1,RI61-1-2,1,Perlu perbaikan,0,19.99
+RL61-1-2-2,RI61-1-2,2,Dasar,20.0,27.99
+RL61-1-2-3,RI61-1-2,3,Baik,28.0,33.99
+RL61-1-2-4,RI61-1-2,4,Sangat baik,34.0,40
+RL61-2-1-1,RI61-2-1,1,Perlu perbaikan,0,29.99
+RL61-2-1-2,RI61-2-1,2,Dasar,30.0,41.99
+RL61-2-1-3,RI61-2-1,3,Baik,42.0,50.99
+RL61-2-1-4,RI61-2-1,4,Sangat baik,51.0,60
+RL61-2-2-1,RI61-2-2,1,Perlu perbaikan,0,19.99
+RL61-2-2-2,RI61-2-2,2,Dasar,20.0,27.99
+RL61-2-2-3,RI61-2-2,3,Baik,28.0,33.99
+RL61-2-2-4,RI61-2-2,4,Sangat baik,34.0,40
+RL61-3-1-1,RI61-3-1,1,Perlu perbaikan,0,29.99
+RL61-3-1-2,RI61-3-1,2,Dasar,30.0,41.99
+RL61-3-1-3,RI61-3-1,3,Baik,42.0,50.99
+RL61-3-1-4,RI61-3-1,4,Sangat baik,51.0,60
+RL61-3-2-1,RI61-3-2,1,Perlu perbaikan,0,19.99
+RL61-3-2-2,RI61-3-2,2,Dasar,20.0,27.99
+RL61-3-2-3,RI61-3-2,3,Baik,28.0,33.99
+RL61-3-2-4,RI61-3-2,4,Sangat baik,34.0,40
+RL62-1-1-1,RI62-1-1,1,Perlu perbaikan,0,29.99
+RL62-1-1-2,RI62-1-1,2,Dasar,30.0,41.99
+RL62-1-1-3,RI62-1-1,3,Baik,42.0,50.99
+RL62-1-1-4,RI62-1-1,4,Sangat baik,51.0,60
+RL62-1-2-1,RI62-1-2,1,Perlu perbaikan,0,19.99
+RL62-1-2-2,RI62-1-2,2,Dasar,20.0,27.99
+RL62-1-2-3,RI62-1-2,3,Baik,28.0,33.99
+RL62-1-2-4,RI62-1-2,4,Sangat baik,34.0,40
+RL62-2-1-1,RI62-2-1,1,Perlu perbaikan,0,29.99
+RL62-2-1-2,RI62-2-1,2,Dasar,30.0,41.99
+RL62-2-1-3,RI62-2-1,3,Baik,42.0,50.99
+RL62-2-1-4,RI62-2-1,4,Sangat baik,51.0,60
+RL62-2-2-1,RI62-2-2,1,Perlu perbaikan,0,19.99
+RL62-2-2-2,RI62-2-2,2,Dasar,20.0,27.99
+RL62-2-2-3,RI62-2-2,3,Baik,28.0,33.99
+RL62-2-2-4,RI62-2-2,4,Sangat baik,34.0,40
+RL62-3-1-1,RI62-3-1,1,Perlu perbaikan,0,29.99
+RL62-3-1-2,RI62-3-1,2,Dasar,30.0,41.99
+RL62-3-1-3,RI62-3-1,3,Baik,42.0,50.99
+RL62-3-1-4,RI62-3-1,4,Sangat baik,51.0,60
+RL62-3-2-1,RI62-3-2,1,Perlu perbaikan,0,19.99
+RL62-3-2-2,RI62-3-2,2,Dasar,20.0,27.99
+RL62-3-2-3,RI62-3-2,3,Baik,28.0,33.99
+RL62-3-2-4,RI62-3-2,4,Sangat baik,34.0,40
+RL63-1-1-1,RI63-1-1,1,Perlu perbaikan,0,29.99
+RL63-1-1-2,RI63-1-1,2,Dasar,30.0,41.99
+RL63-1-1-3,RI63-1-1,3,Baik,42.0,50.99
+RL63-1-1-4,RI63-1-1,4,Sangat baik,51.0,60
+RL63-1-2-1,RI63-1-2,1,Perlu perbaikan,0,19.99
+RL63-1-2-2,RI63-1-2,2,Dasar,20.0,27.99
+RL63-1-2-3,RI63-1-2,3,Baik,28.0,33.99
+RL63-1-2-4,RI63-1-2,4,Sangat baik,34.0,40
+RL63-2-1-1,RI63-2-1,1,Perlu perbaikan,0,29.99
+RL63-2-1-2,RI63-2-1,2,Dasar,30.0,41.99
+RL63-2-1-3,RI63-2-1,3,Baik,42.0,50.99
+RL63-2-1-4,RI63-2-1,4,Sangat baik,51.0,60
+RL63-2-2-1,RI63-2-2,1,Perlu perbaikan,0,19.99
+RL63-2-2-2,RI63-2-2,2,Dasar,20.0,27.99
+RL63-2-2-3,RI63-2-2,3,Baik,28.0,33.99
+RL63-2-2-4,RI63-2-2,4,Sangat baik,34.0,40
+RL63-3-1-1,RI63-3-1,1,Perlu perbaikan,0,29.99
+RL63-3-1-2,RI63-3-1,2,Dasar,30.0,41.99
+RL63-3-1-3,RI63-3-1,3,Baik,42.0,50.99
+RL63-3-1-4,RI63-3-1,4,Sangat baik,51.0,60
+RL63-3-2-1,RI63-3-2,1,Perlu perbaikan,0,19.99
+RL63-3-2-2,RI63-3-2,2,Dasar,20.0,27.99
+RL63-3-2-3,RI63-3-2,3,Baik,28.0,33.99
+RL63-3-2-4,RI63-3-2,4,Sangat baik,34.0,40
+RL64-1-1-1,RI64-1-1,1,Perlu perbaikan,0,29.99
+RL64-1-1-2,RI64-1-1,2,Dasar,30.0,41.99
+RL64-1-1-3,RI64-1-1,3,Baik,42.0,50.99
+RL64-1-1-4,RI64-1-1,4,Sangat baik,51.0,60
+RL64-1-2-1,RI64-1-2,1,Perlu perbaikan,0,19.99
+RL64-1-2-2,RI64-1-2,2,Dasar,20.0,27.99
+RL64-1-2-3,RI64-1-2,3,Baik,28.0,33.99
+RL64-1-2-4,RI64-1-2,4,Sangat baik,34.0,40
+RL64-2-1-1,RI64-2-1,1,Perlu perbaikan,0,29.99
+RL64-2-1-2,RI64-2-1,2,Dasar,30.0,41.99
+RL64-2-1-3,RI64-2-1,3,Baik,42.0,50.99
+RL64-2-1-4,RI64-2-1,4,Sangat baik,51.0,60
+RL64-2-2-1,RI64-2-2,1,Perlu perbaikan,0,19.99
+RL64-2-2-2,RI64-2-2,2,Dasar,20.0,27.99
+RL64-2-2-3,RI64-2-2,3,Baik,28.0,33.99
+RL64-2-2-4,RI64-2-2,4,Sangat baik,34.0,40
+RL64-3-1-1,RI64-3-1,1,Perlu perbaikan,0,29.99
+RL64-3-1-2,RI64-3-1,2,Dasar,30.0,41.99
+RL64-3-1-3,RI64-3-1,3,Baik,42.0,50.99
+RL64-3-1-4,RI64-3-1,4,Sangat baik,51.0,60
+RL64-3-2-1,RI64-3-2,1,Perlu perbaikan,0,19.99
+RL64-3-2-2,RI64-3-2,2,Dasar,20.0,27.99
+RL64-3-2-3,RI64-3-2,3,Baik,28.0,33.99
+RL64-3-2-4,RI64-3-2,4,Sangat baik,34.0,40
+RL65-1-1-1,RI65-1-1,1,Perlu perbaikan,0,29.99
+RL65-1-1-2,RI65-1-1,2,Dasar,30.0,41.99
+RL65-1-1-3,RI65-1-1,3,Baik,42.0,50.99
+RL65-1-1-4,RI65-1-1,4,Sangat baik,51.0,60
+RL65-1-2-1,RI65-1-2,1,Perlu perbaikan,0,19.99
+RL65-1-2-2,RI65-1-2,2,Dasar,20.0,27.99
+RL65-1-2-3,RI65-1-2,3,Baik,28.0,33.99
+RL65-1-2-4,RI65-1-2,4,Sangat baik,34.0,40
+RL65-2-1-1,RI65-2-1,1,Perlu perbaikan,0,29.99
+RL65-2-1-2,RI65-2-1,2,Dasar,30.0,41.99
+RL65-2-1-3,RI65-2-1,3,Baik,42.0,50.99
+RL65-2-1-4,RI65-2-1,4,Sangat baik,51.0,60
+RL65-2-2-1,RI65-2-2,1,Perlu perbaikan,0,19.99
+RL65-2-2-2,RI65-2-2,2,Dasar,20.0,27.99
+RL65-2-2-3,RI65-2-2,3,Baik,28.0,33.99
+RL65-2-2-4,RI65-2-2,4,Sangat baik,34.0,40
+RL65-3-1-1,RI65-3-1,1,Perlu perbaikan,0,29.99
+RL65-3-1-2,RI65-3-1,2,Dasar,30.0,41.99
+RL65-3-1-3,RI65-3-1,3,Baik,42.0,50.99
+RL65-3-1-4,RI65-3-1,4,Sangat baik,51.0,60
+RL65-3-2-1,RI65-3-2,1,Perlu perbaikan,0,19.99
+RL65-3-2-2,RI65-3-2,2,Dasar,20.0,27.99
+RL65-3-2-3,RI65-3-2,3,Baik,28.0,33.99
+RL65-3-2-4,RI65-3-2,4,Sangat baik,34.0,40
+RL66-1-1-1,RI66-1-1,1,Perlu perbaikan,0,29.99
+RL66-1-1-2,RI66-1-1,2,Dasar,30.0,41.99
+RL66-1-1-3,RI66-1-1,3,Baik,42.0,50.99
+RL66-1-1-4,RI66-1-1,4,Sangat baik,51.0,60
+RL66-1-2-1,RI66-1-2,1,Perlu perbaikan,0,19.99
+RL66-1-2-2,RI66-1-2,2,Dasar,20.0,27.99
+RL66-1-2-3,RI66-1-2,3,Baik,28.0,33.99
+RL66-1-2-4,RI66-1-2,4,Sangat baik,34.0,40
+RL66-2-1-1,RI66-2-1,1,Perlu perbaikan,0,29.99
+RL66-2-1-2,RI66-2-1,2,Dasar,30.0,41.99
+RL66-2-1-3,RI66-2-1,3,Baik,42.0,50.99
+RL66-2-1-4,RI66-2-1,4,Sangat baik,51.0,60
+RL66-2-2-1,RI66-2-2,1,Perlu perbaikan,0,19.99
+RL66-2-2-2,RI66-2-2,2,Dasar,20.0,27.99
+RL66-2-2-3,RI66-2-2,3,Baik,28.0,33.99
+RL66-2-2-4,RI66-2-2,4,Sangat baik,34.0,40
+RL66-3-1-1,RI66-3-1,1,Perlu perbaikan,0,29.99
+RL66-3-1-2,RI66-3-1,2,Dasar,30.0,41.99
+RL66-3-1-3,RI66-3-1,3,Baik,42.0,50.99
+RL66-3-1-4,RI66-3-1,4,Sangat baik,51.0,60
+RL66-3-2-1,RI66-3-2,1,Perlu perbaikan,0,19.99
+RL66-3-2-2,RI66-3-2,2,Dasar,20.0,27.99
+RL66-3-2-3,RI66-3-2,3,Baik,28.0,33.99
+RL66-3-2-4,RI66-3-2,4,Sangat baik,34.0,40
+RL67-1-1-1,RI67-1-1,1,Perlu perbaikan,0,29.99
+RL67-1-1-2,RI67-1-1,2,Dasar,30.0,41.99
+RL67-1-1-3,RI67-1-1,3,Baik,42.0,50.99
+RL67-1-1-4,RI67-1-1,4,Sangat baik,51.0,60
+RL67-1-2-1,RI67-1-2,1,Perlu perbaikan,0,19.99
+RL67-1-2-2,RI67-1-2,2,Dasar,20.0,27.99
+RL67-1-2-3,RI67-1-2,3,Baik,28.0,33.99
+RL67-1-2-4,RI67-1-2,4,Sangat baik,34.0,40
+RL67-2-1-1,RI67-2-1,1,Perlu perbaikan,0,29.99
+RL67-2-1-2,RI67-2-1,2,Dasar,30.0,41.99
+RL67-2-1-3,RI67-2-1,3,Baik,42.0,50.99
+RL67-2-1-4,RI67-2-1,4,Sangat baik,51.0,60
+RL67-2-2-1,RI67-2-2,1,Perlu perbaikan,0,19.99
+RL67-2-2-2,RI67-2-2,2,Dasar,20.0,27.99
+RL67-2-2-3,RI67-2-2,3,Baik,28.0,33.99
+RL67-2-2-4,RI67-2-2,4,Sangat baik,34.0,40
+RL67-3-1-1,RI67-3-1,1,Perlu perbaikan,0,29.99
+RL67-3-1-2,RI67-3-1,2,Dasar,30.0,41.99
+RL67-3-1-3,RI67-3-1,3,Baik,42.0,50.99
+RL67-3-1-4,RI67-3-1,4,Sangat baik,51.0,60
+RL67-3-2-1,RI67-3-2,1,Perlu perbaikan,0,19.99
+RL67-3-2-2,RI67-3-2,2,Dasar,20.0,27.99
+RL67-3-2-3,RI67-3-2,3,Baik,28.0,33.99
+RL67-3-2-4,RI67-3-2,4,Sangat baik,34.0,40
+RL68-1-1-1,RI68-1-1,1,Perlu perbaikan,0,29.99
+RL68-1-1-2,RI68-1-1,2,Dasar,30.0,41.99
+RL68-1-1-3,RI68-1-1,3,Baik,42.0,50.99
+RL68-1-1-4,RI68-1-1,4,Sangat baik,51.0,60
+RL68-1-2-1,RI68-1-2,1,Perlu perbaikan,0,19.99
+RL68-1-2-2,RI68-1-2,2,Dasar,20.0,27.99
+RL68-1-2-3,RI68-1-2,3,Baik,28.0,33.99
+RL68-1-2-4,RI68-1-2,4,Sangat baik,34.0,40
+RL68-2-1-1,RI68-2-1,1,Perlu perbaikan,0,29.99
+RL68-2-1-2,RI68-2-1,2,Dasar,30.0,41.99
+RL68-2-1-3,RI68-2-1,3,Baik,42.0,50.99
+RL68-2-1-4,RI68-2-1,4,Sangat baik,51.0,60
+RL68-2-2-1,RI68-2-2,1,Perlu perbaikan,0,19.99
+RL68-2-2-2,RI68-2-2,2,Dasar,20.0,27.99
+RL68-2-2-3,RI68-2-2,3,Baik,28.0,33.99
+RL68-2-2-4,RI68-2-2,4,Sangat baik,34.0,40
+RL68-3-1-1,RI68-3-1,1,Perlu perbaikan,0,29.99
+RL68-3-1-2,RI68-3-1,2,Dasar,30.0,41.99
+RL68-3-1-3,RI68-3-1,3,Baik,42.0,50.99
+RL68-3-1-4,RI68-3-1,4,Sangat baik,51.0,60
+RL68-3-2-1,RI68-3-2,1,Perlu perbaikan,0,19.99
+RL68-3-2-2,RI68-3-2,2,Dasar,20.0,27.99
+RL68-3-2-3,RI68-3-2,3,Baik,28.0,33.99
+RL68-3-2-4,RI68-3-2,4,Sangat baik,34.0,40
+RL69-1-1-1,RI69-1-1,1,Perlu perbaikan,0,29.99
+RL69-1-1-2,RI69-1-1,2,Dasar,30.0,41.99
+RL69-1-1-3,RI69-1-1,3,Baik,42.0,50.99
+RL69-1-1-4,RI69-1-1,4,Sangat baik,51.0,60
+RL69-1-2-1,RI69-1-2,1,Perlu perbaikan,0,19.99
+RL69-1-2-2,RI69-1-2,2,Dasar,20.0,27.99
+RL69-1-2-3,RI69-1-2,3,Baik,28.0,33.99
+RL69-1-2-4,RI69-1-2,4,Sangat baik,34.0,40
+RL69-2-1-1,RI69-2-1,1,Perlu perbaikan,0,29.99
+RL69-2-1-2,RI69-2-1,2,Dasar,30.0,41.99
+RL69-2-1-3,RI69-2-1,3,Baik,42.0,50.99
+RL69-2-1-4,RI69-2-1,4,Sangat baik,51.0,60
+RL69-2-2-1,RI69-2-2,1,Perlu perbaikan,0,19.99
+RL69-2-2-2,RI69-2-2,2,Dasar,20.0,27.99
+RL69-2-2-3,RI69-2-2,3,Baik,28.0,33.99
+RL69-2-2-4,RI69-2-2,4,Sangat baik,34.0,40
+RL69-3-1-1,RI69-3-1,1,Perlu perbaikan,0,29.99
+RL69-3-1-2,RI69-3-1,2,Dasar,30.0,41.99
+RL69-3-1-3,RI69-3-1,3,Baik,42.0,50.99
+RL69-3-1-4,RI69-3-1,4,Sangat baik,51.0,60
+RL69-3-2-1,RI69-3-2,1,Perlu perbaikan,0,19.99
+RL69-3-2-2,RI69-3-2,2,Dasar,20.0,27.99
+RL69-3-2-3,RI69-3-2,3,Baik,28.0,33.99
+RL69-3-2-4,RI69-3-2,4,Sangat baik,34.0,40
+RL70-1-1-1,RI70-1-1,1,Perlu perbaikan,0,29.99
+RL70-1-1-2,RI70-1-1,2,Dasar,30.0,41.99
+RL70-1-1-3,RI70-1-1,3,Baik,42.0,50.99
+RL70-1-1-4,RI70-1-1,4,Sangat baik,51.0,60
+RL70-1-2-1,RI70-1-2,1,Perlu perbaikan,0,19.99
+RL70-1-2-2,RI70-1-2,2,Dasar,20.0,27.99
+RL70-1-2-3,RI70-1-2,3,Baik,28.0,33.99
+RL70-1-2-4,RI70-1-2,4,Sangat baik,34.0,40
+RL70-2-1-1,RI70-2-1,1,Perlu perbaikan,0,29.99
+RL70-2-1-2,RI70-2-1,2,Dasar,30.0,41.99
+RL70-2-1-3,RI70-2-1,3,Baik,42.0,50.99
+RL70-2-1-4,RI70-2-1,4,Sangat baik,51.0,60
+RL70-2-2-1,RI70-2-2,1,Perlu perbaikan,0,19.99
+RL70-2-2-2,RI70-2-2,2,Dasar,20.0,27.99
+RL70-2-2-3,RI70-2-2,3,Baik,28.0,33.99
+RL70-2-2-4,RI70-2-2,4,Sangat baik,34.0,40
+RL70-3-1-1,RI70-3-1,1,Perlu perbaikan,0,29.99
+RL70-3-1-2,RI70-3-1,2,Dasar,30.0,41.99
+RL70-3-1-3,RI70-3-1,3,Baik,42.0,50.99
+RL70-3-1-4,RI70-3-1,4,Sangat baik,51.0,60
+RL70-3-2-1,RI70-3-2,1,Perlu perbaikan,0,19.99
+RL70-3-2-2,RI70-3-2,2,Dasar,20.0,27.99
+RL70-3-2-3,RI70-3-2,3,Baik,28.0,33.99
+RL70-3-2-4,RI70-3-2,4,Sangat baik,34.0,40

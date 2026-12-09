@@ -1,0 +1,204 @@
+generator client {
+  provider   = "prisma-client"
+  // output     = "../generated/prisma"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model bk {
+  id_bk     String   @id @db.VarChar(5)
+  nama      String   @db.VarChar(50)
+  deskripsi String?
+  bk_mk     bk_mk[]
+  cpl_bk    cpl_bk[]
+}
+
+model bk_mk {
+  id_bk String @db.VarChar(5)
+  id_mk String @db.VarChar(10)
+  mk    mk     @relation(fields: [id_mk], references: [kode_mk], onDelete: NoAction, onUpdate: NoAction, map: "bk_mk_relation_2")
+  bk    bk     @relation(fields: [id_bk], references: [id_bk], onDelete: Cascade, onUpdate: NoAction, map: "fk_bkmk_bk_id")
+
+  @@id([id_bk, id_mk])
+}
+
+model cpl {
+  id_cpl      String        @id @db.VarChar(10)
+  deskripsi   String
+  id_pl       String?       @db.VarChar(10)
+  pl          pl?           @relation(fields: [id_pl], references: [id_pl], onDelete: Restrict, onUpdate: NoAction, map: "fk_cpl_pl_id")
+  cpl_bk      cpl_bk[]
+  cpl_sndikti cpl_sndikti[]
+  cpmk        cpmk[]
+}
+
+model cpl_bk {
+  id_cpl String @db.VarChar(10)
+  id_bk  String @db.VarChar(5)
+  bk     bk     @relation(fields: [id_bk], references: [id_bk], onDelete: Cascade, onUpdate: NoAction, map: "fk_bk_cplbk")
+  cpl    cpl    @relation(fields: [id_cpl], references: [id_cpl], onDelete: Cascade, onUpdate: NoAction, map: "fk_cpl_cplbk")
+
+  @@id([id_cpl, id_bk])
+}
+
+model cpl_sndikti {
+  id_sn     String  @id @db.VarChar(3)
+  aspek     String  @db.VarChar(20)
+  deskripsi String?
+  id_cpl    String? @db.VarChar(10)
+  cpl       cpl?    @relation(fields: [id_cpl], references: [id_cpl], onDelete: Cascade, onUpdate: NoAction, map: "fk_cpl_sndikti_cpl_id")
+}
+
+model cpmk {
+  id_cpmk    String       @id @db.VarChar(10)
+  deskripsi  String
+  id_cpl     String       @db.VarChar(10)
+  bobot_cpmk bobot_cpmk[]
+  cpl        cpl          @relation(fields: [id_cpl], references: [id_cpl], onUpdate: NoAction, map: "fk_cpmk_cpl_id")
+  cpmk_mk    cpmk_mk[]
+  nilai_cpmk nilai_cpmk[]
+}
+
+model cpmk_mk {
+  id_cpmk String @db.VarChar(10)
+  id_mk   String @db.VarChar(10)
+  mk      mk     @relation(fields: [id_mk], references: [kode_mk], onDelete: NoAction, onUpdate: NoAction, map: "cpmk_mk_relation_1")
+  cpmk    cpmk   @relation(fields: [id_cpmk], references: [id_cpmk], onDelete: NoAction, onUpdate: NoAction, map: "fk_idcpmk_cpmkmk")
+
+  @@id([id_cpmk, id_mk])
+}
+
+model kurikulum {
+  id_kurikulum       String         @id @db.VarChar(10)
+  nama_kurikulum     String         @db.VarChar(100)
+  tahun_mulai        Int?
+  jumlah_sks_minimal Int?
+  kurikulum_mk       kurikulum_mk[]
+  mk_periode         mk_periode[]
+}
+
+model kurikulum_mk {
+  id_kurikulum String    @db.VarChar(10)
+  kode_mk      String    @db.VarChar(10)
+  sks          Int
+  semester     Int
+  mk           mk        @relation(fields: [kode_mk], references: [kode_mk], onDelete: Cascade, onUpdate: NoAction, map: "fk_kodemk_kurikulummk")
+  kurikulum    kurikulum @relation(fields: [id_kurikulum], references: [id_kurikulum], onDelete: NoAction, onUpdate: NoAction, map: "fk_kurikulum_kurikulummk")
+
+  @@id([id_kurikulum, kode_mk])
+}
+
+model mahasiswa {
+  nim        String       @id @db.Char(14)
+  nama       String       @db.VarChar(100)
+  password   String?      @db.VarChar(255)
+  created_at DateTime?    @db.Timestamptz(6)
+  dosen_wali dosen_wali[]
+  nilai_cpmk nilai_cpmk[]
+  nilai_mk   nilai_mk[]
+}
+
+model mk {
+  kode_mk      String         @id @db.VarChar(10)
+  nama_mk      String         @db.VarChar(50)
+  deskripsi    String?
+  bk_mk        bk_mk[]
+  cpmk_mk      cpmk_mk[]
+  kurikulum_mk kurikulum_mk[]
+  mk_periode   mk_periode[]
+}
+
+model mk_periode {
+  id_kurikulum  String       @db.VarChar(10)
+  kode_mk       String       @db.VarChar(10)
+  id_periode    String       @db.VarChar(5)
+  sks           Int
+  jenis_mk      String?      @db.VarChar(10)
+  id_mk_periode Int          @id @default(autoincrement())
+  bobot_cpmk    bobot_cpmk[]
+  kurikulum     kurikulum    @relation(fields: [id_kurikulum], references: [id_kurikulum], onDelete: Cascade, onUpdate: NoAction, map: "fk_idkur_mkperiode")
+  mk            mk           @relation(fields: [kode_mk], references: [kode_mk], onDelete: Cascade, onUpdate: NoAction, map: "fk_kodemk_mkperiode")
+  periode       periode      @relation(fields: [id_periode], references: [id_periode], onDelete: NoAction, onUpdate: NoAction, map: "fk_periode_mkperiode")
+  nilai_cpmk    nilai_cpmk[]
+  nilai_mk      nilai_mk[]
+
+  @@unique([id_kurikulum, kode_mk, id_periode], map: "mk_periode_unique_combination")
+}
+
+model nilai_mk {
+  nim           String     @db.Char(14)
+  nilai_akhir   Decimal?   @db.Decimal(5, 2)
+  id_mk_periode Int
+  mk_periode    mk_periode @relation(fields: [id_mk_periode], references: [id_mk_periode], onDelete: NoAction, onUpdate: NoAction, map: "fk_nilai_mk_to_mk_periode")
+  mahasiswa     mahasiswa  @relation(fields: [nim], references: [nim], onDelete: Cascade, onUpdate: NoAction, map: "fk_nim_nilai")
+
+  @@id([nim, id_mk_periode])
+}
+
+model periode {
+  id_periode String       @id @db.VarChar(5)
+  mk_periode mk_periode[]
+}
+
+model pl {
+  id_pl     String @id @db.VarChar(10)
+  deskripsi String
+  cpl       cpl[]
+}
+
+model dosen {
+  nip        String       @id(map: "users_pkey") @unique(map: "users_nip_key") @db.VarChar(18)
+  nama       String       @db.VarChar(50)
+  password   String       @db.VarChar(255)
+  created_at DateTime?    @default(now()) @db.Timestamptz(6)
+  role       roles?
+  dosen_wali dosen_wali[]
+}
+
+model bobot_cpmk {
+  id_mk_periode Int
+  id_cpmk       String     @db.VarChar(10)
+  bobot_persen  Decimal    @db.Decimal(5, 2)
+  cpmk          cpmk       @relation(fields: [id_cpmk], references: [id_cpmk], onDelete: NoAction, onUpdate: NoAction, map: "fk_cpmk")
+  mk_periode    mk_periode @relation(fields: [id_mk_periode], references: [id_mk_periode], onDelete: NoAction, onUpdate: NoAction, map: "fk_mk_periode")
+
+  @@id([id_mk_periode, id_cpmk])
+}
+
+model dosen_wali {
+  nip       String    @db.VarChar(18)
+  nim       String    @db.Char(14)
+  mahasiswa mahasiswa @relation(fields: [nim], references: [nim], onDelete: NoAction, onUpdate: NoAction, map: "f_nim_doswal")
+  dosen     dosen     @relation(fields: [nip], references: [nip], onDelete: NoAction, onUpdate: NoAction, map: "f_nip_doswal")
+
+  @@id([nip, nim])
+}
+
+model nilai_cpmk {
+  nim           String     @db.VarChar(14)
+  id_mk_periode Int
+  id_cpmk       String     @db.VarChar(10)
+  nilai         Decimal    @db.Decimal(5, 2)
+  cpmk          cpmk       @relation(fields: [id_cpmk], references: [id_cpmk], onDelete: NoAction, onUpdate: NoAction, map: "fk_cpmk")
+  mahasiswa     mahasiswa  @relation(fields: [nim], references: [nim], onDelete: NoAction, onUpdate: NoAction, map: "fk_mahasiswa")
+  mk_periode    mk_periode @relation(fields: [id_mk_periode], references: [id_mk_periode], onDelete: NoAction, onUpdate: NoAction, map: "fk_mk_periode")
+
+  @@id([nim, id_mk_periode, id_cpmk])
+}
+
+enum roles {
+  Admin
+  Dosen
+  Mahasiswa
+}
+
+enum roles_temp {
+  Admin
+  Dosen
+  GPM
+  Mahasiswa
+  Asesor
+}

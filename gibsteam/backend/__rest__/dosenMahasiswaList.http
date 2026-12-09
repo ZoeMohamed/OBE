@@ -1,0 +1,29 @@
+###
+
+# Global Variables for List Dosen & Mahasiswa
+@baseUrl = http://{{hostname}}:{{port}}/api
+@hostname = localhost
+@port = 3001
+
+# Optional token (if auth is enabled on these endpoints)
+@token = your_jwt_token_here
+
+###
+
+# ============================================
+# LIST DOSEN
+# ============================================
+
+# @name getAllDosen
+GET {{baseUrl}}/list/dosen HTTP/1.1
+Authorization: Bearer {{token}}
+
+###
+
+# ============================================
+# LIST MAHASISWA
+# ============================================
+
+# @name getAllMahasiswa
+GET {{baseUrl}}/list/mahasiswa HTTP/1.1
+Authorization: Bearer {{token}}
