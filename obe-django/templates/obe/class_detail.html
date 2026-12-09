@@ -9,54 +9,82 @@
   <h2>Aksi</h2>
   <div class="flow-actions">
     {% if 'dosen' in roles %}
-      <div><a class="link-button" href="{% url 'class_template' cl.pk 'rps' %}">Unduh template RPS</a></div>
+    <div class="action-row">
+      <span class="action-label">RPS</span>
       {% if not rps or rps.status != 'Submitted' %}
-      <form method="post" action="{% url 'class_action' cl.pk %}" enctype="multipart/form-data">{% csrf_token %}
+      <a class="link-button" href="{% url 'rps_edit' cl.pk %}">Susun di browser</a>
+      <a class="link-button" href="{% url 'class_template' cl.pk 'rps' %}">Unduh template</a>
+      <form class="grow" method="post" action="{% url 'class_action' cl.pk %}" enctype="multipart/form-data">{% csrf_token %}
         <input type="hidden" name="aksi" value="impor_rps">
-        <input type="file" name="berkas" accept=".xlsx" required>
+        <input type="file" name="berkas" accept=".xlsx" required aria-label="Berkas RPS">
         <button class="primary" type="submit">Unggah RPS</button>
       </form>
-      {% endif %}
+      {% else %}<p class="muted">Versi {{ rps.version }} menunggu verifikasi GPM.</p>{% endif %}
       {% if rps and rps.status == 'Draft' %}
       <form method="post" action="{% url 'class_action' cl.pk %}">{% csrf_token %}
         <input type="hidden" name="aksi" value="ajukan_rps">
-        <button class="primary" type="submit">Ajukan RPS versi {{ rps.version }}</button>
+        <input type="hidden" name="rps_id" value="{{ rps.pk }}">
+        <button class="primary" type="submit">Ajukan versi {{ rps.version }}</button>
       </form>
       {% endif %}
-      {% if official %}
-      <div><a class="link-button" href="{% url 'class_template' cl.pk 'nilai' %}">Unduh template nilai</a></div>
-      <form method="post" action="{% url 'class_action' cl.pk %}" enctype="multipart/form-data">{% csrf_token %}
+    </div>
+    {% endif %}
+    {% if rps and rps.status == 'Submitted' and 'gpm' in roles %}
+    <div class="action-row">
+      <span class="action-label">Review GPM</span>
+      <form method="post" action="{% url 'class_action' cl.pk %}">{% csrf_token %}
+        <input type="hidden" name="aksi" value="verifikasi_rps">
+        <input type="hidden" name="rps_id" value="{{ rps.pk }}">
+        <button class="primary" type="submit">Verifikasi versi {{ rps.version }}</button>
+      </form>
+      <form class="grow" method="post" action="{% url 'class_action' cl.pk %}">{% csrf_token %}
+        <input type="hidden" name="aksi" value="kembalikan_rps">
+        <input type="hidden" name="rps_id" value="{{ rps.pk }}">
+        <textarea name="catatan" rows="2" maxlength="4000" required placeholder="Catatan perbaikan untuk dosen" aria-label="Catatan perbaikan untuk dosen"></textarea>
+        <button type="submit">Kembalikan</button>
+      </form>
+    </div>
+    {% elif rps and rps.status == 'Submitted' and 'dosen' not in roles %}
+    <div class="action-row"><span class="action-label">RPS</span><p class="muted">Versi {{ rps.version }} menunggu verifikasi GPM.</p></div>
+    {% endif %}
+    {% if official and 'dosen' in roles %}
+    <div class="action-row">
+      <span class="action-label">Nilai</span>
+      <a class="link-button" href="{% url 'score_edit' cl.pk %}">Isi per mahasiswa</a>
+      <a class="link-button" href="{% url 'class_template' cl.pk 'nilai' %}">Unduh template</a>
+      <form class="grow" method="post" action="{% url 'class_action' cl.pk %}" enctype="multipart/form-data">{% csrf_token %}
         <input type="hidden" name="aksi" value="impor_nilai">
-        <input type="file" name="berkas" accept=".xlsx" required>
+        <input type="file" name="berkas" accept=".xlsx" required aria-label="Berkas nilai (template, ekspor SIAP, atau sheet mata kuliah)">
         <button class="primary" type="submit">Unggah nilai</button>
       </form>
       {% if draft_count %}
       <form method="post" action="{% url 'class_action' cl.pk %}">{% csrf_token %}
         <input type="hidden" name="aksi" value="rilis_nilai">
-        <button class="primary" type="submit">Rilis semua nilai ({{ draft_count }} Draft)</button>
+        <button class="primary" type="submit">Rilis {{ draft_count }} nilai Draft</button>
       </form>
       {% endif %}
-      {% endif %}
-    {% endif %}
-    {% if rps and rps.status == 'Submitted' %}
-      {% if 'gpm' in roles %}
-      <form method="post" action="{% url 'class_action' cl.pk %}">{% csrf_token %}
-        <input type="hidden" name="aksi" value="verifikasi_rps">
-        <button class="primary" type="submit">Verifikasi RPS versi {{ rps.version }}</button>
-      </form>
-      {% else %}<p class="muted">RPS versi {{ rps.version }} menunggu verifikasi GPM.</p>{% endif %}
+    </div>
     {% endif %}
     {% if official and released_count %}
+    <div class="action-row">
+      <span class="action-label">Capaian</span>
       <form method="post" action="{% url 'class_action' cl.pk %}">{% csrf_token %}
         <input type="hidden" name="aksi" value="hitung">
         <button class="primary" type="submit">Hitung capaian</button>
       </form>
+    </div>
     {% endif %}
   </div>
 </section>
+{% if reviews %}
+<section class="card"><h2>Riwayat review RPS</h2>
+  {% for review in reviews %}<div class="review"><p><strong>Versi {{ review.rps.version }} · {% if review.to_status == 'Draft' %}Dikembalikan{% else %}{{ review.to_status }}{% endif %}</strong> <span class="muted">{{ review.reviewer.name }} · {{ review.decided_at|date:'d M Y H:i' }}</span></p>
+  {% if review.to_status == 'Draft' %}<p>{{ review.comment|linebreaksbr }}</p>{% endif %}</div>{% endfor %}
+</section>
+{% endif %}
 {% endif %}
 
-<section class="card"><h2>Outcome mata kuliah (CPMK)</h2>
+<section class="card"><h2>CPMK</h2>
   <table><tr><th>Kode</th><th>Pernyataan</th><th>Bloom</th></tr>
   {% for o in outcomes %}<tr><td><strong>{{ o.cpmk.code }}</strong></td><td>{{ o.cpmk.statement }}</td><td>{{ o.cpmk.bloom_domain }} {{ o.cpmk.bloom_level }}</td></tr>
   {% empty %}<tr><td colspan="3">Belum ada CPMK.</td></tr>{% endfor %}</table>
@@ -74,9 +102,16 @@
   {% empty %}<tr><td colspan="7">Belum ada asesmen.</td></tr>{% endfor %}</table>
 </section>
 
+{% if my_scores %}
+<section class="card"><h2>Nilai saya</h2>
+  <table><tr><th>Kode</th><th>Asesmen</th><th>Bobot (0–1)</th><th>Skor</th></tr>
+  {% for row in my_scores %}<tr><td>{{ row.assessment.code }}</td><td>{{ row.assessment.name }}</td><td>{{ row.assessment.course_weight|floatformat:2 }}</td><td>{% if row.score %}{{ row.score.raw_score|floatformat:"-2" }} / {{ row.assessment.max_score|floatformat:"-2" }}{% else %}<span class="muted">Belum dirilis</span>{% endif %}</td></tr>{% endfor %}</table>
+</section>
+{% endif %}
+
 {% if official %}
 <section class="card"><h2>Nilai mahasiswa</h2>
-  <p class="muted">RPS versi {{ official.version }} · {{ released_count }} Released · {{ draft_count }} Draft. Angka berwarna oranye masih Draft.</p>
+  <p class="hint">RPS versi {{ official.version }} · {{ released_count }} Released · {{ draft_count }} Draft (oranye)</p>
   <div class="scroll"><table><tr><th>NIM</th><th>Nama</th>{% for a in graded %}<th>{{ a.code }}</th>{% endfor %}</tr>
   {% for row in score_rows %}<tr><td>{{ row.nim }}</td><td>{{ row.name }}</td>{% for s in row.cells %}<td>{% if s %}<span class="{% if s.status == 'Draft' %}score-draft{% endif %}">{{ s.raw_score|floatformat:2 }}</span>{% else %}—{% endif %}</td>{% endfor %}</tr>{% endfor %}</table></div>
 </section>
@@ -84,7 +119,7 @@
 
 {% if run %}
 <section class="card"><h2>Hasil perhitungan</h2>
-  <p class="muted">Dihitung {{ run.completed_at|date:'d M Y H:i' }}. Capaian kelas = persentase mahasiswa yang mencapai ambang.</p>
+  <p class="hint">Dihitung {{ run.completed_at|date:'d M Y H:i' }}</p>
   <table><tr><th>Sasaran</th><th>Capaian kelas</th><th>Target</th><th>Mencapai ambang</th><th>Status</th><th></th></tr>
   {% for r in results %}<tr><td>{% if r.target_ref.cpl %}{{ r.target_ref.cpl.code }}{% else %}{{ r.target_ref.cpmk.code }}{% endif %}</td><td>{{ r.value|floatformat:2 }}%</td><td>{{ r.target|floatformat:0 }}%</td><td>{{ r.attained_count }} dari {{ r.valid_count }}</td><td><span class="badge{% if r.status != 'Achieved' %} gap{% endif %}">{{ r.status }}</span></td><td><a href="{% url 'trace' r.pk %}">Jejak</a></td></tr>{% endfor %}</table>
 </section>

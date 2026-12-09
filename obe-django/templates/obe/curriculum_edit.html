@@ -1,0 +1,35 @@
+{% extends 'obe/base.html' %}{% load static %}
+{% block title %}Edit {{ cur.code }} · OBELIKS{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'obe/curriculum_edit.css' %}">
+<div class="class-page curriculum-editor">
+<p class="eyebrow"><a href="{% url 'curriculum_detail' cur.pk %}">{{ cur.code }} VERSI {{ cur.version }}</a> / EDIT</p>
+<h1>Edit kerangka kurikulum</h1>
+<p>Disimpan sebagai versi baru. Target CPL dan angkatan perlu ditetapkan ulang pada versi baru.</p>
+<form method="post">{% csrf_token %}
+  {% if form.errors %}<div class="notice error" role="alert"><strong>Perubahan belum disimpan.</strong>{{ form.non_field_errors }}{{ form.total_points.errors }}</div>{% endif %}
+  <section class="card"><h2>Kurikulum</h2>{{ form.total_points.label_tag }} {{ form.total_points }}</section>
+  <p class="muted">Kode mata kuliah yang sudah terdaftar harus memakai nama dan SKS yang sama.</p>
+  {% for group in groups %}
+  <section class="card" data-formset="{{ group.forms.prefix }}"><h2>{{ group.title }}</h2>
+    {{ group.forms.management_form }}
+    {{ group.forms.non_form_errors }}
+    <div class="editor-rows">
+    {% for row in group.forms %}
+      <fieldset class="editor-row"><legend>Baris {{ forloop.counter }}</legend>
+        {{ row.non_field_errors }}
+        {% for field in row %}<div class="editor-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      </fieldset>
+    {% endfor %}
+    </div>
+    <template><fieldset class="editor-row"><legend>Baris tambahan</legend>
+      {% for field in group.forms.empty_form %}<div class="editor-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    </fieldset></template>
+    <button type="button" class="add-editor-row" hidden>Tambah baris {{ group.title|lower }}</button>
+  </section>
+  {% endfor %}
+  <div class="flow-actions"><button class="primary" type="submit">Simpan sebagai versi baru</button><a class="link-button" href="{% url 'curriculum_detail' cur.pk %}">Batal</a></div>
+</form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'obe/curriculum_edit.js' %}" defer></script>{% endblock %}

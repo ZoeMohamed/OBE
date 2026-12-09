@@ -1,0 +1,55 @@
+{
+  "audit_date_local": "2026-12-10",
+  "timezone": "Asia/Jakarta",
+  "git_head": "2a74461f3680fe8c851c47de3a0cbece7a8f9911",
+  "working_tree_note": "Existing modified/untracked requirements and handoff files were read and preserved. Audit adds only docs/audit/2026-12-10/.",
+  "builtin_tests": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 DB_ENGINE=sqlite DJANGO_SQLITE_PATH=:memory: .venv/bin/python manage.py test obe -v 1",
+    "tests": 51,
+    "seconds": 6.633,
+    "exit_code": 0,
+    "result": "OK; system check identified no issues"
+  },
+  "migration_check": {
+    "command": "PYTHONDONTWRITEBYTECODE=1 DB_ENGINE=sqlite DJANGO_SQLITE_PATH=:memory: .venv/bin/python manage.py makemigrations --check --dry-run",
+    "exit_code": 0,
+    "result": "No changes detected"
+  },
+  "h01_original_probe": {
+    "script": "obeliks-v2/docs/handoff/2026-11-15/reproduce_import_scope.py",
+    "exit_code": 0,
+    "database_query_only": 1,
+    "authorized_students": 1,
+    "matrix_rows": 1,
+    "rows_outside_scope": 0
+  },
+  "role_probe": "access-probe.json",
+  "rps_profile_probe": {
+    "script": "probe_rps_profile.py",
+    "output": "profile-probe.json",
+    "database": ":memory:",
+    "exit_code": 0,
+    "meaning": "Successfully reproduced existing defects F-01 and F-04; not acceptance of correct application behavior."
+  },
+  "database_sha256_before": "b5ae1208b4445ed56fdf39bea7c02e0211f3deb9ef4b2ed90013ebeb9bdf5340",
+  "database_sha256_after": "b5ae1208b4445ed56fdf39bea7c02e0211f3deb9ef4b2ed90013ebeb9bdf5340",
+  "reference_database_unchanged": true,
+  "preexisting_source_files_changed_during_audit": [],
+  "artifact_inventory_count": 103,
+  "missing_report_links": [],
+  "not_performed": [
+    "Production/remote database inspection",
+    "Browser user acceptance",
+    "Visual QA of each diagram/image/PDF",
+    "Load/concurrency benchmark",
+    "PostgreSQL runtime verification"
+  ],
+  "new_source_documents_detected_during_audit": [
+    "docs/iconix/alur-end-to-end-3-aktor.md",
+    "docs/iconix/bpmn-alur-end-to-end/README.md"
+  ],
+  "bpmn_reference_sources": [
+    "https://docs.camunda.io/docs/components/modeler/bpmn/parallel-gateways/",
+    "https://docs.camunda.io/docs/components/modeler/bpmn/exclusive-gateways/"
+  ]
+}

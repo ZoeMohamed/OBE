@@ -34,6 +34,15 @@
             Capaian Pembelajaran Lulusan Mahasiswa
           </h2>
           <p>Visualisasi capaian CPL mahasiswa berdasarkan nilai mata kuliah{% if profile.imported %} dari {{ profile.dataset.source_name }}{% endif %}.</p>
+                    {% if profile.groups %}
+          {% if profile.below_groups %}
+          <p class="cpl-result-summary is-gap" role="status"><strong>Perlu perhatian:</strong> {% for group in profile.below_groups %}{{ group.code }} {{ group.value|floatformat:"2u" }} &lt; ambang {{ group.threshold|floatformat:"-2u" }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+          {% elif profile.threshold_known %}
+          <p class="cpl-result-summary" role="status">Semua CPL yang sudah terukur mencapai ambang.</p>
+          {% else %}
+          <p class="cpl-result-summary" role="status">Ambang sebagian CPL belum tersedia; CPL tersebut tidak ditandai.</p>
+          {% endif %}
+          {% endif %}
         </header>
         <div class="student-radar-body">
           {% if profile.groups %}
@@ -51,7 +60,7 @@
           <div class="student-detail-empty">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-6"/></svg>
             <strong>Belum ada capaian mahasiswa</strong>
-            <span>Belum tersedia snapshot CPMK berstatus Completed untuk mahasiswa ini.</span>
+            <span>Belum tersedia hasil perhitungan berstatus Completed untuk mahasiswa ini.</span>
           </div>
           {% endif %}
         </div>
@@ -73,6 +82,7 @@
               <div class="student-cpl-group-header">
                 <span class="student-cpl-code">{{ group.code }}</span>
                 <span class="student-cpl-value">{% if profile.imported %}POIN/PAKET DIAMBIL: {{ group.points_total|floatformat:"2u" }} /{{ group.package_total|floatformat:"-2u" }} · nilai CPL {{ group.value|floatformat:"2u" }} /100 · cakupan semua MK terpetakan {{ group.coverage_percent|floatformat:"-2u" }}%{% else %}Nilai CPL: {{ group.value|floatformat:"2u" }} /100 · poin {{ group.points_total|floatformat:"2u" }} dari {{ group.measured_points|floatformat:"-2u" }}{% endif %}</span>
+                {% if group.threshold is not None %}<span class="student-grade-badge{% if group.below_threshold %} is-gap{% endif %}">{% if group.below_threshold %}Di bawah ambang {% else %}Ambang {% endif %}{{ group.threshold|floatformat:"-2u" }}</span>{% endif %}
               </div>
               <div class="student-cpl-table-wrap">
                 <table class="student-cpl-table">
@@ -93,6 +103,8 @@
                             <span>PAKET {{ group.code }} = <strong>{{ item.weight_total|floatformat:"-2u" }}</strong></span>
                             <span class="student-calc-result">Poin MK = {{ item.final_course_score|floatformat:"2u" }} ÷ 100 × {{ item.raw_course_weight|floatformat:"-2u" }} = <strong>{{ item.final_contribution|floatformat:"2u" }}</strong></span>
                             {% else %}
+                            {% if item.cpl_snapshot %}<span>Snapshot CPL kelas (bobot pemetaan): <strong>{{ item.cpl_snapshot.value|floatformat:"2u" }} /100</strong> · <a href="{% url 'trace' item.cpl_snapshot.pk %}">Jejak snapshot CPL</a></span>{% endif %}
+                            <span>Rincian metode poin kurikulum:</span>
                             {% for rc in item.rcs %}
                             <span><b>{{ rc.code }}</b>: {{ rc.score|floatformat:"2u" }} × {{ rc.points|floatformat:"-2u" }} ÷ 100 = <strong>{{ rc.earned|floatformat:"2u" }}</strong></span>
                             {% endfor %}

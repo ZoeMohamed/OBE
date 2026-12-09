@@ -1,22 +1,31 @@
 {% extends 'obe/base.html' %}{% block content %}<div class="class-page">
 <p class="eyebrow">KAPRODI / KURIKULUM</p>
 <h1>Kurikulum</h1>
-<p>Kerangka kurikulum program studi: mata kuliah, CPL, bobot, serta ambang dan target CPL (K-01 sampai K-06).</p>
+<p>Mata kuliah, CPL, bobot, serta ambang dan target CPL program studi.</p>
 
 {% if can_import %}
 <section class="card">
-  <h2>Impor kerangka kurikulum (K-01 sampai K-05)</h2>
-  <p class="muted">Isi template, tekan <strong>Periksa</strong> untuk mengecek tanpa menyimpan, lalu tekan <strong>Impor</strong>. Setelah diimpor, kurikulum langsung sah dan tidak bisa diubah. Perubahan dilakukan dengan versi baru.</p>
+  <h2>Impor kerangka kurikulum</h2>
+  <p class="hint">Kurikulum yang sudah diimpor tidak bisa diubah; perubahan disimpan sebagai versi baru.</p>
   <div class="flow-actions">
-    <div><a class="link-button" href="{% url 'curriculum_template' %}">Unduh template kerangka</a></div>
-    <form method="post" action="{% url 'curriculum_import' %}" enctype="multipart/form-data">{% csrf_token %}
-      <label>Program studi
-        <select name="program" required>{% for p in import_programs %}<option value="{{ p.pk }}">{{ p.code }} · {{ p.name }}</option>{% endfor %}</select>
-      </label>
-      <input type="file" name="berkas" accept=".xlsx" required>
-      <button type="submit" name="aksi" value="periksa">Periksa</button>
-      <button class="primary" type="submit" name="aksi" value="impor">Impor</button>
-    </form>
+    <div class="action-row">
+      <span class="action-label">Kerangka</span>
+      <a class="link-button" href="{% url 'curriculum_template' %}">Unduh template</a>
+      <form class="grow" method="post" action="{% url 'curriculum_import' %}" enctype="multipart/form-data">{% csrf_token %}
+        <select name="program" required aria-label="Program studi">{% for p in import_programs %}<option value="{{ p.pk }}">{{ p.code }} · {{ p.name }}</option>{% endfor %}</select>
+        <input type="file" name="berkas" accept=".xlsx" required aria-label="Berkas kerangka kurikulum">
+        <button type="submit" name="aksi" value="periksa">Periksa</button>
+        <button class="primary" type="submit" name="aksi" value="impor">Impor</button>
+      </form>
+    </div>
+    <div class="action-row">
+      <span class="action-label">Dari workbook</span>
+      <form class="grow" method="post" action="{% url 'workbook_convert' %}" enctype="multipart/form-data">{% csrf_token %}
+        <select name="program" required aria-label="Program studi">{% for p in import_programs %}<option value="{{ p.pk }}">{{ p.code }} · {{ p.name }}</option>{% endfor %}</select>
+        <input type="file" name="berkas" accept=".xlsx" required aria-label="Workbook asesmen prodi">
+        <button type="submit">Konversi dan unduh</button>
+      </form>
+    </div>
   </div>
 </section>
 {% endif %}

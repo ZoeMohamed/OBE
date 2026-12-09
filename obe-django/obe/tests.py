@@ -799,11 +799,11 @@ class KaprodiFlowTests(TestCase):
                 self.assertEqual(self.client.get('/kurikulum/CUR1/').status_code,code)
         self.client.force_login(self.kaprodi)
         page=self.client.get('/kurikulum/CUR1/')
-        self.assertContains(page,'Impor target CPL');self.assertContains(page,'K-05 Bobot')
+        self.assertContains(page,'impor-target/');self.assertContains(page,'Bobot mata kuliah terhadap CPL')
         self.assertContains(self.client.get('/kurikulum/'),'Impor kerangka kurikulum')
         self.assertContains(self.client.get('/'),'href="/kurikulum/"')
         self.client.force_login(self.gpm)
-        self.assertNotContains(self.client.get('/kurikulum/CUR1/'),'Impor target CPL')
+        self.assertNotContains(self.client.get('/kurikulum/CUR1/'),'impor-target/')
         self.assertNotContains(self.client.get('/kurikulum/'),'Impor kerangka kurikulum')
         self.assertEqual(self.client.get('/kurikulum/template/kerangka/').status_code,403)
         self.client.force_login(self.student)
@@ -923,3 +923,775 @@ class KaprodiFlowTests(TestCase):
                 self.assertEqual(self._post(user,'/kurikulum/CUR1/impor-target/','impor',
                                             self._target_wb([['CPL-01','2026/2027 GANJIL',70,75]])).status_code,403)
         self.assertEqual(self._counts(),before)
+
+
+
+class KaprodiEditorTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo', stdout=io.StringIO())
+        User = get_user_model()
+        cls.kaprodi = User.objects.create_user('editor-kaprodi')
+        LoginProfile.objects.create(user=cls.kaprodi, domain_user_id='U01')
+        cls.gpm = User.objects.create_user('editor-gpm')
+        LoginProfile.objects.create(user=cls.gpm, domain_user_id='U03')
+        from .dosen_import import _bytes
+        from .kaprodi_import import import_curriculum_workbook
+        cls.cur = import_curriculum_workbook(cls.kaprodi, 'PRG01', _bytes(KaprodiFlowTests._frame()), terapkan=True)['curriculum']
+
+    def setUp(self):
+        self.client.force_login(self.kaprodi)
+
+    def payload(self):
+        # Public form payload from the same dummy workbook used by the importer UAT.
+        wb = KaprodiFlowTests._frame()
+        data = {'total_points': '150'}
+        for sheet in ('MataKuliah', 'CPL', 'Bobot'):
+            rows = list(wb[sheet].values)
+            data.update({f'{sheet}-TOTAL_FORMS': len(rows)-1, f'{sheet}-INITIAL_FORMS': len(rows)-1})
+            for i, row in enumerate(rows[1:]):
+                for col, value in zip(rows[0], row):
+                    data[f'{sheet}-{i}-{col}'] = str(value)
+        data['CPL-0-pernyataan'] = 'Rumusan baru dari editor'
+        return data
+
+    def test_revision_preserves_original_and_renders_new_version(self):
+        old = list(Cpl.objects.filter(curriculum=self.cur).values('code', 'statement'))
+        response = self.client.post(f'/kurikulum/{self.cur.pk}/edit/', self.payload(), follow=True)
+        self.assertContains(response, 'KUR-UJI versi 2')
+        self.assertContains(response, 'Rumusan baru dari editor')
+        self.cur.refresh_from_db()
+        self.assertEqual(self.cur.total_points, 144)
+        self.assertEqual(list(Cpl.objects.filter(curriculum=self.cur).values('code', 'statement')), old)
+        new = Curriculum.objects.get(code='KUR-UJI', version=2)
+        self.assertEqual(Course.objects.filter(code__startswith='UJI').count(), 3)
+        self.assertEqual(CurriculumCourse.objects.filter(curriculum=new).count(), 3)
+        self.assertFalse(OutcomeTarget.objects.filter(cpl__curriculum=new).exists())
+        self.assertTrue(AuditLog.objects.filter(curriculum=new, action='ReviseCurriculum').exists())
+        self.client.post(f'/kurikulum/{self.cur.pk}/edit/', self.payload())
+        self.assertTrue(Curriculum.objects.filter(code='KUR-UJI', version=3).exists())
+
+    def test_invalid_revision_is_atomic_and_keeps_input(self):
+        data = self.payload()
+        data['Bobot-0-kode_cpl'] = 'CPL-TIDAK-ADA'
+        before = (Curriculum.objects.count(), AuditLog.objects.count(), Course.objects.count())
+        response = self.client.post(f'/kurikulum/{self.cur.pk}/edit/', data)
+        self.assertContains(response, 'Perubahan belum disimpan')
+        self.assertContains(response, 'Rumusan baru dari editor')
+        self.assertEqual((Curriculum.objects.count(), AuditLog.objects.count(), Course.objects.count()), before)
+        data = self.payload()
+        data['MataKuliah-0-nama'] = 'Mengubah master bersama'
+        self.assertContains(self.client.post(f'/kurikulum/{self.cur.pk}/edit/', data), 'Nama dan SKS harus sama')
+        self.assertEqual(Curriculum.objects.filter(code='KUR-UJI').count(), 1)
+
+    def test_form_can_add_and_remove_rows_and_reject_nonfinite_points(self):
+        data = self.payload()
+        data.update({'MataKuliah-3-kode': 'UJI104', 'MataKuliah-3-nama': 'MK Tambahan', 'MataKuliah-3-sks': '2', 'MataKuliah-3-semester': '4', 'MataKuliah-TOTAL_FORMS': '4', 'Bobot-0-DELETE': 'on'})
+        self.client.post(f'/kurikulum/{self.cur.pk}/edit/', data)
+        new = Curriculum.objects.get(code='KUR-UJI', version=2)
+        self.assertEqual(CurriculumCourse.objects.filter(curriculum=new).count(), 4)
+        self.assertEqual(CourseCplMap.objects.filter(curriculum_course__curriculum=new).count(), 3)
+        data['total_points'] = 'NaN'
+        response = self.client.post(f'/kurikulum/{self.cur.pk}/edit/', data)
+        self.assertContains(response, 'Perubahan belum disimpan')
+        self.assertFalse(Curriculum.objects.filter(code='KUR-UJI', version=3).exists())
+
+    def test_cohort_link_is_idempotent_and_audited(self):
+        url = f'/kurikulum/{self.cur.pk}/angkatan/'
+        response = self.client.post(url, {'entry_year': '2027'}, follow=True)
+        self.assertContains(response, 'Angkatan 2027 berhasil ditautkan')
+        self.assertEqual(Cohort.objects.get(program=self.cur.program, entry_year=2027).curriculum_id, self.cur.pk)
+        n = AuditLog.objects.filter(action='LinkCohortCurriculum').count()
+        self.assertContains(self.client.post(url, {'entry_year': '2027'}, follow=True), 'sudah tertaut')
+        self.assertEqual(AuditLog.objects.filter(action='LinkCohortCurriculum').count(), n)
+        self.assertEqual(self.client.get(url).status_code, 405)
+
+    def test_used_cohort_cannot_move_but_empty_cohort_can(self):
+        from .kaprodi_edit import link_cohort
+        used = Cohort.objects.get(pk='COH1')
+        old = used.curriculum_id
+        with self.assertRaises(ValidationError):
+            link_cohort(self.kaprodi, self.cur.pk, used.entry_year)
+        used.refresh_from_db()
+        self.assertEqual(used.curriculum_id, old)
+        empty = Cohort.objects.create(program=self.cur.program, curriculum_id=old, entry_year=2031, status='Active')
+        link_cohort(self.kaprodi, self.cur.pk, 2031)
+        empty.refresh_from_db()
+        self.assertEqual(empty.curriculum_id, self.cur.pk)
+
+    def test_gpm_and_other_program_cannot_write(self):
+        from .kaprodi_edit import link_cohort, save_curriculum_revision
+        self.client.force_login(self.gpm)
+        for suffix in ('edit/', 'angkatan/'):
+            self.assertEqual(self.client.post(f'/kurikulum/{self.cur.pk}/{suffix}', self.payload()).status_code, 403)
+        with self.assertRaises(PermissionDenied):
+            link_cohort(self.gpm, self.cur.pk, 2032)
+        other = Program.objects.create(code='OTHER', name='Program lain')
+        other_cur = Curriculum.objects.create(program=other, code='OTHER', version=1, status='Approved', owner_id='U01')
+        self.client.force_login(self.kaprodi)
+        self.assertEqual(self.client.get(f'/kurikulum/{other_cur.pk}/edit/').status_code, 404)
+        with self.assertRaises(PermissionDenied):
+            save_curriculum_revision(self.kaprodi, other_cur.pk, 144, {})
+
+
+class DosenEditorTests(TestCase):
+    """Rencana docs/implementation/2026-12-10-dosen-pengampu.md, skenario T01–T10 (kelas K66)."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.teacher=User.objects.create_user('eddosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('edgpm');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+        cls.student=Student.objects.get(nim='2026IF001')
+
+    # ---- helpers
+    def _editor_data(self,response,**changes):
+        from datetime import datetime
+        def fmt(value):
+            if value is None:return ''
+            if isinstance(value,datetime):return value.strftime('%Y-%m-%dT%H:%M')
+            if isinstance(value,Decimal):return format(value.normalize(),'f')
+            return str(value)
+        form=response.context['form'];data={'judul':fmt(form.initial['judul']),'base':form.initial['base']}
+        for group in response.context['groups']:
+            fs=group['forms'];rows=[f for f in fs if f.initial]
+            data[f'{fs.prefix}-TOTAL_FORMS']=str(len(rows));data[f'{fs.prefix}-INITIAL_FORMS']=str(len(rows))
+            data[f'{fs.prefix}-MIN_NUM_FORMS']='0';data[f'{fs.prefix}-MAX_NUM_FORMS']='100'
+            for row in rows:
+                for name in row.fields:
+                    if name!='DELETE':data[row.add_prefix(name)]=fmt(row.initial.get(name))
+        data.update(changes)
+        return data
+
+    def _open_editor(self,user=None,pk='K66',query=''):
+        self.client.force_login(user or self.teacher)
+        return self.client.get(f'/classes/{pk}/rps/edit/{query}')
+
+    def _save_editor(self,pk='K66',**changes):
+        data=self._editor_data(self._open_editor(pk=pk),**changes)
+        return self.client.post(f'/classes/{pk}/rps/edit/',data,follow=True)
+
+    def _press(self,user,aksi,**extra):
+        self.client.force_login(user)
+        return self.client.post('/classes/K66/aksi/',{'aksi':aksi,**extra},follow=True)
+
+    def _verified_from_editor(self,**changes):
+        self._save_editor(**changes)
+        self._press(self.teacher,'ajukan_rps');self._press(self.gpm,'verifikasi_rps')
+        rps=Rps.objects.filter(class_ref_id='K66').order_by('-version').first()
+        self.assertEqual(rps.status,'Verified')
+        return rps
+
+    def _score_form(self,enrollment=None):
+        self.client.force_login(self.teacher)
+        query=f'?peserta={enrollment.pk}' if enrollment else ''
+        response=self.client.get(f'/classes/K66/nilai/edit/{query}')
+        self.assertEqual(response.status_code,200)
+        return response
+
+    def _score_post(self,response,values):
+        form=response.context['form'];enrollment=response.context['enrollment']
+        data={'base':form.initial['base']}
+        for i,a in enumerate(form.assessments):
+            if a.code in values:data[f'score_{i}']=str(values[a.code])
+        return self.client.post(f'/classes/K66/nilai/edit/?peserta={enrollment.pk}',data,follow=True)
+
+    def _all_scores(self,rps,first=(94,92,90),rest=(50,50,50)):
+        from openpyxl import load_workbook
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.force_login(self.teacher)
+        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content));ws=wb['Nilai']
+        for row in range(2,ws.max_row+1):
+            vals=first if ws.cell(row=row,column=1).value=='2026IF001' else rest
+            for col,v in enumerate(vals,start=3):ws.cell(row=row,column=col,value=v)
+        buf=io.BytesIO();wb.save(buf)
+        self.client.post('/classes/K66/aksi/',{'aksi':'impor_nilai','berkas':SimpleUploadedFile('n.xlsx',buf.getvalue())})
+        self._press(self.teacher,'rilis_nilai');self._press(self.teacher,'hitung')
+        self.assertFalse(Score.objects.filter(assessment__rps=rps,status='Draft').exists())
+
+    # ---- T01–T03 editor RPS
+    def test_t01_editor_saves_new_draft_version_and_keeps_old(self):
+        before=Rps.objects.get(pk='RPS66')
+        response=self._open_editor();self.assertEqual(response.status_code,200)
+        self.assertEqual(response.context['form'].initial['judul'],before.title)
+        response=self._save_editor(**{'CPMK-0-pernyataan':'Menganalisis protokol Jaringan Komputer'})
+        self.assertContains(response,'RPS versi 2 tersimpan sebagai Draft')
+        v2=Rps.objects.get(class_ref_id='K66',version=2)
+        self.assertEqual(v2.status,'Draft')
+        cpmk=RpsCpmk.objects.get(rps=v2,cpmk__code='CPMK-1').cpmk
+        self.assertEqual((cpmk.statement,cpmk.version),('Menganalisis protokol Jaringan Komputer',2))
+        self.assertEqual(Cpmk.objects.get(pk='CP6-1').statement,'Menganalisis prinsip Jaringan Komputer')
+        self.assertEqual(Rps.objects.get(pk='RPS66').status,before.status)
+        self.assertTrue(AuditLog.objects.filter(rps=v2,action='EditRPS').exists())
+        self.assertTrue(OutcomeTarget.objects.filter(cpmk_id='CP6-1').exists())
+
+    def test_t02_invalid_editor_input_is_atomic_and_kept(self):
+        counts=(Rps.objects.count(),Cpmk.objects.count(),Assessment.objects.count())
+        response=self._save_editor(**{'Asesmen-0-bobot':'0.1'})
+        self.assertContains(response,'RPS belum disimpan')
+        self.assertContains(response,'Jumlah bobot asesmen harus 1; sekarang 0.9')
+        self.assertContains(response,'value="0.1"')
+        response=self._save_editor(**{'CPMK_CPL-0-kontribusi':'NaN'})
+        self.assertContains(response,'RPS belum disimpan')
+        response=self._save_editor(**{'CPMK_CPL-0-kode_cpl':'CPL-99'})
+        self.assertContains(response,'RPS belum disimpan')
+        response=self._save_editor(**{'Pertemuan-15-minggu':'15'})
+        self.assertContains(response,'harus tepat 16 minggu')
+        self.assertEqual((Rps.objects.count(),Cpmk.objects.count(),Assessment.objects.count()),counts)
+
+    def test_t03_reuse_is_scoped_and_get_does_not_write(self):
+        k66=ClassSection.objects.get(pk='K66')
+        twin=ClassSection.objects.create(id='KTWIN',curriculum_course=k66.curriculum_course,cohort=k66.cohort,
+            period=k66.period,code='2026-IF006-B',delivery_type='Regular',status='Active')
+        TeachingAssignment.objects.create(id='TATWIN',class_ref=twin,user_id='U02',responsibility='Coordinator')
+        other=Rps.objects.exclude(class_ref__curriculum_course=k66.curriculum_course).first()
+        before=Rps.objects.count()
+        response=self._open_editor(pk='KTWIN',query='?source=RPS66')
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.context['source'].pk,'RPS66')
+        self.assertEqual(len([f for f in response.context['groups'][1]['forms'] if f.initial]),2)
+        self.assertEqual(self._open_editor(pk='KTWIN',query=f'?source={other.pk}').status_code,404)
+        self.assertEqual(Rps.objects.count(),before)
+        data=self._editor_data(self._open_editor(pk='KTWIN',query='?source=RPS66'))
+        self.client.post('/classes/KTWIN/rps/edit/',data)
+        self.assertEqual(Rps.objects.get(class_ref_id='KTWIN').version,1)
+        self.assertFalse(Score.objects.filter(enrollment__class_ref_id='KTWIN').exists())
+        gpm_editor=self._open_editor(user=self.gpm)
+        self.assertEqual(gpm_editor.status_code,403)
+
+    # ---- T04–T05 review RPS
+    def test_t04_return_then_revise_and_verify(self):
+        self._save_editor();self._press(self.teacher,'ajukan_rps')
+        v2=Rps.objects.get(class_ref_id='K66',version=2);self.assertEqual(v2.status,'Submitted')
+        self.assertEqual(self._open_editor().status_code,302)
+        response=self._press(self.gpm,'kembalikan_rps',catatan='Perjelas CPMK-1.',rps_id=v2.pk)
+        self.assertContains(response,'dikembalikan kepada dosen')
+        v2.refresh_from_db();self.assertEqual((v2.status,v2.submitted_at),('Draft',None))
+        self.assertTrue(Approval.objects.filter(rps=v2,to_status='Draft',comment='Perjelas CPMK-1.').exists())
+        self.assertTrue(AuditLog.objects.filter(rps=v2,action='ReturnRPS').exists())
+        self._save_editor(**{'CPMK-0-pernyataan':'Menganalisis protokol Jaringan Komputer'})
+        page=self.client.get('/classes/K66/');self.assertContains(page,'Perjelas CPMK-1.')
+        self._press(self.teacher,'ajukan_rps');self._press(self.gpm,'verifikasi_rps')
+        self.assertEqual(Rps.objects.get(class_ref_id='K66',version=3).status,'Verified')
+
+    def test_t05_invalid_returns_change_nothing(self):
+        self._save_editor();self._press(self.teacher,'ajukan_rps')
+        v2=Rps.objects.get(class_ref_id='K66',version=2);audits=AuditLog.objects.count()
+        self.assertContains(self._press(self.gpm,'kembalikan_rps',catatan='   ',rps_id=v2.pk),'Catatan perbaikan wajib diisi')
+        self.assertContains(self._press(self.teacher,'kembalikan_rps',catatan='x',rps_id=v2.pk),'tidak berwenang')
+        self.assertContains(self._press(self.gpm,'kembalikan_rps',catatan='x',rps_id='RPS66'),'Versi RPS berubah')
+        v2.refresh_from_db();self.assertEqual(v2.status,'Submitted')
+        self.assertEqual(AuditLog.objects.count(),audits)
+        self.assertFalse(Approval.objects.filter(rps=v2).exists())
+        Rps.objects.filter(pk=v2.pk).update(author_id='U03')
+        self.assertContains(self._press(self.gpm,'kembalikan_rps',catatan='x',rps_id=v2.pk),'tidak dapat meninjau RPS sendiri')
+        Rps.objects.filter(pk=v2.pk).update(author_id='U02',status='Draft')
+        self.assertContains(self._press(self.gpm,'kembalikan_rps',catatan='x',rps_id=v2.pk),'Hanya RPS Submitted')
+
+    # ---- T06–T07 editor nilai
+    def test_t06_score_editor_creates_corrects_and_rejects(self):
+        rps=self._verified_from_editor()
+        enrollment=Enrollment.objects.get(class_ref_id='K66',student=self.student)
+        self.assertContains(self._score_post(self._score_form(enrollment),{'A1':80}),'1 baru')
+        stale=self._score_form(enrollment)
+        self.assertContains(self._score_post(self._score_form(enrollment),{'A1':85}),'1 diperbarui')
+        score=Score.objects.get(enrollment=enrollment,assessment__rps=rps,assessment__code='A1')
+        self.assertEqual((score.raw_score,score.attempt,score.status),(Decimal(85),1,'Draft'))
+        self.assertEqual(RubricScore.objects.get(score=score).points,Decimal(85))
+        self.assertContains(self._score_post(stale,{'A1':10}),'berubah sejak form dibuka')
+        self.assertContains(self._score_post(self._score_form(enrollment),{'A1':150}),'Nilai belum disimpan')
+        self.assertContains(self._score_post(self._score_form(enrollment),{'A1':'NaN'}),'Nilai belum disimpan')
+        score.refresh_from_db();self.assertEqual(score.raw_score,Decimal(85))
+
+    def test_t07_released_scores_stay_locked(self):
+        rps=self._verified_from_editor()
+        enrollment=Enrollment.objects.get(class_ref_id='K66',student=self.student)
+        self._score_post(self._score_form(enrollment),{'A1':80,'A2':80,'A3':80})
+        old=self._score_form(enrollment)
+        self._press(self.teacher,'rilis_nilai')
+        self.assertContains(self._score_post(old,{'A1':10}),'berubah sejak form dibuka')
+        fresh=self._score_form(enrollment)
+        self.assertTrue(all(f.disabled for n,f in fresh.context['form'].fields.items() if n!='base'))
+        self.assertContains(fresh,'sudah Released dan terkunci')
+        self.assertEqual(Score.objects.filter(enrollment=enrollment,assessment__rps=rps).count(),3)
+        self.assertFalse(Score.objects.filter(enrollment=enrollment,attempt__gt=1).exists())
+        self.assertFalse(CalculationRun.objects.filter(class_ref_id='K66').exists())
+
+    # ---- T08–T10 hasil dan status
+    def test_t08_profile_survives_cpmk_revision_without_new_target(self):
+        rps=self._verified_from_editor(**{'CPMK-0-pernyataan':'Menganalisis protokol Jaringan Komputer'})
+        targets=OutcomeTarget.objects.count()
+        self._all_scores(rps)
+        self.assertEqual(OutcomeTarget.objects.count(),targets)
+        revised=RpsCpmk.objects.get(rps=rps,cpmk__code='CPMK-1').cpmk
+        self.assertFalse(OutcomeTarget.objects.filter(cpmk=revised).exists())
+        profile=build_student_cpl_profile(self.student)
+        group=next(g for g in profile['groups'] if g['code']=='CPL-01')
+        rcs={rc['code']:rc['score'] for course in group['courses'] for rc in course['rcs']}
+        self.assertEqual(rcs['CPMK-1'].quantize(Decimal('.01')),Decimal('93.00'))
+        self.assertEqual(rcs['CPMK-2'].quantize(Decimal('.01')),Decimal('90.00'))
+
+    def test_t09_profile_reads_frozen_snapshot_not_live_scores(self):
+        rps=self._verified_from_editor()
+        self._all_scores(rps)
+        before=build_student_cpl_profile(self.student)
+        Score.objects.filter(enrollment__student=self.student,assessment__rps=rps).update(raw_score=1,rubric_score_total=1)
+        after=build_student_cpl_profile(self.student)
+        self.assertEqual([g['value'] for g in before['groups']],[g['value'] for g in after['groups']])
+        course=next(c for g in after['groups'] if g['code']=='CPL-01' for c in g['courses'])
+        self.assertEqual(course['cpl_snapshot'].value,Decimal('92.7'))
+
+    def test_t10_steps_follow_latest_version_while_old_verified_feeds_scores(self):
+        v2=self._verified_from_editor()
+        self._save_editor()
+        page=self.client.get('/classes/K66/')
+        steps=dict(page.context['steps'])
+        self.assertTrue(steps['RPS disiapkan']);self.assertFalse(steps['RPS diajukan']);self.assertFalse(steps['RPS diverifikasi GPM'])
+        self.assertEqual(page.context['official'].pk,v2.pk)
+        self.assertContains(page,f'Nilai memakai RPS versi {v2.version} (Verified)')
+
+
+class DosenWaliTests(TestCase):
+    """K-14 dan K-15 Dosen Wali serta keputusan 'ada CPL di bawah ambang?' (D09)."""
+    SCORES={'2026IF001':(94,92,90),'2026IF002':(80,78,85),'2026IF003':(75,71,68),'2026IF004':(88,84,60),
+            '2026IF005':(75,70,72),'2026IF006':(90,95,88),'2026IF007':(55,62,58),'2026IF008':(70,74,79),
+            '2026IF009':(82,86,91),'2026IF010':(60,64,52)}
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.teacher=User.objects.create_user('wdosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('wgpm');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+        cls.wali=User.objects.create_user('wwali');LoginProfile.objects.create(user=cls.wali,domain_user_id='U04')
+
+    def _run_k66(self):
+        from openpyxl import load_workbook
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        def upload(aksi,wb):
+            buf=io.BytesIO();wb.save(buf)
+            self.client.post('/classes/K66/aksi/',{'aksi':aksi,'berkas':SimpleUploadedFile('x.xlsx',buf.getvalue())})
+        self.client.force_login(self.teacher)
+        upload('impor_rps',load_workbook(io.BytesIO(self.client.get('/classes/K66/template/rps/').content)))
+        self.client.post('/classes/K66/aksi/',{'aksi':'ajukan_rps'})
+        self.client.force_login(self.gpm);self.client.post('/classes/K66/aksi/',{'aksi':'verifikasi_rps'})
+        self.client.force_login(self.teacher)
+        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content));ws=wb['Nilai']
+        for row in range(2,ws.max_row+1):
+            for col,v in enumerate(self.SCORES[ws.cell(row=row,column=1).value],start=3):ws.cell(row=row,column=col,value=v)
+        upload('impor_nilai',wb)
+        self.client.post('/classes/K66/aksi/',{'aksi':'rilis_nilai'});self.client.post('/classes/K66/aksi/',{'aksi':'hitung'})
+        self.assertTrue(CalculationRun.objects.filter(class_ref_id='K66',status='Completed').exists())
+        self.client.force_login(self.wali)
+
+    def test_k14_list_shows_only_active_advisees_and_empty_status_before_calculation(self):
+        self.client.force_login(self.wali)
+        page=self.client.get('/students/')
+        self.assertEqual([s.nim for s in page.context['page']],[f'2026IF{n:03d}' for n in range(1,11)])
+        self.assertContains(page,'Belum ada capaian')
+        self.assertNotContains(page,'2020IF001')
+
+    def test_k14_status_column_and_attention_filter(self):
+        self._run_k66()
+        page=self.client.get('/students/')
+        status={s.nim:s.attention for s in page.context['page']}
+        self.assertEqual(status['2026IF001']['below'],[])
+        self.assertEqual(status['2026IF007']['below'],['CPL-01','CPL-02','CPL-03'])
+        self.assertContains(page,'Perlu perhatian: CPL-01, CPL-02, CPL-03')
+        flagged=self.client.get('/students/?perhatian=1')
+        nims=[s.nim for s in flagged.context['page']]
+        self.assertIn('2026IF007',nims);self.assertIn('2026IF010',nims);self.assertNotIn('2026IF001',nims)
+        self.assertTrue(all(s.attention['below'] for s in flagged.context['page']))
+
+    def test_k15_detail_marks_cpl_below_threshold(self):
+        self._run_k66()
+        low=self.client.get('/students/2026IF007/cpl/')
+        self.assertEqual(low.status_code,200)
+        self.assertEqual([g['threshold'] for g in low.context['profile']['groups']],[Decimal(70)]*3)
+        self.assertContains(low,'Perlu perhatian:');self.assertContains(low,'Di bawah ambang 70')
+        high=self.client.get('/students/2026IF001/cpl/')
+        self.assertContains(high,'Semua CPL yang sudah terukur mencapai ambang')
+        self.assertEqual(high.context['profile']['below_groups'],[])
+
+    def test_wali_boundaries(self):
+        self._run_k66()
+        self.assertEqual(self.client.get('/students/2020IF001/cpl/').status_code,404)
+        self.assertEqual(self.client.get('/cqi/').status_code,403)
+        self.assertEqual(self.client.get('/classes/K66/template/nilai/').status_code,403)
+        page=self.client.get('/classes/K66/')
+        self.assertEqual(page.status_code,200);self.assertNotContains(page,'Nilai mahasiswa');self.assertNotContains(page,'Unggah')
+        response=self.client.post('/classes/K66/aksi/',{'aksi':'hitung'},follow=True)
+        self.assertContains(response,'tidak berwenang')
+
+    def test_imported_profile_uses_dataset_threshold_and_unknown_is_not_flagged(self):
+        from types import SimpleNamespace
+        from obe.services import annotate_cpl_thresholds
+        profile=annotate_cpl_thresholds({'imported':True,'dataset':SimpleNamespace(threshold=Decimal(60)),
+            'groups':[{'code':'CPL-A','value':Decimal('55')},{'code':'CPL-B','value':Decimal('80')}]})
+        self.assertEqual([g['code'] for g in profile['below_groups']],['CPL-A'])
+        unknown=annotate_cpl_thresholds({'groups':[{'id':'NOPE','code':'CPL-X','value':Decimal('10'),'courses':[]}]})
+        self.assertEqual(unknown['below_groups'],[]);self.assertFalse(unknown['threshold_known'])
+
+
+class MahasiswaNilaiSayaTests(TestCase):
+    """A53: mahasiswa melihat nilai asesmennya sendiri yang sudah Released, tidak milik teman."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.teacher=User.objects.create_user('mdosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('mgpm');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+        cls.me=User.objects.create_user('mmhs')
+        LoginProfile.objects.create(user=cls.me,domain_user_id=Student.objects.get(nim='2026IF001').user_id)
+
+    def _upload(self,aksi,wb):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf=io.BytesIO();wb.save(buf)
+        return self.client.post('/classes/K66/aksi/',{'aksi':aksi,'berkas':SimpleUploadedFile('x.xlsx',buf.getvalue())})
+
+    def _scores_as_draft(self):
+        from openpyxl import load_workbook
+        self.client.force_login(self.teacher)
+        self._upload('impor_rps',load_workbook(io.BytesIO(self.client.get('/classes/K66/template/rps/').content)))
+        self.client.post('/classes/K66/aksi/',{'aksi':'ajukan_rps'})
+        self.client.force_login(self.gpm);self.client.post('/classes/K66/aksi/',{'aksi':'verifikasi_rps'})
+        self.client.force_login(self.teacher)
+        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content));ws=wb['Nilai']
+        for row in range(2,ws.max_row+1):
+            mine=ws.cell(row=row,column=1).value=='2026IF001'
+            for col,v in zip((3,4,5),(94,92,90) if mine else (11,22,33)):ws.cell(row=row,column=col,value=v)
+        self._upload('impor_nilai',wb)
+
+    def test_no_section_before_rps_verified(self):
+        self.client.force_login(self.me)
+        page=self.client.get('/classes/K66/')
+        self.assertEqual(page.status_code,200);self.assertNotContains(page,'Nilai saya')
+
+    def test_draft_hidden_then_released_own_scores_only(self):
+        self._scores_as_draft()
+        self.client.force_login(self.me)
+        page=self.client.get('/classes/K66/')
+        self.assertContains(page,'Nilai saya');self.assertContains(page,'Belum dirilis')
+        self.assertTrue(all(row['score'] is None for row in page.context['my_scores']))
+        self.assertNotContains(page,'94 / 100')
+        self.client.force_login(self.teacher);self.client.post('/classes/K66/aksi/',{'aksi':'rilis_nilai'})
+        self.client.force_login(self.me)
+        page=self.client.get('/classes/K66/')
+        self.assertEqual([(r['assessment'].code,r['score'].raw_score) for r in page.context['my_scores']],
+            [('A1',Decimal(94)),('A2',Decimal(92)),('A3',Decimal(90))])
+        self.assertContains(page,'94 / 100')
+        for other in ('11 / 100','22 / 100','33 / 100','Nilai mahasiswa','2026IF002'):self.assertNotContains(page,other)
+
+    def test_staff_do_not_get_personal_section(self):
+        self._scores_as_draft()
+        self.client.force_login(self.teacher)
+        page=self.client.get('/classes/K66/')
+        self.assertNotIn('my_scores',page.context);self.assertContains(page,'Nilai mahasiswa')
+
+
+class DataDasarTests(TestCase):
+    """BPMN T06 di dalam aplikasi: dari kerangka Kaprodi sampai wali, tanpa Django Admin."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.kaprodi=User.objects.create_user('ddkap');LoginProfile.objects.create(user=cls.kaprodi,domain_user_id='U01')
+        cls.teacher=User.objects.create_user('dddosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('ddgpm');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+        cls.wali=User.objects.create_user('ddwali');LoginProfile.objects.create(user=cls.wali,domain_user_id='U04')
+
+    def _file(self,wb):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf=io.BytesIO();wb.save(buf);return SimpleUploadedFile('x.xlsx',buf.getvalue())
+
+    def _kaprodi_setup(self):
+        from pathlib import Path
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        uat=Path(__file__).resolve().parent.parent/'uat'
+        self.client.force_login(self.kaprodi)
+        self.client.post('/kurikulum/impor/',{'aksi':'impor','program':'PRG01',
+            'berkas':SimpleUploadedFile('k.xlsx',(uat/'kerangka-uat.xlsx').read_bytes())})
+        cur=Curriculum.objects.get(code='KUR-UAT',version=1)
+        self.client.post(f'/kurikulum/{cur.pk}/impor-target/',{'aksi':'impor',
+            'berkas':SimpleUploadedFile('t.xlsx',(uat/'target-uat.xlsx').read_bytes())})
+        self.client.post(f'/kurikulum/{cur.pk}/angkatan/',{'entry_year':2028})
+        self.assertTrue(Cohort.objects.filter(curriculum=cur,entry_year=2028).exists())
+        return cur
+
+    def _basic_wb(self,cur,**override):
+        from openpyxl import load_workbook
+        wb=load_workbook(io.BytesIO(self.client.get(f'/kurikulum/{cur.pk}/template/data-dasar/').content))
+        rows={'Mahasiswa':[[f'2028IF00{i}',f'Mahasiswa UAT {i}',f'mhs2028{i}@example.invalid',2028] for i in (1,2,3)],
+              'Kelas':[['2028-UAT201-A','UAT201','2026/2027 GANJIL',2028]],
+              'Pengampu':[['2028-UAT201-A','u2@example.invalid']],
+              'Peserta':[['2028-UAT201-A',f'2028IF00{i}'] for i in (1,2,3)],
+              'Perwalian':[[f'2028IF00{i}','u4@example.invalid','2026-08-01',None] for i in (1,2,3)]}
+        rows.update(override)
+        for sheet,data in rows.items():
+            for r in data:wb[sheet].append(r)
+        return wb
+
+    def test_template_lists_references_and_is_kaprodi_only(self):
+        cur=self._kaprodi_setup()
+        from openpyxl import load_workbook
+        wb=load_workbook(io.BytesIO(self.client.get(f'/kurikulum/{cur.pk}/template/data-dasar/').content))
+        self.assertEqual(wb.sheetnames[:6],['Petunjuk','Mahasiswa','Kelas','Pengampu','Peserta','Perwalian'])
+        self.assertIn(['UAT201','Uji Analisis Sistem',3],[list(r) for r in wb['Daftar_MK'].iter_rows(min_row=2,values_only=True)])
+        emails=[r[0] for r in wb['Daftar_Dosen'].iter_rows(min_row=2,values_only=True)]
+        self.assertIn('u2@example.invalid',emails);self.assertIn('u4@example.invalid',emails)
+        self.client.force_login(self.teacher)
+        self.assertIn(self.client.get(f'/kurikulum/{cur.pk}/template/data-dasar/').status_code,(403,404))
+
+    def test_periksa_saves_nothing_and_errors_are_atomic(self):
+        cur=self._kaprodi_setup()
+        before=(Student.objects.count(),ClassSection.objects.count(),Enrollment.objects.count(),StudentAdvisor.objects.count())
+        response=self.client.post(f'/kurikulum/{cur.pk}/impor-data-dasar/',{'aksi':'periksa','berkas':self._file(self._basic_wb(cur))},follow=True)
+        self.assertContains(response,'Periksa lolos');self.assertContains(response,'mahasiswa 3 baru')
+        bad=self._basic_wb(cur,Kelas=[['2028-UAT201-A','XX999','2099 GANJIL',2030]],
+            Pengampu=[['2028-UAT201-A','u4@example.invalid']],Peserta=[['2028-UAT201-A','9999X']])
+        response=self.client.post(f'/kurikulum/{cur.pk}/impor-data-dasar/',{'aksi':'impor','berkas':self._file(bad)},follow=True)
+        for text in ('Impor ditolak','XX999','2099 GANJIL','belum tertaut','bukan akun Dosen Pengampu','9999X'):
+            self.assertContains(response,text)
+        self.assertEqual((Student.objects.count(),ClassSection.objects.count(),Enrollment.objects.count(),StudentAdvisor.objects.count()),before)
+
+    def test_reimport_is_idempotent_and_overlap_rejected(self):
+        cur=self._kaprodi_setup()
+        self.client.post(f'/kurikulum/{cur.pk}/impor-data-dasar/',{'aksi':'impor','berkas':self._file(self._basic_wb(cur))})
+        counts=(Student.objects.count(),ClassSection.objects.count(),Enrollment.objects.count(),StudentAdvisor.objects.count())
+        response=self.client.post(f'/kurikulum/{cur.pk}/impor-data-dasar/',{'aksi':'impor','berkas':self._file(self._basic_wb(cur))},follow=True)
+        self.assertContains(response,'mahasiswa 0 baru (3 sudah ada)')
+        self.assertEqual((Student.objects.count(),ClassSection.objects.count(),Enrollment.objects.count(),StudentAdvisor.objects.count()),counts)
+        overlap=self._basic_wb(cur,Mahasiswa=[],Kelas=[],Pengampu=[],Peserta=[],
+            Perwalian=[['2028IF001','u4@example.invalid','2027-01-01',None]])
+        response=self.client.post(f'/kurikulum/{cur.pk}/impor-data-dasar/',{'aksi':'impor','berkas':self._file(overlap)},follow=True)
+        self.assertContains(response,'bertumpuk')
+
+    def test_full_chain_in_app_without_admin(self):
+        from openpyxl import load_workbook
+        cur=self._kaprodi_setup()
+        response=self.client.post(f'/kurikulum/{cur.pk}/impor-data-dasar/',{'aksi':'impor','berkas':self._file(self._basic_wb(cur))},follow=True)
+        self.assertContains(response,'Impor berhasil')
+        cl=ClassSection.objects.get(code='2028-UAT201-A')
+        self.assertContains(self.client.get(f'/kurikulum/{cur.pk}/'),'2028-UAT201-A')
+        # Dosen: kelas baru muncul dengan tombolnya; susun RPS dari template.
+        self.client.force_login(self.teacher)
+        self.assertContains(self.client.get('/classes/'),'2028-UAT201-A')
+        wb=load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/rps/').content))
+        self.assertEqual([r[0] for r in wb['Daftar_CPL'].iter_rows(min_row=2,values_only=True)],['CPL-01','CPL-02'])
+        for w in range(1,17):
+            wb['Pertemuan'].cell(row=w+1,column=2,value=f'Materi {w}');wb['Pertemuan'].cell(row=w+1,column=3,value='Ceramah');wb['Pertemuan'].cell(row=w+1,column=4,value=100)
+        wb['CPMK'].append(['CPMK-1','Menganalisis kebutuhan sistem','Cognitive',4])
+        wb['CPMK_CPL'].append(['CPMK-1','CPL-01',1,'Analisis']);wb['CPMK_CPL'].append(['CPMK-1','CPL-02',1,'Rancangan'])
+        wb['Asesmen'].append(['A1','UAS Analisis','Test',1,100,None])
+        wb['Asesmen_CPMK'].append(['A1','CPMK-1',1])
+        response=self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'impor_rps','berkas':self._file(wb)},follow=True)
+        self.assertContains(response,'RPS versi 1 tersimpan')
+        self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'ajukan_rps'})
+        self.client.force_login(self.gpm);self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'verifikasi_rps'})
+        self.client.force_login(self.teacher)
+        wb=load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/nilai/').content))
+        self.assertEqual([r[0] for r in wb['Nilai'].iter_rows(min_row=2,values_only=True)],['2028IF001','2028IF002','2028IF003'])
+        for row,score in zip(range(2,5),(90,80,50)):wb['Nilai'].cell(row=row,column=3,value=score)
+        self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'impor_nilai','berkas':self._file(wb)})
+        self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'rilis_nilai'})
+        response=self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'hitung'},follow=True)
+        self.assertContains(response,'Capaian kelas dihitung')
+        result=Achievement.objects.get(run__class_ref=cl,scope='Class',target_ref__cpl__code='CPL-01')
+        self.assertEqual((result.attained_count,result.valid_count),(2,3))  # ambang 70 dari target-uat
+        # Wali: perwalian dari berkas yang sama muncul, dan 2028IF003 ditandai.
+        self.client.force_login(self.wali)
+        nims=[s.nim for s in self.client.get('/students/?q=2028').context['page']]
+        self.assertEqual(nims,['2028IF001','2028IF002','2028IF003'])
+        flagged=[s.nim for s in self.client.get('/students/?q=2028&perhatian=1').context['page']]
+        self.assertEqual(flagged,['2028IF003'])
+
+
+class ImporNilaiLuarTests(TestCase):
+    """K-12: unggah nilai dari ekspor SIAP dan dari sheet mata kuliah workbook asesmen (kelas K66, IF006)."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.teacher=User.objects.create_user('sdosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('sgpm');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+        cls.nims=list(Enrollment.objects.filter(class_ref_id='K66').order_by('student__nim').values_list('student__nim',flat=True))
+
+    def _post(self,aksi,wb):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf=io.BytesIO();wb.save(buf)
+        return self.client.post('/classes/K66/aksi/',{'aksi':aksi,'berkas':SimpleUploadedFile('x.xlsx',buf.getvalue())},follow=True)
+
+    def _verified(self,assessments,parts):
+        from openpyxl import load_workbook
+        self.client.force_login(self.teacher)
+        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/rps/').content))
+        for sheet,rows in (('Asesmen',assessments),('Asesmen_CPMK',parts)):
+            ws=wb[sheet];ws.delete_rows(2,ws.max_row)
+            for r in rows:ws.append(r)
+        self.assertContains(self._post('impor_rps',wb),'tersimpan sebagai Draft')
+        self.client.post('/classes/K66/aksi/',{'aksi':'ajukan_rps'})
+        self.client.force_login(self.gpm);self.client.post('/classes/K66/aksi/',{'aksi':'verifikasi_rps'})
+        self.client.force_login(self.teacher)
+        return Rps.objects.get(class_ref_id='K66',status='Verified')
+
+    def _three(self):
+        return self._verified([['A1','Tugas','Tugas',0.2,100,None],['A2','UTS','UTS',0.2,100,None],['A3','UAS','UAS',0.6,100,None]],
+                              [['A1','CPMK-1',1],['A2','CPMK-1',1],['A3','CPMK-2',1]])
+
+    def _siap(self,code='IF006',extra_nim='2099IF999'):
+        from openpyxl import Workbook
+        wb=Workbook();ws=wb.active;ws.title='Sheet1'
+        ws.append(['Mata Kuliah',f': {code} - Jaringan Komputer']);ws.append(['Tahun Ajaran',': 2026']);ws.append(['Semester',': Genap']);ws.append([])
+        ws.append(['No','NIM','Nama','Nilai Aktivitas Partisipatif','Nilai Hasil Proyek','Nilai Tugas','Nilai Quiz','Nilai UTS','Nilai UAS','Nilai Akhir Angka','Nilai Akhir Huruf'])
+        for i,nim in enumerate(self.nims+[extra_nim],start=1):
+            ws.append([i,nim,f'Mhs {i}',80,85,70+i,60,75,90 if i==1 else 65,80.5,'A'])
+        return wb
+
+    def test_siap_components_map_to_assessments_and_outsiders_are_skipped(self):
+        rps=self._three()
+        response=self._post('impor_nilai',self._siap())
+        self.assertContains(response,'30 baru')
+        self.assertContains(response,'Format dikenali: ekspor SIAP')
+        self.assertContains(response,'1 NIM bukan peserta kelas ini dilewati')
+        first=Enrollment.objects.get(class_ref_id='K66',student__nim=self.nims[0])
+        got={s.assessment.code:s.raw_score for s in Score.objects.filter(enrollment=first,assessment__rps=rps)}
+        self.assertEqual(got,{'A1':Decimal(71),'A2':Decimal(75),'A3':Decimal(90)})
+        self.assertTrue(all(s.status=='Draft' for s in Score.objects.filter(assessment__rps=rps)))
+        self.assertEqual(RubricScore.objects.filter(score__assessment__rps=rps).first().feedback,'Diimpor dari ekspor SIAP')
+
+    def test_siap_for_other_course_is_rejected(self):
+        rps=self._three()
+        response=self._post('impor_nilai',self._siap(code='MKK231'))
+        self.assertContains(response,'Berkas untuk mata kuliah MKK231, sedangkan kelas ini IF006')
+        self.assertFalse(Score.objects.filter(assessment__rps=rps).exists())
+
+    def test_workbook_course_sheet_final_score_picks_right_sheet(self):
+        from openpyxl import Workbook
+        rps=self._verified([['NA','Nilai Akhir','Akhir',1,100,None]],[['NA','CPMK-1',0.5],['NA','CPMK-2',0.5]])
+        wb=Workbook();summary=wb.active;summary.title='Mhs-Smt1'
+        summary.append(['','SEMESTER 1','','CPL:','','CPL-01']);summary.append(['','','','MK:','','IF006'])
+        summary.append(['NO','NIM','NAMA','SMT','POIN'])
+        for nim in self.nims:summary.append([1,nim,'x',1,10])
+        def course(title,code,score):
+            ws=wb.create_sheet(title)
+            ws.append([len(self.nims),'',code,'NAMA MK','Skor CPL:','','Peserta :','Kelulusan CPL: ','Bobot CPL-07 :'])
+            ws.append([22,'','','',0.7,'',10,1,3])
+            ws.append(['Ang','Kelas','NIM','Nama Mahasiswa','Semester','Status','Nilai Akhir Angka ','Nilai Akhir Huruf ','Nilai Bobot (0-4)','PoinBiner','PoinFuzzy','Keputusan'])
+            for nim in self.nims+['24060122000000']:ws.append([26,'A',nim,'x',2,'BARU',score,'B',3,2,1.5,'LULUS'])
+        course('PBO23','PBO',11);course('IF00623','IF006',77.25)
+        response=self._post('impor_nilai',wb)
+        self.assertContains(response,'10 baru')
+        self.assertContains(response,'Format dikenali: sheet nilai mata kuliah (sheet IF00623)')
+        self.assertContains(response,'Nilai Akhir Angka&quot; → NA')
+        self.assertEqual(set(Score.objects.filter(assessment__rps=rps).values_list('raw_score',flat=True)),{Decimal('77.25')})
+
+    def test_ambiguous_or_unmatched_columns_are_rejected(self):
+        rps=self._verified([['A1','UTS Teori','Ujian',0.5,100,None],['A2','UTS Praktik','Ujian',0.5,100,None]],
+                           [['A1','CPMK-1',1],['A2','CPMK-2',1]])
+        response=self._post('impor_nilai',self._siap())
+        self.assertContains(response,'cocok dengan lebih dari satu asesmen')
+        self.assertFalse(Score.objects.filter(assessment__rps=rps).exists())
+
+
+class KonversiWorkbookTests(TestCase):
+    """Workbook asesmen prodi → template Kerangka + Data dasar → alur resmi sampai wali (angkatan uji 2029)."""
+    @classmethod
+    def setUpTestData(cls):
+        from datetime import date
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.kaprodi=User.objects.create_user('kvkap');LoginProfile.objects.create(user=cls.kaprodi,domain_user_id='U01')
+        cls.teacher=User.objects.create_user('kvdosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('kvgpm');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+        cls.wali=User.objects.create_user('kvwali');LoginProfile.objects.create(user=cls.wali,domain_user_id='U04')
+        Period.objects.create(id='P2029A',code='2029/2030 GANJIL',starts_on=date(2029,8,1),ends_on=date(2030,1,31))
+        Period.objects.create(id='P2029B',code='2029/2030 GENAP',starts_on=date(2030,2,1),ends_on=date(2030,7,31))
+
+    def _parsed(self):
+        from obe.importers import CourseSheet, ParsedWorkbook, ResultRow, StudentRow
+        students=[StudentRow(f'2406012990{i}',f'MAHASISWA {i}') for i in (1,2,3)]
+        alg=CourseSheet('ALG29','ALGX','ALGORITMA DASAR',1,(('CPL-01',Decimal(3)),),
+            tuple(ResultRow(s.nim,s.name,'A' if i<2 else 'B',Decimal(v),4+i) for i,(s,v) in enumerate(zip(students,(80,72,55)))))
+        bdx=CourseSheet('BDX30','BDX','BASIS DATA',2,(('CPL-01',Decimal(2)),('CPL-02',Decimal(1))),
+            tuple(ResultRow(s.nim,s.name,'A',Decimal(70),4) for s in students))
+        return ParsedWorkbook(path=None,sha256='x',cohort_year=2029,students=tuple(students),courses=(alg,bdx),
+                              expected_weights={},warnings=())
+
+    def _convert(self):
+        from unittest import mock
+        from openpyxl import load_workbook
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.force_login(self.kaprodi)
+        with mock.patch('obe.kaprodi_views.parse_upload',return_value=self._parsed()):
+            response=self.client.post('/kurikulum/konversi-workbook/',{'program':'PRG01','berkas':SimpleUploadedFile('w.xlsx',b'x')})
+        self.assertEqual(response.status_code,200)
+        self.assertIn('angkatan-2029.xlsx',response['Content-Disposition'])
+        return load_workbook(io.BytesIO(response.content))
+
+    def _upload(self,url,aksi,wb,**extra):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buf=io.BytesIO();wb.save(buf)
+        return self.client.post(url,{'aksi':aksi,'berkas':SimpleUploadedFile('x.xlsx',buf.getvalue()),**extra},follow=True)
+
+    def test_conversion_content_and_missing_parts_block_import(self):
+        wb=self._convert()
+        self.assertEqual([r for r in wb['MataKuliah'].iter_rows(min_row=2,values_only=True)],[('ALGX','Algoritma Dasar',3,1),('BDX','Basis Data',2,2)])
+        self.assertEqual([r for r in wb['CPL'].iter_rows(min_row=2,values_only=True)],[('CPL-01',None),('CPL-02',None)])
+        self.assertEqual(sorted(r[0] for r in wb['Kelas'].iter_rows(min_row=2,values_only=True)),['ALG29-A','ALG29-B','BDX30-A'])
+        self.assertEqual(wb['Peserta'].max_row-1,6)
+        self.assertEqual(wb['Mahasiswa'].max_row-1,3)
+        response=self._upload('/kurikulum/impor/','periksa',wb,program='PRG01')
+        self.assertContains(response,'pernyataan wajib diisi')
+        self.assertFalse(Curriculum.objects.filter(code='KUR-WB2029').exists())
+
+    def test_not_a_workbook_and_non_kaprodi(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.force_login(self.kaprodi)
+        buf=io.BytesIO();__import__('openpyxl').Workbook().save(buf)
+        response=self.client.post('/kurikulum/konversi-workbook/',{'program':'PRG01','berkas':SimpleUploadedFile('w.xlsx',buf.getvalue())},follow=True)
+        self.assertContains(response,'Konversi gagal')
+        self.client.force_login(self.teacher)
+        response=self.client.post('/kurikulum/konversi-workbook/',{'program':'PRG01','berkas':SimpleUploadedFile('w.xlsx',buf.getvalue())})
+        self.assertEqual(response.status_code,403)
+
+    def test_full_chain_from_workbook_to_wali(self):
+        from openpyxl import Workbook, load_workbook
+        wb=self._convert()
+        wb['CPL']['B2']='Mampu merancang algoritma';wb['CPL']['B3']='Mampu mengelola data'
+        for kelas in ('ALG29-A','ALG29-B','BDX30-A'):wb['Pengampu'].append([kelas,'u2@example.invalid'])
+        for i in (1,2,3):wb['Perwalian'].append([f'2406012990{i}','u4@example.invalid','2026-08-01',None])
+        self.assertContains(self._upload('/kurikulum/impor/','impor',wb,program='PRG01'),'KUR-WB2029 versi 1')
+        cur=Curriculum.objects.get(code='KUR-WB2029')
+        self.client.post(f'/kurikulum/{cur.pk}/angkatan/',{'entry_year':2029})
+        response=self._upload(f'/kurikulum/{cur.pk}/impor-data-dasar/','impor',wb)
+        self.assertContains(response,'mahasiswa 3 baru; kelas 3 baru; penugasan pengampu 3 baru; peserta kelas 6 baru; perwalian 3 baru')
+        from obe.services import calculate_class  # noqa: F401  (alur lewat tombol di bawah)
+        cl=ClassSection.objects.get(code='ALG29-A')
+        OutcomeTarget.objects.create(period=cl.period,cpl=Cpl.objects.get(curriculum=cur,code='CPL-01'),
+            formula=FormulaPolicy.objects.filter(program_id='PRG01').first(),threshold=Decimal(70),target_percent=Decimal(75),
+            set_by_id='U01',set_at=timezone.now()-timezone.timedelta(days=1))
+        # Dosen: RPS satu asesmen "Nilai Akhir", lalu unggah sheet MK workbook apa adanya.
+        self.client.force_login(self.teacher)
+        rps=load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/rps/').content))
+        for w in range(1,17):
+            for col,v in ((2,f'Materi {w}'),(3,'Ceramah'),(4,100)):rps['Pertemuan'].cell(row=w+1,column=col,value=v)
+        rps['CPMK'].append(['CPMK-1','Merancang algoritma','Cognitive',4])
+        rps['CPMK_CPL'].append(['CPMK-1','CPL-01',1,'-'])
+        rps['Asesmen'].append(['NA','Nilai Akhir','Akhir',1,100,None]);rps['Asesmen_CPMK'].append(['NA','CPMK-1',1])
+        self.assertContains(self._upload(f'/classes/{cl.pk}/aksi/','impor_rps',rps),'RPS versi 1 tersimpan')
+        self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'ajukan_rps'})
+        self.client.force_login(self.gpm);self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'verifikasi_rps'})
+        self.client.force_login(self.teacher)
+        source=Workbook();ws=source.active;ws.title='ALG29'
+        ws.append([3,'','ALGX','ALGORITMA DASAR','Skor CPL:','','Peserta :','','Bobot CPL-01 :']);ws.append([29,'','','',0.7,'',3,1,3])
+        ws.append(['Ang','Kelas','NIM','Nama Mahasiswa','Semester','Status','Nilai Akhir Angka (0,00-100,00)','Nilai Akhir Huruf (A/B/C/D/E)'])
+        for nim,kelas,score in (('24060129901','A',80),('24060129902','A',72),('24060129903','B',55)):ws.append([29,kelas,nim,'x',1,'BARU',score,'B'])
+        response=self._upload(f'/classes/{cl.pk}/aksi/','impor_nilai',source)
+        self.assertContains(response,'2 baru');self.assertContains(response,'1 NIM bukan peserta kelas ini dilewati')
+        self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'rilis_nilai'})
+        self.assertContains(self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'hitung'},follow=True),'Capaian kelas dihitung')
+        result=Achievement.objects.get(run__class_ref=cl,scope='Class',target_ref__cpl__code='CPL-01')
+        self.assertEqual((result.attained_count,result.valid_count),(2,2))
+        self.client.force_login(self.wali)
+        self.assertEqual([s.nim for s in self.client.get('/students/?q=24060129').context['page']],
+                         ['24060129901','24060129902','24060129903'])

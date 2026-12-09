@@ -58,6 +58,23 @@ def verify_rps(user, pk):
 
 
 @transaction.atomic
+def return_rps(user, pk, reason):
+    """GPM returns a submitted version intact; its decision remains auditable."""
+    rps=Rps.objects.select_for_update().get(pk=pk)
+    actor=require_role(user,['GPM'],rps.class_ref_id)
+    if rps.author_id==actor.id:raise ValidationError('Pembuat RPS tidak dapat meninjau RPS sendiri.')
+    if rps.status!='Submitted':raise ValidationError('Hanya RPS Submitted yang dapat dikembalikan.')
+    reason=str(reason or '').strip()
+    if not reason:raise ValidationError('Catatan perbaikan wajib diisi.')
+    if len(reason)>4000:raise ValidationError('Catatan perbaikan maksimal 4000 karakter.')
+    rps.status='Draft';rps.submitted_at=None;rps.verified_by=None;rps.verified_at=None
+    rps.full_clean();rps.save()
+    Approval.objects.create(rps=rps,submitted_by=rps.author,reviewer=actor,
+        from_status='Submitted',to_status='Draft',comment=reason,decided_at=timezone.now())
+    audit(actor,'ReturnRPS',{'status':'Submitted'},{'status':'Draft','reason':reason},rps=rps)
+
+
+@transaction.atomic
 def submit_rps(user, pk):
     """K-11: Dosen Pengampu mengajukan RPS Draft agar diperiksa GPM."""
     rps=Rps.objects.select_for_update().get(pk=pk)
@@ -366,6 +383,38 @@ def _incoming_course_weight(cpl_id, version):
     ),Decimal('0'))
 
 
+def _profile_cpmk_results(student, runs):
+    """Read frozen CPMK values, including those without a separate CPMK target.
+
+    A CPL source coefficient includes the CPMK's share of that CPL. Dividing
+    the weighted sum for that branch by its coefficient sum cancels that share.
+    Use just one CPL branch per run/CPMK, never duplicate it across CPLs.
+    """
+    achievements=list(Achievement.objects.filter(run__in=runs,scope='Student',student=student)
+        .select_related('run','target_ref'))
+    by_id={a.id:a for a in achievements}
+    branches={}
+    for source in (AchievementSource.objects.filter(achievement__in=achievements)
+            .select_related('assessment_map__rps_cpmk__cpmk','assessment_map__rps_cpmk__rps')
+            .order_by('achievement_id','id')):
+        rc=source.assessment_map.rps_cpmk
+        key=(source.achievement_id,rc.id)
+        branch=branches.setdefault(key,{'rc':rc,'weight':Decimal(0),'value':Decimal(0)})
+        branch['weight']+=source.coefficient
+        branch['value']+=source.standardized_score*source.coefficient
+    values={}
+    run_by_id={run.id:run for run in runs}
+    # Explicit CPMK snapshots take priority over reconstruction from CPL paths.
+    for (achievement_id,_),branch in sorted(branches.items(),
+            key=lambda item:(by_id[item[0][0]].target_ref.cpmk_id is None,item[0])):
+        ach=by_id[achievement_id];rc=branch['rc']
+        if not branch['weight']:continue
+        value=ach.value if ach.target_ref.cpmk_id else branch['value']/branch['weight']
+        values.setdefault((ach.run_id,rc.id),(run_by_id[ach.run_id],rc,value))
+    cpl_snapshots={(a.run_id,a.target_ref.cpl_id):a for a in achievements if a.target_ref.cpl_id}
+    return list(values.values()),cpl_snapshots
+
+
 def build_student_cpl_profile(student):
     """Build an auditable student profile from Django tables.
 
@@ -383,21 +432,8 @@ def build_student_cpl_profile(student):
     """
     runs=_latest_student_runs(student)
     if not runs:return {'groups':[],'average':Decimal('0'),'run_count':0,'warnings':[]}
-    run_ids=[run.id for run in runs]
-    rc_achievements=list(Achievement.objects.filter(
-        run_id__in=run_ids,scope='Student',student=student,
-        target_ref__cpmk_id__isnull=False
-    ).select_related(
-        'run__class_ref__period','run__class_ref__curriculum_course__course',
-        'target_ref__cpmk'
-    ))
-    sources=(AchievementSource.objects.filter(achievement_id__in=[a.id for a in rc_achievements])
-        .select_related('assessment_map__rps_cpmk__rps','assessment_map__rps_cpmk__cpmk')
-        .order_by('achievement_id','id'))
-    rps_cpmk_by_achievement={}
-    for source in sources:
-        rps_cpmk_by_achievement.setdefault(source.achievement_id,source.assessment_map.rps_cpmk)
-    mapping_ids=[item.id for item in rps_cpmk_by_achievement.values()]
+    rc_results,cpl_snapshots=_profile_cpmk_results(student,runs)
+    mapping_ids=[rc.id for _,rc,_ in rc_results]
     mappings=(CpmkCplMap.objects.filter(rps_cpmk_id__in=mapping_ids,status='Approved')
         .select_related(
             'rps_cpmk__cpmk','rps_cpmk__rps',
@@ -407,12 +443,9 @@ def build_student_cpl_profile(student):
     for mapping in mappings:mappings_by_rc.setdefault(mapping.rps_cpmk_id,[]).append(mapping)
 
     course_parts={};course_grade_cache={}
-    for achievement in rc_achievements:
-        rps_cpmk=rps_cpmk_by_achievement.get(achievement.id)
-        if not rps_cpmk:continue
+    for run,rps_cpmk,rc_value in rc_results:
         for mapping in mappings_by_rc.get(rps_cpmk.id,[]):
             course_map=mapping.course_cpl_map
-            run=achievement.run
             key=(course_map.cpl_id,run.class_ref.curriculum_course_id)
             if key not in course_parts:
                 grade_key=(run.id,rps_cpmk.rps_id)
@@ -423,16 +456,17 @@ def build_student_cpl_profile(student):
                     'course':run.class_ref.curriculum_course.course,
                     'period':run.class_ref.period,
                     'run':run,
+                    'cpl_snapshot':cpl_snapshots.get((run.id,course_map.cpl_id)),
                     'mapping_version':course_map.version,
                     'raw_course_weight':course_map.contribution,
                     'final_course_score':course_grade_cache[grade_key],
                     'rcs':[],
                     'mk_cpl_score':Decimal('0'),
                 }
-            rc_contribution=achievement.value*mapping.contribution
+            rc_contribution=rc_value*mapping.contribution
             course_parts[key]['rcs'].append({
                 'code':rps_cpmk.cpmk.code,
-                'score':achievement.value,
+                'score':rc_value,
                 'weight':mapping.contribution,
                 'contribution':rc_contribution,
             })
@@ -572,6 +606,49 @@ def build_student_cpl_profile(student):
         'average':_round2(average),
         'run_count':len(runs),
         'warnings':warnings,
+    }
+
+
+def annotate_cpl_thresholds(profile):
+    """Mark each CPL against its individual threshold (Dosen Wali decision D09).
+
+    Formulas stay untouched; this only reads the threshold already frozen in the
+    newest CPL snapshot (Achievement.target), or the imported dataset threshold.
+    Without a snapshot, the latest CPL target of that CPL is used. A CPL with no
+    known threshold is left unmarked rather than guessed.
+    """
+    dataset=profile.get('dataset') if profile.get('imported') else None
+    below=[]
+    for group in profile['groups']:
+        threshold=None
+        if dataset is not None:
+            threshold=dataset.threshold
+        else:
+            snapshots=[course['cpl_snapshot'] for course in group.get('courses',[]) if course.get('cpl_snapshot')]
+            if snapshots:
+                threshold=max(snapshots,key=lambda a:(a.run.completed_at,a.id)).target
+            else:
+                cpl_id=group.get('id') or getattr(group.get('cpl'),'id',None)
+                target=(OutcomeTarget.objects.filter(cpl_id=cpl_id,cpmk__isnull=True)
+                    .order_by('-period__starts_on','-set_at').first()) if cpl_id else None
+                threshold=target.threshold if target else None
+        group['threshold']=threshold
+        group['below_threshold']=threshold is not None and group['value']<threshold
+        if group['below_threshold']:below.append(group)
+    profile['below_groups']=below
+    profile['threshold_known']=all(group['threshold'] is not None for group in profile['groups'])
+    return profile
+
+
+def student_attention(student):
+    """Short CPL status for lists: measured?, CPL below threshold, lowest value."""
+    profile=annotate_cpl_thresholds(build_imported_student_profile(student) or build_student_cpl_profile(student))
+    groups=profile['groups']
+    return {
+        'measured':bool(groups),
+        'below':[group['code'] for group in profile['below_groups']],
+        'lowest':min(groups,key=lambda group:group['value']) if groups else None,
+        'threshold_known':profile['threshold_known'],
     }
 
 

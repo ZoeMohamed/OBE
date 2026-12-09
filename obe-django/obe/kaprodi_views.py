@@ -5,15 +5,19 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpResponse
+from django.db import IntegrityError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from .akademik_import import build_basic_template, import_basic_workbook
+from .workbook_convert import build_conversion, parse_upload
 from .kaprodi_import import (
     build_curriculum_template, build_target_template, import_curriculum_workbook,
     import_target_workbook, latest_cpls,
 )
 from .models import *
 from .permissions import role_programs
+from .kaprodi_edit import CurriculumEditForm, CohortLinkForm, edit_formsets, save_curriculum_revision, link_cohort
 
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 
@@ -83,6 +87,20 @@ def curriculum_list(request):
     })
 
 
+def _class_rows(cur):
+    """T06: kelas kurikulum ini beserta jumlah pengampu dan peserta."""
+    from collections import Counter
+    classes = list(ClassSection.objects.filter(curriculum_course__curriculum=cur)
+                   .select_related('curriculum_course__course', 'period', 'cohort')
+                   .order_by('-period__starts_on', 'code'))
+    ids = [c.pk for c in classes]
+    teachers = Counter(TeachingAssignment.objects.filter(class_ref_id__in=ids).values_list('class_ref_id', flat=True))
+    members = Counter(Enrollment.objects.filter(class_ref_id__in=ids).values_list('class_ref_id', flat=True))
+    for c in classes:
+        c.n_pengampu, c.n_peserta = teachers[c.pk], members[c.pk]
+    return classes
+
+
 @login_required
 def curriculum_detail(request, pk):
     cur = _curriculum_or_404(request.user, pk)
@@ -106,6 +124,9 @@ def curriculum_detail(request, pk):
         'cur': cur, 'placed': placed, 'total_credits': sum(cc.course.credits for cc in placed),
         'cpls': cpls, 'matrix': matrix, 'totals': totals, 'unmeasured': unmeasured,
         'rationales': rationales, 'targets': targets,
+        'cohorts': Cohort.objects.filter(curriculum=cur).order_by('entry_year'),
+        'cohort_form': CohortLinkForm(),
+        'classes': _class_rows(cur),
         'can_import': request.user.is_superuser or cur.program_id in _kaprodi_programs(request.user),
     })
 
@@ -173,3 +194,110 @@ def target_import(request, pk):
     else:
         messages.success(request, f'Periksa lolos. Belum ada yang disimpan. Berkas ini akan menyimpan {body}')
     return redirect('curriculum_detail', pk=cur.pk)
+
+
+@login_required
+def curriculum_edit(request, pk):
+    cur = _curriculum_or_404(request.user, pk)
+    if cur.program_id not in _kaprodi_programs(request.user):
+        raise PermissionDenied
+    data = request.POST if request.method == 'POST' else None
+    form = CurriculumEditForm(data, initial={'total_points': cur.total_points})
+    groups = edit_formsets(cur, data)
+    if request.method == 'POST':
+        valid = form.is_valid()
+        for group in groups:
+            valid = group['forms'].is_valid() and valid
+        if valid:
+            tables = {g['sheet']: [f.cleaned_data for f in g['forms'] if f.cleaned_data and not f.cleaned_data.get('DELETE')] for g in groups}
+            try:
+                result = save_curriculum_revision(request.user, cur.pk, form.cleaned_data['total_points'], tables)
+            except ValidationError as exc:
+                for error in exc.messages:
+                    form.add_error(None, error)
+            except IntegrityError:
+                form.add_error(None, 'Data berubah saat disimpan. Periksa kembali lalu simpan ulang.')
+            else:
+                messages.success(request, f'Perubahan tersimpan sebagai {cur.code} versi {result["version"]}. Versi sebelumnya tetap tersimpan. Tetapkan target CPL dan tautkan angkatan untuk versi baru ini.')
+                for warning in result['warnings']:
+                    messages.warning(request, warning)
+                return redirect('curriculum_detail', pk=result['curriculum'].pk)
+    return render(request, 'obe/curriculum_edit.html', {'cur': cur, 'form': form, 'groups': groups})
+
+
+@login_required
+@require_POST
+def curriculum_cohort(request, pk):
+    cur = _curriculum_or_404(request.user, pk)
+    if cur.program_id not in _kaprodi_programs(request.user):
+        raise PermissionDenied
+    form = CohortLinkForm(request.POST)
+    if form.is_valid():
+        try:
+            cohort, changed = link_cohort(request.user, cur.pk, form.cleaned_data['entry_year'])
+        except ValidationError as exc:
+            for error in exc.messages:
+                messages.error(request, error)
+        except IntegrityError:
+            messages.error(request, 'Data angkatan berubah saat disimpan. Muat ulang dan periksa tautannya.')
+        else:
+            messages.success(request, f'Angkatan {cohort.entry_year} {"berhasil ditautkan" if changed else "sudah tertaut"} ke {cur.code} versi {cur.version}.')
+    else:
+        for errors in form.errors.values():
+            for error in errors:
+                messages.error(request, error)
+    return redirect('curriculum_detail', pk=cur.pk)
+
+
+@login_required
+def basic_template(request, pk):
+    cur = _curriculum_or_404(request.user, pk)
+    if not request.user.is_superuser and cur.program_id not in _kaprodi_programs(request.user):
+        raise PermissionDenied
+    safe = ''.join(ch if ch.isalnum() or ch in '-_' else '_' for ch in f'{cur.code}-v{cur.version}')
+    return _download(build_basic_template(cur), f'template-data-dasar-kelas-{safe}.xlsx')
+
+
+@login_required
+@require_POST
+def basic_import(request, pk):
+    cur = _curriculum_or_404(request.user, pk)
+    if not request.user.is_superuser and cur.program_id not in _kaprodi_programs(request.user):
+        raise PermissionDenied
+    try:
+        terapkan = _action(request)
+        f = _upload(request)
+        result = import_basic_workbook(request.user, cur.pk, f.read(), f.name, terapkan=terapkan)
+    except ValidationError as exc:
+        _rejected(request, exc)
+        return redirect('curriculum_detail', pk=cur.pk)
+    labels = {'mahasiswa': 'mahasiswa', 'kelas': 'kelas', 'pengampu': 'penugasan pengampu',
+              'peserta': 'peserta kelas', 'perwalian': 'perwalian'}
+    body = '; '.join(f'{labels[k]} {v["baru"]} baru' + (f' ({v["sudah_ada"]} sudah ada)' if v['sudah_ada'] else '')
+                     for k, v in result['counts'].items() if v['baru'] or v['sudah_ada'])
+    if terapkan:
+        messages.success(request, f'Impor berhasil. Tersimpan: {body}.')
+    else:
+        messages.success(request, f'Periksa lolos. Belum ada yang disimpan. Berkas ini akan menyimpan: {body}.')
+    return redirect('curriculum_detail', pk=cur.pk)
+
+
+@login_required
+@require_POST
+def workbook_convert(request):
+    """Workbook asesmen prodi → satu template Kerangka + Data dasar yang sudah terisi. Tidak menyimpan apa pun."""
+    programs = Program.objects.filter(pk__in=_kaprodi_programs(request.user)) if not request.user.is_superuser else Program.objects.all()
+    program = programs.filter(pk=request.POST.get('program', '')).first()
+    if program is None:
+        raise PermissionDenied
+    try:
+        f = request.FILES.get('berkas')
+        if not f:
+            raise ValidationError('Pilih berkas workbook asesmen lebih dulu.')
+        if not f.name.lower().endswith('.xlsx'):
+            raise ValidationError('Berkas harus berformat .xlsx.')
+        data, summary = build_conversion(parse_upload(f.read()), program)
+    except ValidationError as exc:
+        messages.error(request, 'Konversi gagal. ' + ' '.join(exc.messages))
+        return redirect('curriculum_list')
+    return _download(data, f'kerangka-dan-data-dasar-angkatan-{summary["year"]}.xlsx')

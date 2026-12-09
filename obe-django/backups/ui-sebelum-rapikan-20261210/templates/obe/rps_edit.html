@@ -1,0 +1,36 @@
+{% extends 'obe/base.html' %}{% load static %}
+{% block title %}Editor RPS {{ cl.code }} · OBELIKS{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'obe/curriculum_edit.css' %}">
+<div class="class-page curriculum-editor">
+<p class="eyebrow"><a href="{% url 'class_detail' cl.pk %}">{{ cl.code }}</a> / {{ cl.period.code }}</p>
+<h1>Susun RPS kelas</h1>
+<p>Lengkapi RPS, lalu simpan sebagai versi Draft baru. Setelah diperiksa, ajukan RPS dari halaman kelas.</p>
+{% if current %}<p>RPS terbaru: versi {{ current.version }} · {{ current.status }}. Versi dan nilai sebelumnya tetap tersimpan.</p>{% endif %}
+{% if sources %}
+<details class="card"><summary>Gunakan RPS kelas lain sebagai awal</summary>
+<form method="get"><label for="rps-source">RPS dari kelas yang Anda ampu pada kurikulum dan mata kuliah yang sama</label>
+<select id="rps-source" name="source"><option value="">RPS terbaru kelas ini</option>{% for item in sources %}<option value="{{ item.pk }}" {% if source.pk == item.pk %}selected{% endif %}>{{ item.class_ref.code }} · {{ item.class_ref.period.code }} · versi {{ item.version }}</option>{% endfor %}</select>
+<p>Memuat sumber akan mengganti isian form. Nilai, persetujuan, dan batas waktu asesmen tidak disalin.</p>
+<button type="submit">Muat isian dari RPS pilihan</button></form></details>
+{% endif %}
+{% if source %}<p class="notice">Isian awal dari {{ source.class_ref.code }} versi {{ source.version }}. Sesuaikan untuk periode {{ cl.period.code }}.</p>{% endif %}
+<details class="card"><summary>CPL yang diizinkan untuk mata kuliah ini</summary>
+{% for map in allowed %}<p><strong>{{ map.cpl.code }}</strong> — {{ map.cpl.statement }}</p>{% empty %}<p>Belum ada bobot CPL–MK Approved. Kaprodi perlu menyiapkannya sebelum RPS disimpan.</p>{% endfor %}</details>
+<form method="post">{% csrf_token %}{{ form.base }}
+{% if has_errors %}<div class="notice error" role="alert"><strong>RPS belum disimpan. Periksa kesalahan di bawah.</strong>{{ form.non_field_errors }}</div>{% endif %}
+<section class="card"><h2>K-07 · RPS</h2>{{ form.judul.label_tag }}{{ form.judul }}{{ form.judul.errors }}</section>
+<p>Isi tepat 16 pertemuan. Total bobot asesmen harus 1, dan total alokasi setiap asesmen ke CPMK harus 1. Baris tambahan kosong diabaikan; centang Hapus untuk mengeluarkannya dari versi baru.</p>
+{% for group in groups %}
+<section class="card" {% if group.addable %}data-formset="{{ group.forms.prefix }}"{% endif %}><h2>{{ group.title }}</h2>
+{{ group.forms.management_form }}{{ group.forms.non_form_errors }}
+<div class="editor-rows">{% for row in group.forms %}<fieldset class="editor-row"><legend>Baris {{ forloop.counter }}</legend>{{ row.non_field_errors }}
+{% for field in row %}<div class="editor-field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}
+</fieldset>{% endfor %}</div>
+{% if group.addable %}<template><fieldset class="editor-row"><legend>Baris tambahan</legend>{% for field in group.forms.empty_form %}<div class="editor-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}</fieldset></template>
+<button type="button" class="add-editor-row" hidden>Tambah baris {{ group.title }}</button>{% endif %}
+</section>{% endfor %}
+<div class="flow-actions"><button class="primary" type="submit">Simpan RPS sebagai Draft baru</button><a href="{% url 'class_detail' cl.pk %}">Kembali ke kelas</a></div>
+</form></div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'obe/curriculum_edit.js' %}" defer></script>{% endblock %}

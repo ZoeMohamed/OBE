@@ -1,0 +1,37 @@
+{
+  "database": ":memory:",
+  "results": [
+    {
+      "scenario": "unchanged_seed_cpmks",
+      "rps_version": 2,
+      "run_status": "Completed",
+      "student_cpl_achievements": 3,
+      "student_cpmk_achievements": 2,
+      "student_profile_groups": 3,
+      "class_cpl_values": {
+        "CPL-03": "90.30000000",
+        "CPL-01": "92.70000000",
+        "CPL-02": "91.65000000"
+      },
+      "profile_cpl_values": {
+        "CPL-01": "92.25",
+        "CPL-02": "91.50",
+        "CPL-03": "90.75"
+      }
+    },
+    {
+      "scenario": "revised_cpmk_statements",
+      "rps_version": 3,
+      "run_status": "Completed",
+      "student_cpl_achievements": 3,
+      "student_cpmk_achievements": 0,
+      "student_profile_groups": 0,
+      "class_cpl_values": {
+        "CPL-03": "90.30000000",
+        "CPL-02": "91.65000000",
+        "CPL-01": "92.70000000"
+      },
+      "profile_cpl_values": {}
+    }
+  ]
+}

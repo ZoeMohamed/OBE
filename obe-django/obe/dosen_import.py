@@ -6,6 +6,7 @@ Hasil impor selalu berstatus Draft, sehingga Draft berfungsi sebagai pratinjau.
 """
 import hashlib
 import io
+import re
 from datetime import date, datetime, time
 from decimal import Decimal, InvalidOperation
 
@@ -18,7 +19,7 @@ from openpyxl.utils import get_column_letter
 
 from .models import *
 from .permissions import require_role
-from .services import audit, check_rps_complete
+from .services import audit, check_rps_complete, imported_semester_for_period
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 RUBRIC_NAME = 'Rubrik bawaan (skor total)'
@@ -78,15 +79,12 @@ def approved_course_maps(cl):
 def _number(value):
     if value is None or isinstance(value, bool):
         return None
-    if isinstance(value, Decimal):
-        return value
-    if isinstance(value, (int, float)):
-        return Decimal(str(value))
     text = str(value).strip().replace(',', '.')
     if not text:
         return None
     try:
-        return Decimal(text)
+        number = Decimal(text)
+        return number if number.is_finite() else None
     except InvalidOperation:
         return None
 
@@ -173,13 +171,14 @@ def _bytes(wb):
 
 # ---------------------------------------------------------------- template
 
-def build_rps_template(cl):
+def build_rps_template(cl, source=None):
     """Template RPS terisi: memakai isi RPS terbaru kelas bila ada."""
-    rps = latest_rps(cl.id)
+    rps = source if source is not None else latest_rps(cl.id)
+    reused = rps is not None and rps.class_ref_id != cl.id
     wb = Workbook()
     _guide(wb, RPS_GUIDE, cl)
     course = cl.curriculum_course.course
-    title = rps.title if rps else f'RPS {course.name} {cl.period.code}'
+    title = rps.title if rps and not reused else f'RPS {course.name} {cl.period.code}'
     _sheet(wb, 'RPS', RPS_SHEETS['RPS'], [[title]], [60])
     meetings = {m.week: m for m in RpsMeeting.objects.filter(rps=rps)} if rps else {}
     _sheet(wb, 'Pertemuan', RPS_SHEETS['Pertemuan'],
@@ -197,7 +196,7 @@ def build_rps_template(cl):
     assessments = list(Assessment.objects.filter(rps=rps).order_by('code')) if rps else []
     _sheet(wb, 'Asesmen', RPS_SHEETS['Asesmen'],
            [[a.code, a.name, a.type, a.course_weight, a.max_score,
-             timezone.localtime(a.due_at).replace(tzinfo=None)] for a in assessments],
+             None if reused else timezone.localtime(a.due_at).replace(tzinfo=None)] for a in assessments],
            [10, 36, 12, 9, 11, 20])
     parts = (AssessmentCpmkMap.objects.filter(assessment__rps=rps).select_related('assessment', 'rps_cpmk__cpmk')
              .order_by('assessment__code', 'rps_cpmk__cpmk__code')) if rps else []
@@ -355,9 +354,11 @@ def _parse_rps(wb, cl, errors):
 @transaction.atomic
 def import_rps_workbook(user, class_id, data, filename=''):
     """K-07..K-10: satu unggahan = satu versi RPS baru berstatus Draft."""
-    cl = ClassSection.objects.select_related('curriculum_course__course', 'curriculum_course__curriculum',
+    cl = ClassSection.objects.select_for_update().select_related('curriculum_course__course', 'curriculum_course__curriculum',
                                              'period').get(pk=class_id)
     actor = require_role(user, ['DOSEN_PENGAMPU'], cl.id)
+    # CPMK versions are shared by parallel classes of the same course.
+    Course.objects.select_for_update().get(pk=cl.curriculum_course.course_id)
     previous = latest_rps(cl.id)
     if previous and previous.status == 'Submitted':
         raise ValidationError('RPS sedang menunggu verifikasi GPM. Unggah ulang setelah diverifikasi atau dikembalikan.')
@@ -404,42 +405,59 @@ def import_rps_workbook(user, class_id, data, filename=''):
 
 # ---------------------------------------------------------------- impor nilai
 
-@transaction.atomic
-def import_score_workbook(user, class_id, data, filename=''):
-    """K-12: skor mentah per mahasiswa per asesmen, disimpan sebagai Draft."""
-    cl = ClassSection.objects.get(pk=class_id)
-    actor = require_role(user, ['DOSEN_PENGAMPU'], cl.id)
-    rps = verified_rps(cl.id)
-    if not rps:
-        raise ValidationError('Nilai baru dapat diunggah setelah RPS diverifikasi GPM.')
-    wb = _open_workbook(data)
-    if 'Nilai' not in wb.sheetnames:
-        raise ValidationError('Sheet "Nilai" tidak ditemukan.')
+# Kolom identitas atau turunan pada berkas luar; tidak pernah dianggap skor asesmen.
+NON_SCORE_HEADERS = {
+    'no', 'nim', 'nama', 'nama mahasiswa', 'kelas', 'ang', 'angkatan', 'semester', 'smt', 'status',
+    'keputusan', 'nilai akhir huruf', 'nilai bobot 0 4', 'poinbiner', 'poinfuzzy', 'poin', 'keterangan',
+}
+FINAL_HEADERS = {'nilai akhir angka', 'nilai akhir'}
+# Judul asli bisa berekor keterangan, misalnya "Nilai Akhir Angka (0,00-100,00)".
+NON_SCORE_PREFIXES = ('nilai akhir huruf', 'nilai bobot')
+
+
+def _is_final(norm):
+    return norm == 'nilai akhir' or norm.startswith('nilai akhir angka')
+HEADER_SCAN_ROWS = 15
+
+
+def _norm(value):
+    return ' '.join(re.sub(r'[^0-9a-z]+', ' ', _text(value).lower()).split())
+
+
+def _core(value):
+    words = _norm(value).split()
+    return ' '.join(words[1:] if words[:1] == ['nilai'] else words)
+
+
+def _rubric_items(assessments, errors):
+    items = {}
+    for a in assessments:
+        rubric = Rubric.objects.filter(assessment=a, status='Published').order_by('-version').first()
+        parts = list(RubricItem.objects.filter(rubric=rubric)) if rubric else []
+        if len(parts) != 1:
+            errors.append(f'Asesmen {a.code} memakai rubrik dengan {len(parts)} kriteria; impor nilai hanya untuk rubrik satu kriteria.')
+        else:
+            items[a.id] = parts[0]
+    return items
+
+
+def _template_cells(wb, cl, rps, assessments, enrolled, errors):
+    """Template OBELIKS: sheet Nilai, kolom nim lalu kode asesmen. Perilaku lama, tidak diubah."""
     rows = wb['Nilai'].iter_rows(values_only=True)
     header = [_text(h) for h in (next(rows, None) or [])]
     if not header or header[0].lower() != 'nim':
         raise ValidationError('Sheet "Nilai": kolom pertama di baris 1 harus "nim".')
-    assessments = {a.code: a for a in Assessment.objects.filter(rps=rps, status='Published')}
-    errors = []
+    by_code = {a.code: a for a in assessments}
     columns = {}
     for i, code in enumerate(header[1:], start=1):
         if code.lower() == 'nama' or code == '':
             continue
-        if code not in assessments:
+        if code not in by_code:
             errors.append(f'Kolom "{code}" bukan kode asesmen RPS versi {rps.version}.')
         else:
-            columns[i] = assessments[code]
+            columns[i] = by_code[code]
     if not columns:
         errors.append('Tidak ada kolom kode asesmen.')
-    items = {}
-    for a in columns.values():
-        rubric = Rubric.objects.filter(assessment=a, status='Published').order_by('-version').first()
-        parts = list(RubricItem.objects.filter(rubric=rubric)) if rubric else []
-        if len(parts) != 1:
-            errors.append(f'Asesmen {a.code} memakai rubrik dengan {len(parts)} kriteria; template nilai hanya untuk rubrik satu kriteria.')
-        else:
-            items[a.id] = parts[0]
-    enrolled = {e.student.nim: e for e in Enrollment.objects.filter(class_ref=cl).select_related('student')}
     cells, seen = [], set()
     for n, row in enumerate(rows, start=2):
         row = list(row) + [None] * len(header)
@@ -459,10 +477,165 @@ def import_score_workbook(user, class_id, data, filename=''):
             if value is None or value < 0 or value > a.max_score:
                 errors.append(f'{nim} {a.code}: skor harus 0–{_show(a.max_score)}; tertulis "{_text(raw)}".'); continue
             cells.append((enrolled[nim], a, value))
+    return cells, {'format': 'template OBELIKS', 'kolom': [], 'dilewati': 0, 'sheet': 'Nilai'}
+
+
+def _course_codes(top_rows):
+    """Kode MK di atas baris judul. SIAP: 'Mata Kuliah : KODE - Nama'. Sheet MK workbook: sel kode pendek."""
+    siap, short = None, set()
+    for row in top_rows:
+        cells = [_text(v) for v in row]
+        for i, text in enumerate(cells):
+            if siap is None and _norm(text).startswith('mata kuliah'):
+                rest = ' '.join([text.split(':', 1)[1] if ':' in text else ''] + cells[i + 1:i + 3])
+                match = re.search(r'([A-Za-z][A-Za-z0-9]*)\s*-', rest)
+                if match:
+                    siap = match.group(1)
+            if re.fullmatch(r'[A-Z][A-Z0-9]{1,11}', text):
+                short.add(text)
+    return siap, short
+
+
+def _match_columns(header, assessments, nim_col, errors, where):
+    mapping, notes = {}, []
+    final_col = next((i for i, h in enumerate(header) if _is_final(_norm(h))), None)
+    for i, h in enumerate(header):
+        norm = _norm(h)
+        if i in (nim_col, final_col) or not norm or norm in NON_SCORE_HEADERS or norm.startswith(NON_SCORE_PREFIXES):
+            continue
+        core = _core(h)
+        exact = [a for a in assessments if {norm, core} & {_norm(a.code), _norm(a.name), _norm(a.type)}]
+        words = set(core.split())
+        loose = [a for a in assessments if words and words <= set(_norm(a.name).split())]
+        found = exact if exact else loose
+        if len(found) == 1:
+            mapping[i] = found[0]
+        elif len(found) > 1:
+            errors.append(f'{where}: kolom "{h}" cocok dengan lebih dari satu asesmen ({", ".join(a.code for a in found)}). Samakan judul kolom dengan kode asesmen.')
+        else:
+            notes.append(h)
+    if final_col is not None:
+        target = [a for a in assessments if _norm(a.code) == 'na' or _norm(a.name) in FINAL_HEADERS or _norm(a.type) in FINAL_HEADERS]
+        if not target and len(assessments) == 1 and assessments[0] not in mapping.values():
+            target = assessments
+        if len(target) == 1 and target[0] not in mapping.values():
+            mapping[final_col] = target[0]
+    used = list(mapping.values())
+    for a in set(used):
+        if used.count(a) > 1:
+            errors.append(f'{where}: asesmen {a.code} dipetakan oleh lebih dari satu kolom.')
+    return mapping, notes
+
+
+def _external_cells(wb, cl, rps, assessments, enrolled, errors):
+    """Ekspor SIAP atau sheet MK workbook asesmen: cari baris judul ber-NIM, cocokkan kolom ke asesmen."""
+    course_code = cl.curriculum_course.course.code
+    candidates = []
+    for ws in wb.worksheets:
+        rows = list(ws.iter_rows(values_only=True))
+        head = next((r for r, row in enumerate(rows[:HEADER_SCAN_ROWS])
+                     if any(_norm(v) == 'nim' for v in row)), None)
+        if head is None:
+            continue
+        header = [_text(v) for v in rows[head]]
+        nim_col = next(i for i, h in enumerate(header) if _norm(h) == 'nim')
+        siap, short = _course_codes(rows[:head])
+        local = []
+        mapping, notes = _match_columns(header, assessments, nim_col, local, f'Sheet {ws.title}')
+        members = sum(1 for row in rows[head + 1:] if len(row) > nim_col and _text(row[nim_col]) in enrolled)
+        candidates.append({'ws': ws.title, 'rows': rows, 'head': head, 'header': header, 'nim': nim_col,
+                           'siap': siap, 'short': short, 'mapping': mapping, 'notes': notes,
+                           'errors': local, 'members': members,
+                           'code_ok': siap == course_code or course_code in short})
+    if not candidates:
+        raise ValidationError('Berkas tidak dikenali: tidak ada sheet "Nilai" (template OBELIKS) maupun baris judul '
+                              'berisi kolom NIM (ekspor SIAP atau sheet mata kuliah).')
+    usable = [c for c in candidates if c['mapping']]
+    matching = [c for c in usable if c['code_ok']]
+    pool = matching or (usable if len(usable) == 1 else [])
+    if not pool:
+        listed = [f'{c["ws"]} ({c["siap"] or "/".join(sorted(c["short"])[:3]) or "tanpa kode"})' for c in usable or candidates]
+        found = ', '.join(listed[:12]) + (f', … ({len(listed) - 12} sheet lain)' if len(listed) > 12 else '')
+        if not usable:
+            ambiguous = [e for c in candidates for e in c['errors']]
+            if ambiguous:
+                raise ValidationError(ambiguous[:30])
+            names = ', '.join(f'{a.code} {a.name}' for a in assessments)
+            raise ValidationError(f'Tidak ada kolom nilai yang cocok dengan asesmen RPS versi {rps.version} ({names}). '
+                                  'Beri judul kolom sesuai kode, nama, atau jenis asesmen, atau pakai template nilai.')
+        raise ValidationError(f'Tidak ada sheet untuk mata kuliah {course_code}. Sheet yang ditemukan: {found}.')
+    # Mata kuliah yang sama bisa muncul di dua sheet (misalnya JK22 dan JK23). Bedakan lewat
+    # kolom Semester per baris terhadap semester relatif kelas ini (periode vs tahun angkatan).
+    period = getattr(cl, 'period', None)
+    cohort = getattr(cl, 'cohort', None)
+    expected = imported_semester_for_period(period, getattr(cohort, 'entry_year', None)) if period else None
+    for c in pool:
+        sem_col = next((i for i, h in enumerate(c['header']) if _norm(h) in ('semester', 'smt')), None)
+        c['same_semester'] = 0 if expected is None or sem_col is None else sum(
+            1 for row in c['rows'][c['head'] + 1:]
+            if len(row) > max(sem_col, c['nim']) and _text(row[c['nim']]) in enrolled
+            and _number(row[sem_col]) == expected)
+    pool.sort(key=lambda c: (-c['same_semester'], -c['members']))
+    if len(pool) > 1 and (pool[0]['same_semester'], pool[0]['members']) == (pool[1]['same_semester'], pool[1]['members']):
+        raise ValidationError(f'Lebih dari satu sheet cocok untuk {course_code} '
+                              f'({", ".join(c["ws"] for c in pool)}). Unggah berkas yang hanya berisi satu sheet nilai.')
+    chosen = pool[0]
+    if chosen['siap'] and chosen['siap'] != course_code:
+        raise ValidationError(f'Berkas untuk mata kuliah {chosen["siap"]}, sedangkan kelas ini {course_code}.')
+    if not chosen['code_ok'] and chosen['short'] and not chosen['siap']:
+        raise ValidationError(f'Sheet {chosen["ws"]} tidak menyebut kode mata kuliah {course_code}.')
+    errors.extend(chosen['errors'])
+    fmt = 'ekspor SIAP' if chosen['siap'] else 'sheet nilai mata kuliah'
+    cells, seen, skipped = [], set(), 0
+    nim_col, mapping = chosen['nim'], chosen['mapping']
+    for n, row in enumerate(chosen['rows'][chosen['head'] + 1:], start=chosen['head'] + 2):
+        row = list(row) + [None] * len(chosen['header'])
+        nim = _text(row[nim_col])
+        if not nim:
+            continue
+        if nim not in enrolled:
+            skipped += 1; continue
+        if nim in seen:
+            errors.append(f'Sheet {chosen["ws"]} baris {n}: NIM {nim} ditulis dua kali.'); continue
+        seen.add(nim)
+        for i, a in mapping.items():
+            raw = row[i]
+            if _text(raw) == '':
+                continue
+            value = _number(raw)
+            if value is None or value < 0 or value > a.max_score:
+                errors.append(f'{nim} {a.code}: skor harus 0–{_show(a.max_score)}; tertulis "{_text(raw)}".'); continue
+            cells.append((enrolled[nim], a, value))
+    missing = [a.code for a in assessments if a not in mapping.values()]
+    return cells, {'format': fmt, 'sheet': chosen['ws'], 'dilewati': skipped,
+                   'kolom': [(chosen['header'][i], a.code) for i, a in sorted(mapping.items())],
+                   'tanpa_kolom': missing, 'diabaikan': chosen['notes']}
+
+
+@transaction.atomic
+def import_score_workbook(user, class_id, data, filename=''):
+    """K-12: skor mentah per mahasiswa per asesmen, disimpan sebagai Draft.
+
+    Menerima tiga bentuk berkas: template OBELIKS (sheet Nilai), ekspor SIAP, dan sheet
+    mata kuliah dari workbook asesmen. Dua bentuk terakhir dicocokkan lewat judul kolom;
+    NIM yang bukan peserta kelas ini dilewati karena satu berkas memuat beberapa kelas.
+    """
+    cl = ClassSection.objects.select_for_update().select_related('curriculum_course__course').get(pk=class_id)
+    actor = require_role(user, ['DOSEN_PENGAMPU'], cl.id)
+    rps = verified_rps(cl.id)
+    if not rps:
+        raise ValidationError('Nilai baru dapat diunggah setelah RPS diverifikasi GPM.')
+    wb = _open_workbook(data)
+    assessments = list(Assessment.objects.filter(rps=rps, status='Published').order_by('code'))
+    enrolled = {e.student.nim: e for e in Enrollment.objects.filter(class_ref=cl).select_related('student')}
+    errors = []
+    reader = _template_cells if 'Nilai' in wb.sheetnames else _external_cells
+    cells, info = reader(wb, cl, rps, assessments, enrolled, errors)
+    items = _rubric_items(sorted({a for _, a, _ in cells}, key=lambda a: a.code), errors)
     if errors:
         raise ValidationError(errors[:30] + ([f'… dan {len(errors) - 30} kesalahan lain.'] if len(errors) > 30 else []))
     if not cells:
-        raise ValidationError('Tidak ada skor yang diisi.')
+        raise ValidationError('Tidak ada skor yang diisi untuk peserta kelas ini.')
 
     created = updated = locked = 0
     for enrollment, a, value in cells:
@@ -477,8 +650,8 @@ def import_score_workbook(user, class_id, data, filename=''):
         score.raw_score = value; score.rubric_score_total = value; score.graded_by = actor
         score.full_clean(); score.save()
         RubricScore.objects.update_or_create(score=score, rubric_item=items[a.id],
-                                             defaults={'points': value, 'feedback': 'Diimpor dari template nilai'})
-    counts = {'baru': created, 'diperbarui': updated, 'sudah_released': locked}
+                                             defaults={'points': value, 'feedback': f'Diimpor dari {info["format"]}'})
+    counts = {'baru': created, 'diperbarui': updated, 'sudah_released': locked, **info}
     audit(actor, 'ImportScores', {}, {'berkas': filename, 'sha256': hashlib.sha256(data).hexdigest(),
                                       'rps_versi': rps.version, 'jumlah': counts}, rps=rps)
     return counts

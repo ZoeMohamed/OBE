@@ -1,0 +1,44 @@
+{% extends 'obe/base.html' %}
+{% block title %}Daftar Mahasiswa · OBELIKS{% endblock %}
+{% block content %}
+<section class="page-intro student-list-intro">
+  <div>
+    <p class="eyebrow">PENGUKURAN INDIVIDU</p>
+    <h1>Daftar mahasiswa</h1>
+    <p class="lead">Pilih mahasiswa untuk melihat radar CPL dan menelusuri kontribusi MK serta RC/CPMK penyusunnya.</p>
+  </div>
+</section>
+
+<section class="card student-list-card">
+  <form class="student-search" method="get" role="search">
+    <label for="student-search-input">Cari nama atau NIM</label>
+    <div>
+      <input id="student-search-input" type="search" name="q" value="{{ query }}" placeholder="Contoh: 0090240001">
+      <button class="primary" type="submit">Cari mahasiswa</button>
+    </div>
+  </form>
+  <div class="scroll">
+    <table class="student-table">
+      <thead><tr><th>No</th><th>Mahasiswa</th><th>Angkatan</th><th>Kurikulum</th><th></th></tr></thead>
+      <tbody>
+        {% for item in page %}
+        <tr>
+          <td>{{ page.start_index|add:forloop.counter0 }}</td>
+          <td><strong>{{ item.user.name }}</strong><small class="table-sub">NIM {{ item.nim }}</small></td>
+          <td>{{ item.cohort.entry_year }}</td>
+          <td>{{ item.cohort.curriculum.code }} · v{{ item.cohort.curriculum.version }}</td>
+          <td><a class="student-detail-link" href="{% url 'student_cpl_detail' item.nim %}">Lihat radar <span>→</span></a></td>
+        </tr>
+        {% empty %}<tr><td colspan="5"><div class="table-empty">Mahasiswa tidak ditemukan.</div></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="pagination" aria-label="Navigasi halaman mahasiswa">
+    {% if page.has_previous %}<a href="?q={{ query|urlencode }}&amp;page={{ page.previous_page_number }}">← Sebelumnya</a>{% endif %}
+    <span>Halaman {{ page.number }} dari {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a href="?q={{ query|urlencode }}&amp;page={{ page.next_page_number }}">Berikutnya →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

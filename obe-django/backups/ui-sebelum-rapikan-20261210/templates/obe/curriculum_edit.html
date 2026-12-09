@@ -1,0 +1,37 @@
+{% extends 'obe/base.html' %}{% load static %}
+{% block title %}Edit {{ cur.code }} · OBELIKS{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'obe/curriculum_edit.css' %}">
+<div class="class-page curriculum-editor">
+<p class="eyebrow"><a href="{% url 'curriculum_detail' cur.pk %}">{{ cur.code }} VERSI {{ cur.version }}</a> / EDIT</p>
+<h1>Edit kerangka kurikulum</h1>
+<p>Ubah isian di bawah, lalu simpan sebagai versi baru dari {{ cur.code }}. Versi {{ cur.version }} beserta angkatan dan hasil lamanya tetap tersimpan.</p>
+<p class="notice">Setelah menyimpan, tetapkan target CPL dan tautkan angkatan pada versi baru. Target periode dan angkatan tidak disalin otomatis.</p>
+<form method="post">{% csrf_token %}
+  {% if form.errors %}<div class="notice error" role="alert"><strong>Perubahan belum disimpan.</strong>{{ form.non_field_errors }}{{ form.total_points.errors }}</div>{% endif %}
+  <section class="card"><h2>Kurikulum</h2>{{ form.total_points.label_tag }} {{ form.total_points }}
+  <p class="muted">Nomor versi baru ditentukan otomatis saat disimpan.</p></section>
+  <p class="muted">Nama dan SKS untuk kode MK yang sudah terdaftar harus tetap sama karena dipakai bersama oleh kurikulum lain. Gunakan kode baru untuk mata kuliah berbeda. Baris tambahan yang kosong diabaikan. Centang Hapus untuk mengeluarkan baris dari versi baru.</p>
+  {% for group in groups %}
+  <section class="card" data-formset="{{ group.forms.prefix }}"><h2>{{ group.title }}</h2>
+    {{ group.forms.management_form }}
+    {{ group.forms.non_form_errors }}
+    <div class="editor-rows">
+    {% for row in group.forms %}
+      <fieldset class="editor-row"><legend>Baris {{ forloop.counter }}</legend>
+        {{ row.non_field_errors }}
+        {% for field in row %}<div class="editor-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+      </fieldset>
+    {% endfor %}
+    </div>
+    <template><fieldset class="editor-row"><legend>Baris tambahan</legend>
+      {% for field in group.forms.empty_form %}<div class="editor-field">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+    </fieldset></template>
+    <button type="button" class="add-editor-row" hidden>Tambah baris {{ group.title|lower }}</button>
+  </section>
+  {% endfor %}
+  <div class="flow-actions"><button class="primary" type="submit">Simpan sebagai versi baru</button><a href="{% url 'curriculum_detail' cur.pk %}">Batal</a></div>
+</form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'obe/curriculum_edit.js' %}" defer></script>{% endblock %}
