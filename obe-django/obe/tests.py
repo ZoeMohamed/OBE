@@ -746,3 +746,180 @@ class KaprodiFlowTests(TestCase):
         context=self.client.get(query).context
         self.assertEqual(len(context['matrix_rows']),2)
         self.assertEqual(context['radar_points'][0]['value'],60.0)
+
+    # ------------------------------------------------------------ K-01..K-06
+
+    TABLES=(Curriculum,Course,CurriculumCourse,Cpl,CourseCplMap)
+
+    @staticmethod
+    def _frame(code='KUR-UJI',version=1,courses=None,cpls=None,weights=None,points=144):
+        from openpyxl import Workbook
+        wb=Workbook();wb.active.title='Petunjuk'
+        def sheet(name,header,rows):
+            ws=wb.create_sheet(name);ws.append(header)
+            for row in rows:ws.append(row)
+        sheet('Kurikulum',['kode','versi','anggaran_poin'],[[code,version,points]])
+        sheet('MataKuliah',['kode','nama','sks','semester'],courses if courses is not None else [
+            ['UJI101','Uji Pemrograman',3,1],['UJI102','Uji Basis Data',2,2],['UJI103','Uji Jaringan',3,3]])
+        sheet('CPL',['kode','pernyataan'],cpls if cpls is not None else [
+            ['CPL-01','Menganalisis kebutuhan'],['CPL-02','Merancang solusi']])
+        sheet('Bobot',['kode_mk','kode_cpl','bobot','alasan'],weights if weights is not None else [
+            ['UJI101','CPL-01',0.10,'alasan a'],['UJI102','CPL-01',0.05,'alasan b'],
+            ['UJI102','CPL-02',0.20,'alasan c'],['UJI103','CPL-02',0.15,'alasan d']])
+        return wb
+
+    def _post(self,user,url,aksi,wb,**extra):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buffer=io.BytesIO();wb.save(buffer)
+        self.client.force_login(user)
+        return self.client.post(url,{'aksi':aksi,'berkas':SimpleUploadedFile('berkas.xlsx',buffer.getvalue()),**extra},follow=True)
+
+    def _frame_post(self,aksi,wb,user=None):
+        return self._post(user or self.kaprodi,'/kurikulum/impor/',aksi,wb,program='PRG01')
+
+    def _counts(self):
+        return [model.objects.count() for model in self.TABLES]
+
+    def _imported(self):
+        self._frame_post('impor',self._frame())
+        return Curriculum.objects.get(code='KUR-UJI',version=1)
+
+    def _target_wb(self,rows):
+        from openpyxl import Workbook
+        wb=Workbook();ws=wb.active;ws.title='Target'
+        ws.append(['kode_cpl','periode','ambang','target'])
+        for row in rows:ws.append(row)
+        return wb
+
+    def test_01_access_by_role(self):
+        for user,code in ((self.kaprodi,200),(self.gpm,200),(self.teacher,403),(self.student,403)):
+            self.client.force_login(user)
+            with self.subTest(user=user.username):
+                self.assertEqual(self.client.get('/kurikulum/').status_code,code)
+                self.assertEqual(self.client.get('/kurikulum/CUR1/').status_code,code)
+        self.client.force_login(self.kaprodi)
+        page=self.client.get('/kurikulum/CUR1/')
+        self.assertContains(page,'Impor target CPL');self.assertContains(page,'K-05 Bobot')
+        self.assertContains(self.client.get('/kurikulum/'),'Impor kerangka kurikulum')
+        self.assertContains(self.client.get('/'),'href="/kurikulum/"')
+        self.client.force_login(self.gpm)
+        self.assertNotContains(self.client.get('/kurikulum/CUR1/'),'Impor target CPL')
+        self.assertNotContains(self.client.get('/kurikulum/'),'Impor kerangka kurikulum')
+        self.assertEqual(self.client.get('/kurikulum/template/kerangka/').status_code,403)
+        self.client.force_login(self.student)
+        self.assertNotContains(self.client.get('/'),'href="/kurikulum/"')
+
+    def test_02_templates_download(self):
+        from openpyxl import load_workbook
+        self.client.force_login(self.kaprodi)
+        wb=load_workbook(io.BytesIO(self.client.get('/kurikulum/template/kerangka/').content))
+        self.assertEqual(wb.sheetnames,['Petunjuk','Kurikulum','MataKuliah','CPL','Bobot'])
+        self.assertEqual([c.value for c in wb['Bobot'][1]],['kode_mk','kode_cpl','bobot','alasan'])
+        wb=load_workbook(io.BytesIO(self.client.get('/kurikulum/CUR1/template/target/').content))
+        self.assertEqual(wb.sheetnames,['Petunjuk','Target'])
+        rows=list(wb['Target'].iter_rows(values_only=True))
+        self.assertEqual(list(rows[0]),['kode_cpl','periode','ambang','target'])
+        self.assertEqual(rows[1],('CPL-01',None,70,75))
+        self.assertIn('   2020/2021 GANJIL',[r[0] for r in wb['Petunjuk'].iter_rows(values_only=True)])
+
+    def test_03_periksa_saves_nothing(self):
+        before=self._counts();logs=AuditLog.objects.count()
+        response=self._frame_post('periksa',self._frame())
+        self.assertContains(response,'Periksa lolos. Belum ada yang disimpan')
+        self.assertContains(response,'3 mata kuliah (3 baru, 0 dipakai ulang), 2 CPL, 4 bobot')
+        self.assertEqual(self._counts(),before);self.assertEqual(AuditLog.objects.count(),logs)
+
+    def test_04_impor_saves_approved_rows_and_audit(self):
+        response=self._frame_post('impor',self._frame())
+        self.assertContains(response,'Impor berhasil')
+        cur=Curriculum.objects.get(code='KUR-UJI',version=1)
+        self.assertEqual(response.redirect_chain[-1][0],f'/kurikulum/{cur.pk}/')
+        self.assertEqual((cur.status,cur.owner_id,cur.total_points),('Approved','U01',Decimal('144')))
+        self.assertIsNotNone(cur.approved_at)
+        self.assertEqual(CurriculumCourse.objects.filter(curriculum=cur).count(),3)
+        self.assertEqual(set(Cpl.objects.filter(curriculum=cur).values_list('status','owner_id','version')),{('Active','U01',1)})
+        maps=CourseCplMap.objects.filter(curriculum_course__curriculum=cur)
+        self.assertEqual(set(maps.values_list('status','version')),{('Approved',1)})
+        self.assertEqual(maps.get(curriculum_course__course__code='UJI101').contribution,Decimal('0.1'))
+        log=AuditLog.objects.get(curriculum=cur,action='ImportKerangkaKurikulum')
+        self.assertEqual(log.snapshot.body['after']['jumlah']['bobot'],4)
+        self.assertEqual(len(log.snapshot.body['after']['sha256']),64)
+        page=self.client.get(f'/kurikulum/{cur.pk}/')
+        self.assertContains(page,'UJI103');self.assertContains(page,'Total SKS')
+
+    def test_05_same_code_and_version_is_rejected(self):
+        self._imported();before=self._counts()
+        response=self._frame_post('impor',self._frame())
+        self.assertContains(response,'Impor ditolak. Tidak ada data yang disimpan')
+        self.assertContains(response,'sudah dipakai. Perubahan dilakukan dengan versi baru.')
+        self.assertEqual(self._counts(),before)
+        self._frame_post('impor',self._frame(version=2))
+        self.assertTrue(Curriculum.objects.filter(code='KUR-UJI',version=2).exists())
+
+    def test_06_existing_course_reused_only_when_same(self):
+        same=self._frame(courses=[['IF001',' pemrograman ',3,1]],weights=[['IF001','CPL-01',0.1,'a'],['IF001','CPL-02',0.1,'b']])
+        response=self._frame_post('impor',same)
+        self.assertContains(response,'1 mata kuliah (0 baru, 1 dipakai ulang)')
+        self.assertEqual(Course.objects.filter(program_id='PRG01',code='IF001').count(),1)
+        before=self._counts()
+        different=self._frame(version=2,courses=[['IF001','Pemrograman',4,1]],weights=[])
+        response=self._frame_post('impor',different)
+        self.assertContains(response,'sudah terdaftar sebagai &quot;Pemrograman&quot;, 3 SKS')
+        self.assertEqual(self._counts(),before)
+
+    def test_07_bad_weights_report_sheet_and_row(self):
+        before=self._counts()
+        wb=self._frame(weights=[['UJI101','CPL-01',0,'a'],['UJI999','CPL-01',0.1,'b'],
+                                ['UJI101','CPL-99',0.1,'c'],['UJI102','CPL-02',0.1,'d'],['UJI102','CPL-02',0.2,'e']])
+        response=self._frame_post('periksa',wb)
+        self.assertContains(response,'Sheet Bobot baris 2: bobot harus angka lebih dari 0.')
+        self.assertContains(response,'Sheet Bobot baris 3: kode_mk &quot;UJI999&quot; tidak ada di sheet MataKuliah.')
+        self.assertContains(response,'Sheet Bobot baris 4: kode_cpl &quot;CPL-99&quot; tidak ada di sheet CPL.')
+        self.assertContains(response,'Sheet Bobot baris 6: pasangan UJI102–CPL-02 ganda di berkas.')
+        self.assertEqual(self._counts(),before)
+
+    def test_08_cpl_without_weight_is_only_a_warning(self):
+        wb=self._frame(cpls=[['CPL-01','a'],['CPL-02','b'],['CPL-03','c']])
+        response=self._frame_post('impor',wb)
+        self.assertContains(response,'Impor berhasil')
+        self.assertContains(response,'Peringatan: CPL-03 belum diukur mata kuliah mana pun.')
+        self.assertTrue(Cpl.objects.filter(curriculum__code='KUR-UJI',code='CPL-03').exists())
+
+    def test_09_target_import_saves_outcome_targets(self):
+        cur=self._imported();url=f'/kurikulum/{cur.pk}/impor-target/'
+        wb=self._target_wb([['CPL-01','2026/2027 ganjil',70,75],['CPL-02','2026/2027 GANJIL',65,80],['CPL-02',None,1,1]])
+        response=self._post(self.kaprodi,url,'periksa',wb)
+        self.assertContains(response,'Periksa lolos');self.assertFalse(OutcomeTarget.objects.filter(cpl__curriculum=cur).exists())
+        response=self._post(self.kaprodi,url,'impor',wb)
+        self.assertContains(response,'Tersimpan 2 target CPL untuk periode 2026/2027 GANJIL')
+        target=OutcomeTarget.objects.get(cpl__curriculum=cur,cpl__code='CPL-02')
+        self.assertEqual((target.period_id,target.formula_id,target.set_by_id,target.threshold,target.target_percent,target.cpmk_id),
+                         ('P13','F1','U01',Decimal('65'),Decimal('80'),None))
+        self.assertIsNotNone(target.set_at)
+        log=AuditLog.objects.get(curriculum=cur,action='ImportTargetCpl')
+        self.assertEqual(log.snapshot.body['after']['formula'],['F1'])
+        self.assertContains(self.client.get(f'/kurikulum/{cur.pk}/'),'Kaprodi Demo')
+
+    def test_10_bad_or_duplicate_targets_are_rejected(self):
+        cur=self._imported();url=f'/kurikulum/{cur.pk}/impor-target/'
+        self._post(self.kaprodi,url,'impor',self._target_wb([['CPL-01','2026/2027 GANJIL',70,75]]))
+        wb=self._target_wb([['CPL-01','2026/2027 GANJIL',70,75],['CPL-02','2027/2028 GANJIL',70,75],
+                            ['CPL-02','2026/2027 GENAP',101,75],['CPL-02','2026/2027 GANJIL',70,75],
+                            ['CPL-02','2026/2027 GANJIL',60,75]])
+        response=self._post(self.kaprodi,url,'impor',wb)
+        self.assertContains(response,'Sheet Target baris 2: CPL-01 pada 2026/2027 GANJIL sudah punya target.')
+        self.assertContains(response,'Sheet Target baris 3: periode &quot;2027/2028 GANJIL&quot; tidak dikenal.')
+        self.assertContains(response,'Sheet Target baris 4: ambang harus angka 0 sampai 100.')
+        self.assertContains(response,'Sheet Target baris 6: CPL-02 pada 2026/2027 GANJIL ganda di berkas.')
+        self.assertEqual(OutcomeTarget.objects.filter(cpl__curriculum=cur).count(),1)
+        response=self._post(self.kaprodi,url,'impor',self._target_wb([['CPL-01',None,70,75]]))
+        self.assertContains(response,'Tidak ada target yang diisi.')
+
+    def test_11_non_kaprodi_cannot_import(self):
+        before=self._counts()
+        for user in (self.teacher,self.gpm,self.student):
+            with self.subTest(user=user.username):
+                self.assertEqual(self._frame_post('impor',self._frame(),user=user).status_code,403)
+                self.assertEqual(self._post(user,'/kurikulum/CUR1/impor-target/','impor',
+                                            self._target_wb([['CPL-01','2026/2027 GANJIL',70,75]])).status_code,403)
+        self.assertEqual(self._counts(),before)
