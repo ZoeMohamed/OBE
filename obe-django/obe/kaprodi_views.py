@@ -1,4 +1,6 @@
 """Halaman menu Kurikulum untuk Kaprodi (baca + impor) dan GPM (baca). K-01..K-06."""
+from decimal import Decimal
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -14,6 +16,12 @@ from .models import *
 from .permissions import role_programs
 
 XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+
+
+def _angka(value):
+    """Decimal untuk layar tanpa nol di belakang koma: 0.10000000 -> 0,1."""
+    text = format(Decimal(value).normalize(), 'f')
+    return text.replace('.', ',')
 
 
 def _readable_programs(user):
@@ -85,9 +93,11 @@ def curriculum_detail(request, pk):
     weights = {}
     for m in (CourseCplMap.objects.filter(curriculum_course__curriculum=cur, status='Approved', cpl__in=cpls)
               .select_related('cpl', 'curriculum_course__course').order_by('version')):
+        m.tampil = _angka(m.contribution)
         weights[(m.curriculum_course_id, m.cpl_id)] = m
     matrix = [{'cc': cc, 'cells': [weights.get((cc.id, cpl.id)) for cpl in cpls]} for cc in placed]
-    totals = [sum((m.contribution for (cc_id, cpl_id), m in weights.items() if cpl_id == cpl.id), 0) for cpl in cpls]
+    totals = [_angka(sum((m.contribution for (_, cpl_id), m in weights.items() if cpl_id == cpl.id), Decimal(0)))
+              for cpl in cpls]
     unmeasured = [cpl.code for cpl in cpls if not any(cpl_id == cpl.id for (_, cpl_id) in weights)]
     rationales = sorted(weights.values(), key=lambda m: (m.curriculum_course.course.code, m.cpl.code))
     targets = (OutcomeTarget.objects.filter(cpl__in=cpls).select_related('cpl', 'period', 'formula', 'set_by')
