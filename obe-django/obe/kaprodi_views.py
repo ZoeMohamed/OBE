@@ -163,7 +163,8 @@ def curriculum_import(request):
     n = result['counts']
     body = (f'kurikulum {result["code"]} versi {result["version"]}: {n["mata_kuliah"]} mata kuliah '
             f'({n["mata_kuliah_baru"]} baru, {n["mata_kuliah_dipakai_ulang"]} dipakai ulang), '
-            f'{n["cpl"]} CPL, {n["bobot"]} bobot.')
+            f'{n["cpl"]} CPL, {n["bobot"]} bobot pemetaan CPL, {n.get("target", 0)} target CPL'
+            + (f', angkatan {", ".join(str(y) for y in n["angkatan"])} ditautkan' if n.get('angkatan') else '') + '.')
     if terapkan:
         messages.success(request, f'Impor berhasil. Tersimpan {body} Status: Approved.')
     else:
@@ -255,7 +256,7 @@ def basic_template(request, pk):
     if not request.user.is_superuser and cur.program_id not in _kaprodi_programs(request.user):
         raise PermissionDenied
     safe = ''.join(ch if ch.isalnum() or ch in '-_' else '_' for ch in f'{cur.code}-v{cur.version}')
-    return _download(build_basic_template(cur), f'template-data-dasar-kelas-{safe}.xlsx')
+    return _download(build_basic_template(cur), f'template-data-akademik-kelas-{safe}.xlsx')
 
 
 @login_required
@@ -285,7 +286,7 @@ def basic_import(request, pk):
 @login_required
 @require_POST
 def workbook_convert(request):
-    """Workbook asesmen prodi → satu template Kerangka + Data dasar yang sudah terisi. Tidak menyimpan apa pun."""
+    """Workbook asesmen prodi → satu template Kerangka + Data Akademik yang sudah terisi. Tidak menyimpan apa pun."""
     programs = Program.objects.filter(pk__in=_kaprodi_programs(request.user)) if not request.user.is_superuser else Program.objects.all()
     program = programs.filter(pk=request.POST.get('program', '')).first()
     if program is None:
@@ -300,4 +301,29 @@ def workbook_convert(request):
     except ValidationError as exc:
         messages.error(request, 'Konversi gagal. ' + ' '.join(exc.messages))
         return redirect('curriculum_list')
-    return _download(data, f'kerangka-dan-data-dasar-angkatan-{summary["year"]}.xlsx')
+    return _download(data, f'kerangka-dan-data-akademik-angkatan-{summary["year"]}.xlsx')
+
+
+@login_required
+def target_edit(request, pk):
+    from .kaprodi_edit import update_targets
+    cur = _curriculum_or_404(request.user, pk)
+    if not request.user.is_superuser and cur.program_id not in _kaprodi_programs(request.user):
+        raise PermissionDenied
+    targets = list(OutcomeTarget.objects.filter(cpl__curriculum=cur).select_related('cpl', 'period', 'set_by')
+                   .order_by('period__starts_on', 'cpl__code'))
+    reason = ''
+    if request.method == 'POST':
+        reason = request.POST.get('alasan', '')
+        changes = {t.pk: (request.POST.get(f'ambang_{t.pk}', ''), request.POST.get(f'target_{t.pk}', '')) for t in targets}
+        try:
+            count = update_targets(request.user, cur.pk, changes, reason)
+        except ValidationError as exc:
+            for text in exc.messages:
+                messages.error(request, text)
+            for t in targets:
+                t.threshold, t.target_percent = changes[t.pk]
+        else:
+            messages.success(request, f'{count} target CPL diperbarui. Nilai lama tercatat di log audit.')
+            return redirect('curriculum_detail', pk=cur.pk)
+    return render(request, 'obe/target_edit.html', {'cur': cur, 'targets': targets, 'reason': reason})

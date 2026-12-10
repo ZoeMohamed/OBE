@@ -3,13 +3,15 @@
 Setiap berkas dibuat dari pembuat template milik aplikasi, diisi data contoh, lalu diimpor
 berurutan lewat halaman web (test client) pada SALINAN basis data:
 
-    A kerangka → B target → angkatan → C data dasar → D RPS → GPM verifikasi
+    A kurikulum (kerangka + target + angkatan, satu berkas) → C data akademik → D RPS (satu sheet) → Ajukan (langsung terverifikasi)
     → E1 nilai (template) dan E2 nilai (ekspor SIAP) → rilis → hitung
     F workbook asesmen mini → konverter
 
-Pakai:
-    sqlite3 -readonly db.sqlite3 ".backup '/tmp/salinan.sqlite3'"
-    DJANGO_SQLITE_PATH=/tmp/salinan.sqlite3 .venv/bin/python uat/buat_template_contoh.py
+Pakai (basis data BARU yang terpisah, bukan salinan db.sqlite3):
+    export DJANGO_SQLITE_PATH=/tmp/contoh.sqlite3
+    .venv/bin/python manage.py migrate && .venv/bin/python manage.py seed_demo
+    .venv/bin/python uat/buat_template_contoh.py
+Format mengikuti bimbingan 10 Des 2026: Excel Kaprodi satu berkas, RPS satu sheet, nilai satu tab.
 Hasil: uat/template-contoh/*.xlsx
 """
 import io
@@ -38,6 +40,14 @@ from obe.models import Achievement, CalculationRun, ClassSection, Curriculum  # 
 
 setup_test_environment()
 OUT.mkdir(parents=True, exist_ok=True)
+(OUT / 'B-target-cpl.xlsx').unlink(missing_ok=True)  # target kini ada di berkas A
+(OUT / 'C-data-dasar-kelas.xlsx').unlink(missing_ok=True)  # diganti nama: C-data-akademik-kelas.xlsx (AR-58)
+
+# Akun demo tanpa password (hanya basis data contoh ini; masuk lewat force_login).
+from obe.models import LoginProfile  # noqa: E402
+for username, domain in [('kaprodi', 'U01'), ('dosen', 'U02'), ('gpm', 'U03'), ('wali', 'U04'), ('mahasiswa', 'US001')]:
+    account, _ = get_user_model().objects.get_or_create(username=username)
+    LoginProfile.objects.get_or_create(user=account, defaults={'domain_user_id': domain})
 client = Client()
 results = []
 
@@ -68,6 +78,35 @@ def save(wb, name):
     return path.read_bytes()
 
 
+def section_rows(ws, name):
+    """Nomor baris isian bagian [name] pada sheet RPS_Kelas."""
+    rows, inside, header = [], False, False
+    for r in range(1, ws.max_row + 1):
+        first = ws.cell(row=r, column=1).value
+        if isinstance(first, str) and first.startswith('['):
+            if inside:
+                break
+            inside = header = first == f'[{name}]'
+            continue
+        if inside and header:
+            header = False
+            continue
+        if inside:
+            rows.append(r)
+    return rows
+
+
+def fill_section(ws, name, rows):
+    slots = section_rows(ws, name)
+    assert len(rows) <= len(slots), (name, len(rows), len(slots))
+    for r in slots:
+        for c in range(2 if name == 'Pertemuan' else 1, 7):
+            ws.cell(row=r, column=c).value = None
+    for r, values in zip(slots, rows):
+        for c, value in enumerate(values, start=1):
+            ws.cell(row=r, column=c, value=value)
+
+
 def post(url, data=None, **fields):
     if data is not None:
         fields['berkas'] = SimpleUploadedFile('berkas.xlsx', data)
@@ -83,24 +122,20 @@ def post(url, data=None, **fields):
 # ---------------------------------------------------------------- Kaprodi
 login('kaprodi')
 wb = wb_from(client.get('/kurikulum/template/kerangka/'))
-fill(wb['Kurikulum'], [['KUR-UAT', 1, 144]])
+fill(wb['Kurikulum'], [['KUR-UAT', 1, 144, 2028]])  # angkatan langsung ditautkan (AR-27)
 fill(wb['MataKuliah'], [['IF001', 'Pemrograman', 3, 1],
                         ['UAT201', 'Uji Analisis Sistem', 3, 3],
                         ['UAT202', 'Uji Proyek Perangkat Lunak', 4, 5]])
 fill(wb['CPL'], [['CPL-01', 'Menganalisis kebutuhan dan data'],
                  ['CPL-02', 'Merancang dan membangun solusi perangkat lunak']])
-fill(wb['Bobot'], [['IF001', 'CPL-02', 0.1, 'Latihan membangun program'],
+fill(wb['Pemetaan_CPL'], [['IF001', 'CPL-02', 0.1, 'Latihan membangun program'],
                    ['UAT201', 'CPL-01', 0.15, 'Analisis kebutuhan adalah inti mata kuliah'],
                    ['UAT201', 'CPL-02', 0.05, 'Sebagian tugas berupa rancangan'],
                    ['UAT202', 'CPL-02', 0.2, 'Proyek akhir membangun aplikasi']])
+fill(wb['Target'], [['CPL-01', '2026/2027 GANJIL', 70, 75], ['CPL-02', '2026/2027 GANJIL', 65, 80]])
 post('/kurikulum/impor/', save(wb, 'A-kerangka-kurikulum.xlsx'), aksi='impor', program='PRG01')
 cur = Curriculum.objects.get(code='KUR-UAT', version=1)
 
-wb = wb_from(client.get(f'/kurikulum/{cur.pk}/template/target/'))
-fill(wb['Target'], [['CPL-01', '2026/2027 GANJIL', 70, 75], ['CPL-02', '2026/2027 GANJIL', 65, 80]])
-post(f'/kurikulum/{cur.pk}/impor-target/', save(wb, 'B-target-cpl.xlsx'), aksi='impor')
-
-client.post(f'/kurikulum/{cur.pk}/angkatan/', {'entry_year': 2028})
 
 wb = wb_from(client.get(f'/kurikulum/{cur.pk}/template/data-dasar/'))
 fill(wb['Mahasiswa'], [[f'2028IF00{i}', f'Mahasiswa Contoh {i}', f'mhs2028{i}@example.invalid', 2028] for i in (1, 2, 3)])
@@ -108,36 +143,39 @@ fill(wb['Kelas'], [['2028-UAT201-A', 'UAT201', '2026/2027 GANJIL', 2028]])
 fill(wb['Pengampu'], [['2028-UAT201-A', 'u2@example.invalid']])
 fill(wb['Peserta'], [['2028-UAT201-A', f'2028IF00{i}'] for i in (1, 2, 3)])
 fill(wb['Perwalian'], [[f'2028IF00{i}', 'u4@example.invalid', '2026-08-01', None] for i in (1, 2, 3)])
-post(f'/kurikulum/{cur.pk}/impor-data-dasar/', save(wb, 'C-data-dasar-kelas.xlsx'), aksi='impor')
+post(f'/kurikulum/{cur.pk}/impor-data-dasar/', save(wb, 'C-data-akademik-kelas.xlsx'), aksi='impor')
 cl = ClassSection.objects.get(code='2028-UAT201-A')
 
 # ---------------------------------------------------------------- Dosen: RPS, GPM
 login('dosen')
 wb = wb_from(client.get(f'/classes/{cl.pk}/template/rps/'))
-fill(wb['RPS'], [['RPS Uji Analisis Sistem 2026/2027']])
+ws = wb['RPS_Kelas']
+fill_section(ws, 'RPS', [['RPS Uji Analisis Sistem 2026/2027']])
 topics = ['Pengantar analisis sistem', 'Pemangku kepentingan', 'Wawancara', 'Observasi', 'Kuesioner',
           'Kebutuhan fungsional', 'Kebutuhan nonfungsional', 'UTS', 'Use case', 'Skenario', 'Diagram aktivitas',
           'Prototipe', 'Validasi kebutuhan', 'Dokumen kebutuhan', 'Presentasi proyek', 'UAS']
-fill(wb['Pertemuan'], [[w, t, 'Ujian' if t in ('UTS', 'UAS') else 'Ceramah dan diskusi', 150]
-                       for w, t in enumerate(topics, start=1)])
-fill(wb['CPMK'], [['CPMK-1', 'Mampu menganalisis kebutuhan pengguna', 'Cognitive', 4],
-                  ['CPMK-2', 'Mampu merancang spesifikasi solusi', 'Cognitive', 5]])
-fill(wb['CPMK_CPL'], [['CPMK-1', 'CPL-01', 1, 'Analisis kebutuhan'], ['CPMK-2', 'CPL-02', 1, 'Perancangan solusi']])
-fill(wb['Asesmen'], [['A1', 'UTS Analisis Sistem', 'Ujian', 0.4, 100, None],
-                     ['A2', 'Proyek/UAS Analisis Sistem', 'Proyek', 0.6, 100, None]])
-fill(wb['Asesmen_CPMK'], [['A1', 'CPMK-1', 1], ['A2', 'CPMK-2', 1]])
+fill_section(ws, 'Pertemuan', [[w, t, 'Ujian' if t in ('UTS', 'UAS') else 'Ceramah dan diskusi', 150]
+                               for w, t in enumerate(topics, start=1)])
+fill_section(ws, 'CPMK', [['CPMK-1', 'Mampu menganalisis kebutuhan pengguna', 'Cognitive', 4],
+                          ['CPMK-2', 'Mampu merancang spesifikasi solusi', 'Cognitive', 5]])
+fill_section(ws, 'CPMK_CPL', [['CPMK-1', 'CPL-01', 1, 'Analisis kebutuhan'], ['CPMK-2', 'CPL-02', 1, 'Perancangan solusi']])
+fill_section(ws, 'Asesmen', [['A1', 'UTS Analisis Sistem', 'Exam', 0.4, 100, None],
+                             ['A2', 'Proyek/UAS Analisis Sistem', 'Project', 0.6, 100, None]])
+fill_section(ws, 'Asesmen_CPMK', [['A1', 'CPMK-1', 1], ['A2', 'CPMK-2', 1]])
 post(f'/classes/{cl.pk}/aksi/', save(wb, 'D-rps-kelas.xlsx'), aksi='impor_rps')
-post(f'/classes/{cl.pk}/aksi/', aksi='ajukan_rps')
-login('gpm')
-post(f'/classes/{cl.pk}/aksi/', aksi='verifikasi_rps')
+post(f'/classes/{cl.pk}/aksi/', aksi='ajukan_rps')  # langsung Verified oleh "Aplikasi Verifikator" (AR-33)
+from obe.models import Rps  # noqa: E402
+assert Rps.objects.filter(class_ref=cl).latest('version').status == 'Verified'
 
 # ---------------------------------------------------------------- Dosen: nilai (3 bentuk)
 login('dosen')
 scores = {'2028IF001': (90, 88), '2028IF002': (80, 70), '2028IF003': (75, 50)}
 wb = wb_from(client.get(f'/classes/{cl.pk}/template/nilai/'))
-for row in range(2, wb['Nilai'].max_row + 1):
-    for col, value in zip((3, 4), scores[wb['Nilai'].cell(row=row, column=1).value]):
-        wb['Nilai'].cell(row=row, column=col, value=value)
+ws = wb['Nilai']
+head = next(r for r in range(1, 15) if ws.cell(row=r, column=1).value == 'nim')
+for row in range(head + 1, ws.max_row + 1):
+    nim, code = ws.cell(row=row, column=1).value, ws.cell(row=row, column=3).value
+    ws.cell(row=row, column=6, value=scores[nim][0 if code == 'A1' else 1])
 post(f'/classes/{cl.pk}/aksi/', save(wb, 'E1-nilai-template.xlsx'), aksi='impor_nilai')
 
 wb = Workbook(); ws = wb.active; ws.title = 'Nilai SIAP'

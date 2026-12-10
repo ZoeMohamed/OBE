@@ -1,5 +1,12 @@
 # Rencana dan trace implementasi Dosen Pengampu
 
+> **Pembaruan 10 Desember 2026 (setelah bimbingan).** Yang berlaku sekarang ada di [kontrak 6 use case](../iconix/kontrak-6-use-case/README.md). Perubahan untuk Dosen Pengampu:
+> - **K12:** template RPS sekarang **satu sheet `RPS_Kelas`**, dengan penanda `[Bagian]`, dropdown kode, dan sel terkunci. Berkas enam sheet lama tetap diterima. Editor di browser memakai `rps_template_tables`.
+> - **K13:** template nilai sekarang **satu tab** (`nim, nama, kode_asesmen, asesmen, skor_maks, nilai`). Format kolom A1/A2 lama tetap diterima.
+> - **K4:** verifikasi RPS dianggap dilakukan aplikasi lain. Di kode, alur GPM (verifikasi/kembalikan) masih ada dan dipakai sebagai pengganti saat demo.
+> - Menu "Kelas & RPS" sekarang bernama **Perkuliahan**, dengan filter tahun ajaran dan semester. Tombol Hitung capaian hanya untuk dosen kelas.
+> - Isi di bawah adalah catatan sebelum bimbingan.
+
 Tanggal: 10 Desember 2026. Aplikasi: `obe-django`. Acuan awal: commit `2a74461` ditambah perubahan kerja Kaprodi yang belum di-commit. Dokumen ini mencatat pekerjaan yang diminta pengguna setelah analisis gap, bukan pengesahan SRS baru oleh dosen pembimbing.
 
 ## 1. Tujuan dan batas keputusan

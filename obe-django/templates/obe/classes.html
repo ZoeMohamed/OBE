@@ -1,1 +1,22 @@
-{% extends 'obe/base.html' %}{% block content %}<p class="eyebrow">RENCANA PEMBELAJARAN</p><h1>Kelas & RPS</h1><div class="grid">{% for c in rows %}<a class="card classlink" href="{% url 'class_detail' c.id %}"><span class="badge">{{ c.period.code }}</span><h2>{{ c.curriculum_course.course.name }}</h2><p>Kelas {{ c.code }} · {{ c.curriculum_course.course.credits }} SKS</p><p>{{ c.delivery_type }}</p><strong>Lihat RPS →</strong></a>{% empty %}<p>Belum ada kelas.</p>{% endfor %}</div>{% endblock %}
+{% extends 'obe/base.html' %}
+{% block title %}Perkuliahan · OBELIKS{% endblock %}
+{% block content %}
+<p class="eyebrow">KELAS DAN RPS</p><h1>Perkuliahan</h1>
+<form class="card period-filter" method="get">
+  <label>Tahun ajaran
+    <select name="tahun"><option value="">Semua</option>{% for y in years %}<option value="{{ y }}"{% if y == year %} selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+  </label>
+  <label>Semester
+    <select name="semester"><option value="">Semua</option><option value="GANJIL"{% if semester == 'GANJIL' %} selected{% endif %}>Ganjil</option><option value="GENAP"{% if semester == 'GENAP' %} selected{% endif %}>Genap</option></select>
+  </label>
+  <button class="primary" type="submit">Tampilkan</button>
+  <span class="muted">{{ total }} kelas</span>
+</form>
+{% for course, items in groups %}
+<section class="course-group">
+  <h2>{{ course.code }} · {{ course.name }} <small class="muted">{{ items|length }} kelas</small></h2>
+  <div class="grid">{% for c in items %}<a class="card classlink" href="{% url 'class_detail' c.id %}"><span class="badge">{{ c.period.code }}</span><h3>Kelas {{ c.code }}</h3><p>{{ c.curriculum_course.course.credits }} SKS · {{ c.delivery_type }}</p><strong>Lihat RPS →</strong></a>{% endfor %}</div>
+</section>
+{% empty %}<p>Belum ada kelas pada tahun ajaran dan semester ini. Pilih "Semua" untuk melihat semua kelas.</p>
+{% endfor %}
+{% endblock %}

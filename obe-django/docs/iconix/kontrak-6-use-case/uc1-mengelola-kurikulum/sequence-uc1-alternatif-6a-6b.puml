@@ -1,0 +1,113 @@
+@startuml sequence-uc1-alternatif-6a-6b
+' Dibuat dari spesifikasi Python yang sama dengan PNG (lihat README).
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam noteBackgroundColor white
+hide footbox
+
+title Sequence diagram UC1 Mengelola Kurikulum — alternatif 6a (Edit target) dan 6b (Tautkan angkatan)
+
+actor "Kaprodi" as L0
+boundary "Halaman Detail Kurikulum" as L1
+boundary "Form Edit Target" as L2
+boundary "Form Tautkan Angkatan" as L3
+entity "Curriculum" as L4
+entity "OutcomeTarget" as L5
+entity "Cohort" as L6
+
+== 6a — Kaprodi mengubah ambang atau target di web ==
+L0 -> L1 : **1** tekan Edit target
+note left of L0
+**6a.1** Kaprodi menekan Edit target di Halaman Detail
+Kurikulum.
+end note
+L1 -> L2 : **2** tampilkan(kurikulum)
+L2 -> L5 : **3** cari_per_kurikulum(kurikulum) {kelas}
+note left of L0
+**6a.2** Sistem menampilkan Form Edit Target berisi setiap
+OutcomeTarget kurikulum ini (Period, Cpl, ambang, target).
+end note
+L0 -> L2 : **4** ubah ambang/target, isi alasan, tekan Simpan perubahan
+note left of L0
+**6a.3** Kaprodi mengubah ambang atau target, mengisi alasan,
+lalu menekan Simpan perubahan.
+end note
+L2 -> L2 : **5** validasi_isian()
+note left of L0
+**6a.4** Sistem memeriksa bahwa alasan terisi, ambang dan
+target berupa angka 0–100, dan sedikitnya satu nilai berubah.
+end note
+loop setiap target di form
+L2 -> L5 : **6** periksa_perubahan(ambang, target)
+end
+alt ada galat atau tidak ada nilai yang berubah
+L2 -> L0 : **7** tampilkan ulang Form Edit Target dengan pesan galat
+note left of L0
+**6a.7** Bila pemeriksaan 6a.4 gagal, sistem menampilkan ulang
+Form Edit Target dengan pesan galat dan isian terakhir.
+end note
+else valid
+loop setiap target yang berubah
+L2 -> L5 : **8** ubah_nilai(ambang, target, penetap)
+note left of L0
+**6a.5** Sistem menyimpan OutcomeTarget yang berubah beserta
+penetap dan waktunya; nilai lama dicatat di log audit, dan
+hasil perhitungan yang sudah ada tidak ikut berubah.
+end note
+L2 -> L5 : **9** simpan()
+end
+note over L2, L5 : Nilai lama dicatat lewat audit() ke AuditLog [I].
+L2 -> L1 : **10** tampilkan(kurikulum, "n target CPL diperbarui")
+note left of L0
+**6a.6** Sistem menampilkan Halaman Detail Kurikulum dengan
+pesan "n target CPL diperbarui".
+end note
+end
+== 6b — Kaprodi menambah angkatan setelah impor ==
+L0 -> L3 : **11** isi tahun masuk, tekan Tautkan angkatan
+note left of L0
+**6b.1** Kaprodi mengisi tahun masuk pada Form Tautkan
+Angkatan di Halaman Detail Kurikulum, lalu menekan Tautkan
+angkatan.
+end note
+L3 -> L3 : **12** validasi_isian()
+note left of L0
+**6b.2** Sistem memastikan Curriculum sudah sah (Approved) dan
+tahun masuk 1900–9999.
+end note
+L3 -> L6 : **13** tautkan_ke(kurikulum, tahun) {kelas}
+L6 -> L4 : **14** cek_sah()
+L6 -> L6 : **15** cari(program, tahun) {kelas}
+note left of L0
+**6b.3** Sistem mencari Cohort pada Program dengan tahun masuk
+itu; bila belum ada, sistem membuat Cohort baru berstatus
+Active.
+end note
+opt Cohort ada dan tertaut ke kurikulum lain
+L6 -> L6 : **16** cek_riwayat_akademik()
+note left of L0
+**6b.4** Sistem menautkan Cohort ke Curriculum ini, kecuali
+Cohort sudah memakai kurikulum lain dan punya riwayat akademik
+(mahasiswa, kelas, atau data impor).
+end note
+end
+opt Curriculum sah dan Cohort boleh ditautkan
+opt Cohort belum ada
+L6 -> L6 : **17** «create» buat(program, tahun, status=Active)
+end
+L6 -> L6 : **18** tautkan(kurikulum)
+L6 -> L6 : **19** simpan()
+end
+L6 --> L3 : hasil: tertaut / sudah tertaut / galat
+alt galat
+L3 -> L1 : **20** tampilkan ulang Halaman Detail Kurikulum dengan pesan galat
+note left of L0
+**6b.5** Sistem menampilkan ulang Halaman Detail Kurikulum
+dengan pesan berhasil, "sudah tertaut", atau pesan galat.
+end note
+else tertaut atau sudah tertaut
+L3 -> L1 : **21** tampilkan(kurikulum, pesan)
+end
+@enduml

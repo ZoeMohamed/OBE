@@ -606,3 +606,16 @@ tbody tr:hover { background: #fbfdf7; }
   .class-page .action-label { flex-basis: 100%; }
   .class-page .action-row form, .class-page .action-row .grow { flex-basis: 100%; }
 }
+.class-page .cell-input { width: 110px; min-height: 36px; padding: 6px 8px; }
+.class-page .action-row input.grow[type=text] { flex: 1 1 320px; width: auto; padding-right: 11px; }
+.student-attention-filter { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 12px; font-weight: 600; }
+.student-attention-filter input[type=checkbox] { width: 18px; height: 18px; min-height: 18px; padding: 0; accent-color: #638f1d; }
+
+/* Kontrak 6 use case (bimbingan 10 Des 2026) */
+.is-below{color:#b42318;font-weight:700}
+.period-filter{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:12px 0 20px}
+.period-filter label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.course-group{margin:0 0 24px}
+.course-group h2{font-size:18px;margin:0 0 10px}
+.course-group h2 small{font-weight:500;font-size:13px}
+.course-group h3{margin:6px 0 4px;font-size:16px}

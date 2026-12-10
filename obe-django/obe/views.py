@@ -14,10 +14,10 @@ from django.db.models import Avg, Count, F, Max, Min, OuterRef, Q, Subquery, Sum
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from .models import *
-from .permissions import classes_for, achievements_for, domain_user, privileged, require_role, role_programs, students_for
+from .permissions import class_pages_for, classes_for, achievements_for, domain_user, privileged, require_role, role_codes, role_programs, students_for
 from .services import (
     MK_PASS_THRESHOLD, aggregate_student_cpl_measurements, build_imported_student_profile,
-    annotate_cpl_thresholds, build_student_cpl_profile, calculate_class, student_attention, release_class_scores, return_rps, submit_rps, verify_rps,
+    annotate_cpl_thresholds, build_student_cpl_profile, calculate_class, student_attention, student_semesters, release_class_scores, return_rps, submit_and_verify_rps, submit_rps, verify_rps,
     imported_dashboard_snapshot, imported_semester_for_period,
 )
 from .dosen_import import (
@@ -833,6 +833,13 @@ def _cpl_context(request):
 
 @login_required
 def dashboard(request):
+    # Kaprodi: beranda hanya berisi tombol fitur. Aktor lain langsung melihat Radar CPL.
+    if not request.user.is_superuser and 'KAPRODI' in role_codes(request.user):
+        return render(request,'obe/home_kaprodi.html')
+    return render(request,'obe/dashboard.html',_cpl_context(request))
+
+@login_required
+def radar(request):
     return render(request,'obe/dashboard.html',_cpl_context(request))
 
 
@@ -995,7 +1002,29 @@ def matrix(request):
     return render(request,'obe/matrix.html',context)
 
 @login_required
-def classes(request):return render(request,'obe/classes.html',{'rows':classes_for(request.user).select_related('period','curriculum_course__course')})
+def classes(request):
+    """Perkuliahan: kelas per mata kuliah, disaring tahun ajaran dan semester.
+    Pilihan awal adalah periode yang sedang berjalan (atau periode terbaru milik pengguna)."""
+    rows=list(class_pages_for(request.user).select_related('period','curriculum_course__course')
+        .order_by('curriculum_course__course__code','code'))
+    def split(period):
+        parts=period.code.rsplit(' ',1)
+        return (parts[0],parts[1].upper()) if len(parts)==2 else (period.code,'')
+    periods=sorted({r.period for r in rows},key=lambda p:p.starts_on,reverse=True)
+    years=sorted({split(p)[0] for p in periods},reverse=True)
+    if 'tahun' in request.GET or 'semester' in request.GET:
+        year=request.GET.get('tahun','');semester=request.GET.get('semester','').upper()
+    else:
+        today=date.today()
+        current=next((p for p in periods if p.starts_on<=today<=p.ends_on),periods[0] if periods else None)
+        year,semester=split(current) if current else ('','')
+    groups={}
+    for r in rows:
+        y,sm=split(r.period)
+        if (year and y!=year) or (semester and sm!=semester):continue
+        groups.setdefault(r.curriculum_course.course,[]).append(r)
+    return render(request,'obe/classes.html',{'groups':list(groups.items()),'years':years,
+        'year':year,'semester':semester,'total':sum(len(v) for v in groups.values())})
 
 @login_required
 def students(request):
@@ -1024,10 +1053,17 @@ def student_cpl_detail(request,nim):
         students_for(request.user).select_related('user','cohort__program','cohort__curriculum'),
         nim=nim,
     )
-    profile=annotate_cpl_thresholds(build_imported_student_profile(student) or build_student_cpl_profile(student))
+    # Filter semester kumulatif (AR-52/AR-55): capaian dari semester 1 sampai semester ke-N.
+    semesters=student_semesters(student)
+    try:selected=int(request.GET.get('semester') or 0)
+    except ValueError:selected=0
+    if selected not in semesters:selected=0
+    until=selected or None
+    profile=annotate_cpl_thresholds(build_imported_student_profile(student,until) or build_student_cpl_profile(student,until))
     return render(request,'obe/student_cpl_detail.html',{
         'student':student,
         'profile':profile,
+        'semesters':semesters,'selected_semester':selected,
         'radar_data':{
             'labels':[group['code'] for group in profile['groups']],
             'values':[float(group['value']) for group in profile['groups']],
@@ -1047,7 +1083,7 @@ def _class_roles(user, cl):
 
 @login_required
 def class_detail(request,pk):
-    cl=get_object_or_404(classes_for(request.user).select_related('period','curriculum_course__course','curriculum_course__curriculum'),pk=pk)
+    cl=get_object_or_404(class_pages_for(request.user).select_related('period','curriculum_course__course','curriculum_course__curriculum'),pk=pk)
     rps=latest_rps(pk)
     roles=_class_roles(request.user,cl)
     assessments=list(Assessment.objects.filter(rps=rps).order_by('code'))
@@ -1096,7 +1132,7 @@ def class_detail(request,pk):
     ctx.update(official=official,draft_count=draft_count,released_count=released_count,
         steps=[('RPS disiapkan',bool(rps)),
                ('RPS diajukan',bool(rps and rps.status in ('Submitted','Verified'))),
-               ('RPS diverifikasi GPM',bool(rps and rps.status=='Verified')),
+               ('RPS diverifikasi',bool(rps and rps.status=='Verified')),
                ('Nilai diunggah',draft_count+released_count>0),
                ('Nilai dirilis',released_count>0 and draft_count==0),
                ('Capaian dihitung',bool(run) and released_count>0 and (last_release is None or run.completed_at>=last_release))])
@@ -1112,7 +1148,7 @@ def _upload(request):
 @require_POST
 def class_action(request,pk):
     """Satu pintu untuk tombol di halaman kelas; aturan tetap dijaga di layanan."""
-    cl=get_object_or_404(classes_for(request.user),pk=pk)
+    cl=get_object_or_404(class_pages_for(request.user),pk=pk)
     action=request.POST.get('aksi','')
     try:
         if action in ('ajukan_rps','verifikasi_rps','kembalikan_rps') and request.POST.get('rps_id'):
@@ -1126,8 +1162,12 @@ def class_action(request,pk):
         elif action=='ajukan_rps':
             rps=latest_rps(cl.id)
             if not rps:raise ValidationError('Belum ada RPS untuk diajukan.')
-            submit_rps(request.user,rps.pk)
-            messages.success(request,f'RPS versi {rps.version} diajukan dan menunggu verifikasi GPM.')
+            if settings.OBE_AUTO_VERIFY_RPS:
+                submit_and_verify_rps(request.user,rps.pk)
+                messages.success(request,f'RPS versi {rps.version} diajukan dan langsung terverifikasi (asumsi: verifikasi oleh aplikasi verifikator). Dosen sekarang dapat mengunggah nilai.')
+            else:
+                submit_rps(request.user,rps.pk)
+                messages.success(request,f'RPS versi {rps.version} diajukan dan menunggu verifikasi GPM.')
         elif action=='verifikasi_rps':
             rps=latest_rps(cl.id)
             if not rps:raise ValidationError('Belum ada RPS untuk diverifikasi.')
@@ -1157,6 +1197,8 @@ def class_action(request,pk):
             count=release_class_scores(request.user,cl.id)
             messages.success(request,f'{count} nilai dirilis dan sekarang terkunci.')
         elif action=='hitung':
+            # Hitung capaian milik dosen pengampu kelas; Kaprodi hanya melihat hasil.
+            if 'dosen' not in _class_roles(request.user,cl):raise PermissionDenied
             calculate_class(request.user,cl.id)
             messages.success(request,'Capaian kelas dihitung. Hasilnya ada di bagian Hasil perhitungan.')
         else:
@@ -1173,7 +1215,7 @@ def class_action(request,pk):
 
 @login_required
 def class_template(request,pk,kind):
-    cl=get_object_or_404(classes_for(request.user).select_related('period','curriculum_course__course'),pk=pk)
+    cl=get_object_or_404(class_pages_for(request.user).select_related('period','curriculum_course__course'),pk=pk)
     require_role(request.user,['DOSEN_PENGAMPU'],cl.id)
     safe=''.join(ch if ch.isalnum() or ch in '-_' else '_' for ch in cl.code)
     try:
@@ -1192,12 +1234,22 @@ def trace(request,pk):
     ach=get_object_or_404(achievements_for(request.user),pk=pk)
     ids=[ach.id] if ach.scope=='Student' else AchievementMember.objects.filter(achievement=ach).values_list('member_id',flat=True)
     src=AchievementSource.objects.filter(achievement_id__in=ids).select_related('score__assessment','achievement__student','assessment_map__rps_cpmk__cpmk').order_by('achievement__student_id','score_id')
-    return render(request,'obe/trace.html',{'ach':ach,'page':Paginator(src,50).get_page(request.GET.get('page'))})
+    page=Paginator(src,50).get_page(request.GET.get('page'))
+    # Penanda warna: skor asesmen (persen dari skor maksimum) atau hasil individu di bawah ambang.
+    threshold=ach.target_ref.threshold if ach.target_ref_id else Decimal(MK_PASS_THRESHOLD)
+    for s in page:
+        max_score=s.score.assessment.max_score or 0
+        s.score_below=bool(max_score) and s.score.raw_score*100/max_score<threshold
+        s.result_below=s.achievement.value<threshold
+    return render(request,'obe/trace.html',{'ach':ach,'page':page,'threshold':threshold,
+        'ach_below':ach.value<threshold})
 
 @login_required
 def cqi_list(request):
     # Student and advisor do not receive internal CQI findings or evidence.
     if not privileged(request.user):raise PermissionDenied
+    # CQI disembunyikan sementara; superuser tetap bisa memeriksa.
+    if not settings.OBE_SHOW_CQI and not request.user.is_superuser:raise Http404
     qs=Cqi.objects.filter(achievement_id__in=achievements_for(request.user).values('id')).select_related('achievement','owner')
     records=[{'cqi':q,'actions':CqiAction.objects.filter(cqi=q),'verifications':CqiVerification.objects.filter(cqi=q).select_related('evidence','followup_achievement')} for q in qs]
     return render(request,'obe/cqi.html',{'records':records})
@@ -1236,10 +1288,11 @@ def evidence_download(request,pk):
     e=get_object_or_404(Evidence,pk=pk)
     if e.cqi_action_id:
         if not privileged(request.user):raise PermissionDenied
+        if not settings.OBE_SHOW_CQI and not request.user.is_superuser:raise Http404
         get_object_or_404(achievements_for(request.user),pk=e.cqi_action.cqi.achievement_id)
     else:
         cl=e.rps.class_ref_id if e.rps_id else e.assessment.rps.class_ref_id
-        get_object_or_404(classes_for(request.user),pk=cl)
+        get_object_or_404(class_pages_for(request.user),pk=cl)
         if e.visibility=='InternalQA' and not privileged(request.user):raise PermissionDenied
     root=settings.DATA_DIR.resolve();path=(root/e.storage_key).resolve()
     if root not in path.parents or not path.is_file():raise Http404

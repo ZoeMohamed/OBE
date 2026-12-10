@@ -1,0 +1,221 @@
+@startuml sequence-uc1-utama
+' Dibuat dari spesifikasi Python yang sama dengan PNG (lihat README).
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam sequenceMessageAlign left
+skinparam noteBackgroundColor white
+hide footbox
+
+title Sequence diagram UC1 Mengelola Kurikulum — alur utama + alternatif 4a, 4b, 4c
+
+actor "Kaprodi" as L0
+boundary "Halaman Beranda" as L1
+boundary "Halaman Daftar Kurikulum" as L2
+boundary "Berkas Template Kurikulum" as L3
+boundary "Form Unggah Kurikulum" as L4
+boundary "Pesan Hasil Periksa/Impor" as L5
+boundary "Halaman Detail Kurikulum" as L6
+entity "Program" as L7
+entity "Curriculum" as L8
+entity "Course" as L9
+entity "CurriculumCourse" as L10
+entity "Cpl" as L11
+entity "CourseCplMap" as L12
+entity "OutcomeTarget" as L13
+entity "Period" as L14
+entity "FormulaPolicy" as L15
+entity "Cohort" as L16
+
+L0 -> L1 : **1** tekan Kurikulum
+note left of L0
+**1.1** Kaprodi menekan tombol Kurikulum di Halaman Beranda.
+end note
+L1 -> L2 : **2** tampilkan(akun)
+note left of L0
+**1.2** Sistem menampilkan Halaman Daftar Kurikulum: setiap
+Curriculum milik Program yang dikelola Kaprodi beserta jumlah
+mata kuliah, CPL, dan bobotnya, serta Form Unggah Kurikulum.
+end note
+L2 -> L7 : **3** cari_milik_kaprodi(akun) {kelas}
+L2 -> L8 : **4** cari_per_program(program) {kelas}
+loop setiap Curriculum
+L2 -> L8 : **5** hitung_ringkasan()
+end
+L0 -> L2 : **6** tekan Unduh template
+note left of L0
+**2.1** Kaprodi menekan Unduh template di Halaman Daftar
+Kurikulum.
+end note
+L2 -> L3 : **7** «create» buat()
+note left of L0
+**2.2** Sistem menyediakan Berkas Template Kurikulum berisi
+sheet Petunjuk, Kurikulum, MataKuliah, CPL, Pemetaan_CPL,
+Target, dan Daftar_Periode.
+end note
+L3 -> L14 : **8** cari_semua() {kelas}
+note left of L0
+**2.3** Sistem mengisi sheet Daftar_Periode dari Period,
+memberi contoh Target pada Period yang sedang berjalan, lalu
+memasang daftar pilihan (dropdown) dan batas angka.
+end note
+L3 -> L3 : **9** isi_daftar_periode(periode)
+L3 -> L3 : **10** pasang_dropdown()
+L3 --> L0 : berkas template .xlsx
+L0 -> L3 : **11** isi kerangka, target, angkatan (di luar sistem)
+note left of L0
+**3.1** Kaprodi mengisi Berkas Template Kurikulum di luar
+sistem, termasuk kolom angkatan bila angkatan pemakai
+kurikulum sudah diketahui.
+end note
+L0 -> L4 : **12** pilih program dan berkas, tekan Periksa (5.1: Impor)
+note left of L0
+**3.2** Kaprodi memilih Program dan berkas pada Form Unggah
+Kurikulum, lalu menekan Periksa.
+**5.1** Kaprodi memilih berkas yang sama lagi pada Form Unggah
+Kurikulum, lalu menekan Impor.
+end note
+L4 -> L4 : **13** validasi_isian()
+L4 -> L7 : **14** cari(id) {kelas}
+note over L4, L7 : Hak Kaprodi atas Program diperiksa di sini (_require_kaprodi). Ini prasyarat P1, tidak digambar sebagai pesan.
+L4 -> L4 : **15** baca_berkas(berkas)
+note left of L0
+**4.1** Sistem membaca berkas: harus .xlsx, paling besar 5 MB,
+dan setiap sheet wajib memiliki judul kolom sesuai template.
+end note
+L4 -> L8 : **16** periksa_kerangka(program, isi) {kelas}
+note left of L0
+**4.2** Sistem memeriksa kerangka: Curriculum tepat satu
+baris, versi bilangan bulat ≥ 1, anggaran poin > 0 (kosong =
+144), dan angkatan (boleh kosong) berupa tahun; Course berkode
+unik, SKS > 0, semester 1–8; Cpl berkode unik dan
+berpernyataan; CourseCplMap merujuk kode di sheet MataKuliah
+dan CPL, kontribusi > 0 dan ≤ 1, alasan wajib, setiap pasangan
+hanya sekali.
+end note
+L8 -> L8 : **17** cek_versi_ganda(program, kode, versi) {kelas}
+note left of L0
+**4b.1** Saat memeriksa kerangka, sistem menemukan Curriculum
+dengan Program, kode, dan versi yang sama.
+end note
+L8 -> L9 : **18** cari_kode_lama(program, kode) {kelas}
+note left of L0
+**4.3** Sistem mencocokkan setiap kode mata kuliah dengan
+Course yang sudah terdaftar di Program; Course lama dipakai
+ulang bila nama dan SKS-nya sama.
+end note
+L4 -> L13 : **19** periksa_target(baris, kode_cpl, program) {kelas}
+note left of L0
+**4.4** Sistem memeriksa sheet Target: kode_cpl ada di sheet
+CPL, periode dikenal sebagai Period, ambang dan target 0–100,
+satu Cpl per Period hanya sekali, dan ada FormulaPolicy yang
+berlaku pada awal Period itu; baris tanpa periode dilewati.
+end note
+L13 -> L14 : **20** cari_kode(periode) {kelas}
+L13 -> L15 : **21** cari_berlaku(program, periode) {kelas}
+alt ada galat (4a, 4b)
+L4 -> L5 : **22** tampilkan ulang Halaman Daftar Kurikulum dengan pesan galat
+note left of L0
+**4a.1** Pada langkah 4.1–4.6 sistem menemukan satu atau lebih
+kesalahan, misalnya kolom hilang, isian wajib kosong, angka di
+luar batas, kode rujukan tidak ada, Course lama dengan nama
+atau SKS berbeda, atau angkatan yang sudah memakai kurikulum
+lain dan punya riwayat akademik.
+**4a.2** Sistem menolak seluruh berkas, tidak menyimpan apa
+pun, dan menampilkan ulang Halaman Daftar Kurikulum dengan
+Pesan Hasil Periksa/Impor berisi galat per sheet dan baris
+(paling banyak 30).
+**4b.2** Sistem menolak berkas dengan pesan galat bahwa versi
+sudah dipakai dan perubahan dilakukan dengan versi baru.
+end note
+note over L0, L4 : Kaprodi memperbaiki berkas (4b: menaikkan versi), lalu kembali ke pesan 12.
+note left of L0
+**4a.3** Kaprodi memperbaiki berkas lalu kembali ke langkah
+3.2.
+**4b.3** Kaprodi menaikkan versi di sheet Kurikulum lalu
+kembali ke langkah 3.2.
+end note
+else tanpa galat
+L4 -> L8 : **23** «create» buat(program, kode, versi, anggaran_poin, pemilik)
+note left of L0
+**4.5** Sistem menyimpan Curriculum berstatus Approved, Course
+baru, CurriculumCourse, Cpl berstatus Active, CourseCplMap
+berstatus Approved, dan OutcomeTarget.
+end note
+L4 -> L8 : **24** simpan()
+loop setiap baris MataKuliah
+opt kode belum terdaftar
+L4 -> L9 : **25** «create» buat(program, kode, nama, sks)
+L4 -> L9 : **26** simpan()
+end
+L4 -> L10 : **27** «create» buat(kurikulum, course, semester)
+L4 -> L10 : **28** simpan()
+end
+loop setiap baris CPL
+L4 -> L11 : **29** «create» buat(kurikulum, kode, pernyataan, pemilik)
+L4 -> L11 : **30** simpan()
+end
+loop setiap baris Pemetaan_CPL
+L4 -> L12 : **31** «create» buat(curriculum_course, cpl, kontribusi, alasan)
+L4 -> L12 : **32** simpan()
+end
+loop setiap baris Target yang berperiode
+L4 -> L13 : **33** «create» buat(cpl, periode, formula, ambang, target, penetap)
+L4 -> L13 : **34** simpan()
+end
+loop setiap tahun di kolom angkatan
+L4 -> L16 : **35** tautkan_ke(kurikulum, tahun) {kelas}
+note left of L0
+**4.6** Sistem menautkan setiap tahun di kolom angkatan ke
+Curriculum ini sebagai Cohort, dengan aturan yang sama seperti
+alternatif 6b.
+end note
+end
+note over L11, L16 : Rincian tautkan_ke() ada di sequence 6b. Bila Cohort menolak (punya riwayat akademik di kurikulum lain), seluruh berkas ditolak seperti pesan 22 (4a).
+L4 -> L11 : **36** cari_tanpa_pemetaan(kurikulum) {kelas}
+note left of L0
+**4c.1** Sistem menemukan Cpl yang tidak punya satu pun
+CourseCplMap.
+end note
+L11 -> L12 : **37** ada_untuk(cpl) {kelas}
+note over L4, L5 : Jejak impor dicatat lewat audit() ke AuditLog [I]; AuditLog di luar domain model.
+alt aksi = periksa
+L4 -> L4 : **38** batalkan_penyimpanan()
+note left of L0
+**4.7** Karena Kaprodi menekan Periksa, sistem membatalkan
+seluruh penyimpanan dan penautan sehingga tidak ada data yang
+tersimpan.
+end note
+L4 -> L5 : **39** tampilkan_ringkasan(jumlah, peringatan)
+note left of L0
+**4.8** Sistem menampilkan Pesan Hasil Periksa/Impor berisi
+ringkasan jumlah (mata kuliah baru dan dipakai ulang, CPL,
+bobot, target, angkatan) di Halaman Daftar Kurikulum.
+**4c.2** Sistem tetap meloloskan Periksa dan Impor, tetapi
+menambahkan peringatan bahwa Cpl itu "belum diukur mata kuliah
+mana pun" pada Pesan Hasil Periksa/Impor.
+end note
+else aksi = impor
+L4 -> L5 : **40** tampilkan_ringkasan(jumlah, peringatan)
+note left of L0
+**5.2** Sistem menjalankan langkah 4.1–4.6 sekali lagi tanpa
+membatalkan penyimpanan, lalu menampilkan Pesan Hasil
+Periksa/Impor "Impor berhasil".
+end note
+L4 -> L6 : **41** tampilkan(kurikulum)
+note left of L0
+**6.1** Sistem menampilkan Halaman Detail Kurikulum berisi
+Curriculum, CurriculumCourse beserta Course, Cpl, matriks
+CourseCplMap beserta alasannya, Cohort yang tertaut, dan
+OutcomeTarget.
+end note
+L6 -> L8 : **42** cari(id) {kelas}
+L6 -> L10 : **43** cari_per_kurikulum(kurikulum) {kelas}
+L10 -> L9 : **44** baca_rincian()
+L6 -> L11 : **45** cari_terbaru(kurikulum) {kelas}
+L6 -> L12 : **46** cari_disetujui(kurikulum) {kelas}
+L6 -> L13 : **47** cari_per_cpl(cpl) {kelas}
+L6 -> L16 : **48** cari_per_kurikulum(kurikulum) {kelas}
+end
+end
+@enduml

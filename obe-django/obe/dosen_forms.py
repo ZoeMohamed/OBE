@@ -12,7 +12,7 @@ from django.utils import timezone
 from openpyxl import Workbook, load_workbook
 
 from .dosen_import import (
-    RPS_SHEETS, _bytes, approved_course_maps, build_rps_template,
+    RPS_SHEETS, _bytes, approved_course_maps, rps_template_tables,
     import_rps_workbook, import_score_workbook, latest_rps, verified_rps,
 )
 from .models import Assessment, ClassSection, Enrollment, Rps, Score, TeachingAssignment
@@ -82,9 +82,9 @@ def rps_state(cl):
 
 
 def rps_editor(user, cl, data=None, source=None):
-    wb=load_workbook(io.BytesIO(build_rps_template(cl,source)),data_only=True)
+    tables=rps_template_tables(cl,source)
     token=signing.dumps({'class':cl.pk,'actor':user.pk,'state':rps_state(cl),'source':str(source.pk) if source else None},salt='rps-editor')
-    form=RpsEditForm(data,initial={'judul':wb['RPS'].cell(2,1).value,'base':token})
+    form=RpsEditForm(data,initial={'judul':tables['RPS'][0][0],'base':token})
     specs=[('Pertemuan','Rencana 16 pertemuan',MeetingRow),
            ('CPMK','CPMK',CpmkRow),
            ('CPMK_CPL','Pemetaan CPMK ke CPL',CpmkCplRow),
@@ -93,7 +93,7 @@ def rps_editor(user, cl, data=None, source=None):
     groups=[]
     choices=[('', 'Pilih CPL')]+[(code,f'{code} — {m.cpl.statement}') for code,m in approved_course_maps(cl).items()]
     for sheet,title,row in specs:
-        initial=[dict(zip(RPS_SHEETS[sheet],values)) for values in wb[sheet].iter_rows(min_row=2,values_only=True)]
+        initial=[dict(zip(RPS_SHEETS[sheet],values)) for values in tables[sheet]]
         factory=forms.formset_factory(row,extra=0 if sheet=='Pertemuan' else 1,
             can_delete=sheet!='Pertemuan',max_num=100,validate_max=True,absolute_max=200)
         formset=factory(data,initial=initial,prefix=sheet)

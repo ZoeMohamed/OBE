@@ -26,6 +26,19 @@
       </div>
     </article>
 
+    {% if semesters %}
+    <form class="card period-filter" method="get">
+      <label>Capaian sampai
+        <select name="semester" onchange="this.form.submit()">
+          <option value="">Semester terakhir (semua)</option>
+          {% for s in semesters %}<option value="{{ s }}"{% if s == selected_semester %} selected{% endif %}>Semester {{ s }}</option>{% endfor %}
+        </select>
+      </label>
+      <noscript><button class="primary" type="submit">Tampilkan</button></noscript>
+      <span class="muted">Kumulatif: semester 1 sampai semester yang dipilih.</span>
+    </form>
+    {% endif %}
+
     <div class="student-cpl-layout">
       <article class="student-cpl-panel student-radar-panel">
         <header class="student-panel-header">

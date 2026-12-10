@@ -1,10 +1,10 @@
-"""Konverter workbook asesmen prodi → template OBELIKS (Kerangka + Data dasar dalam satu berkas).
+"""Konverter workbook asesmen prodi → template OBELIKS (Kerangka + Data Akademik dalam satu berkas).
 
 Workbook asesmen (contoh: Asesmen_CPL_Anonim.xlsx) memuat mata kuliah, CPL, bobot MK→CPL,
 mahasiswa, kelas, dan nilai akhir. Konverter ini TIDAK menyimpan apa pun. Ia menghasilkan satu
 berkas Excel yang:
-- sheet Kurikulum, MataKuliah, CPL, Bobot   → diunggah ke "Impor kerangka kurikulum";
-- sheet Mahasiswa, Kelas, Peserta, Pengampu, Perwalian → diunggah ke "Impor data dasar kelas".
+- sheet Kurikulum, MataKuliah, CPL, Pemetaan_CPL → diunggah ke "Impor kerangka kurikulum";
+- sheet Mahasiswa, Kelas, Peserta, Pengampu, Perwalian → diunggah ke "Impor data akademik kelas".
 Kedua importer hanya membaca sheet miliknya, jadi berkas yang sama dipakai dua kali.
 
 Yang tidak ada di workbook sengaja dikosongkan (pernyataan CPL) atau ditandai tebakan (SKS),
@@ -12,6 +12,7 @@ supaya Periksa menolak berkas sampai Kaprodi melengkapinya. Nilai akhir tidak di
 dosen mengunggah sheet mata kuliah langsung lewat "Unggah nilai" di kelasnya.
 """
 import os
+from decimal import Decimal
 import tempfile
 
 from django.core.exceptions import ValidationError
@@ -21,7 +22,7 @@ from openpyxl.styles import Font, PatternFill
 from .akademik_import import BASIC_SHEETS
 from .dosen_import import MAX_UPLOAD_BYTES, _bytes, _sheet
 from .importers import _period_code, parse_cpl_workbook
-from .kaprodi_import import FRAME_SHEETS, _guide
+from .kaprodi_import import FRAME_SHEETS, MAP_SHEET, _guide
 from .models import *
 
 FILL = PatternFill('solid', fgColor='FFF2CC')  # sel yang wajib diperiksa / dilengkapi
@@ -91,6 +92,14 @@ def build_conversion(parsed, program):
             classes[code] = [code, course.code, _period_code(year, course.semester), year]
             members.add((code, r.nim))
 
+    # AR-21: kontribusi pemetaan CPL dibatasi 0–1. Bobot mentah workbook (mis. 3) dibagi bobot terbesar,
+    # sehingga perbandingan antarbobot (yang menentukan hasil hitung) tetap sama.
+    top = max((Decimal(str(row[2])) for row in weight_rows), default=Decimal(0))
+    if top > 1:
+        for row in weight_rows:
+            row[2] = float((Decimal(str(row[2])) / top).quantize(Decimal('0.00000001')))
+        notes.append(f'Bobot workbook dinormalkan ke 0–1: setiap bobot dibagi bobot terbesar ({top.normalize()}). '
+                     'Perbandingan antarbobot tetap.')
     wb = Workbook()
     guide = [
         f'Dibuat dari workbook asesmen angkatan {year}: {len(by_code)} mata kuliah, {len(cpls)} CPL, '
@@ -102,7 +111,7 @@ def build_conversion(parsed, program):
         '2. Menu Kurikulum → Impor kerangka kurikulum: unggah berkas INI → Periksa → Impor.',
         f'3. Di halaman kurikulum baru: Tautkan angkatan {year}.',
         '4. Isi sheet Pengampu (email dosen per kelas) dan Perwalian bila sudah diketahui; boleh menyusul.',
-        '5. Di halaman yang sama: Impor data dasar kelas → unggah berkas INI lagi → Periksa → Impor.',
+        '5. Di halaman yang sama: Impor data akademik kelas → unggah berkas INI lagi → Periksa → Impor.',
         '6. Impor target CPL seperti biasa.',
         '7. Dosen: susun RPS kelas dengan satu asesmen kode NA "Nilai Akhir", lalu Unggah nilai memakai',
         '   workbook asesmen asli; sistem mengambil sheet mata kuliah kelas itu sendiri.',
@@ -129,7 +138,7 @@ def build_conversion(parsed, program):
     _mark(ws, 'sks', [i + 2 for i, row in enumerate(course_rows) if row[0] in guessed])
     ws = _sheet(wb, 'CPL', FRAME_SHEETS['CPL'], [[code, None] for code in cpls], [12, 80])
     _mark(ws, 'pernyataan', range(2, len(cpls) + 2))
-    _sheet(wb, 'Bobot', FRAME_SHEETS['Bobot'], weight_rows, [12, 12, 10, 50])
+    _sheet(wb, MAP_SHEET, FRAME_SHEETS[MAP_SHEET], weight_rows, [12, 12, 12, 50])
     _sheet(wb, 'Mahasiswa', BASIC_SHEETS['Mahasiswa'],
            [[nim, names[nim], f'{nim}@mahasiswa.example.invalid', year] for nim in sorted(names)], [18, 32, 40, 10])
     _sheet(wb, 'Kelas', BASIC_SHEETS['Kelas'], [classes[k] for k in sorted(classes)], [16, 12, 20, 10])

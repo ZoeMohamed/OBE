@@ -1,7 +1,7 @@
-"""Data dasar kelas lewat Excel (BPMN T06): mahasiswa, kelas, pengampu, peserta, perwalian.
+"""Data akademik kelas (dulu "data dasar") lewat Excel (BPMN T06): mahasiswa, kelas, pengampu, peserta, perwalian.
 
 Dijalankan Kaprodi (sementara menggantikan Bagian Akademik, asumsi A-01) dari halaman detail
-kurikulum, sehingga data dasar tidak lagi diisi lewat Django Admin.
+kurikulum, sehingga data akademik tidak lagi diisi lewat Django Admin.
 
 Aturan:
 - Hanya menambah. Baris yang sudah ada dan sama dilewati; data lama tidak diubah atau dihapus.
@@ -32,7 +32,7 @@ BASIC_SHEETS = {
 }
 
 BASIC_GUIDE = [
-    'Data dasar kelas. Isi sheet yang diperlukan; sheet boleh dibiarkan tanpa baris.',
+    'Data akademik kelas. Isi sheet yang diperlukan; sheet boleh dibiarkan tanpa baris.',
     'Jangan mengubah judul kolom di baris pertama. Sheet Petunjuk dan sheet Daftar_* diabaikan saat impor.',
     '',
     'Mahasiswa: nim unik; nama wajib; email unik; angkatan harus tertaut ke kurikulum ini (lihat Daftar_Angkatan).',
@@ -70,7 +70,7 @@ def _staff(program, role_code):
 def build_basic_template(curriculum):
     program = curriculum.program
     wb = Workbook()
-    _guide(wb, f'Data dasar kelas · kurikulum {curriculum.code} versi {curriculum.version}', BASIC_GUIDE)
+    _guide(wb, f'Data akademik kelas · kurikulum {curriculum.code} versi {curriculum.version}', BASIC_GUIDE)
     _sheet(wb, 'Mahasiswa', BASIC_SHEETS['Mahasiswa'], [], [14, 32, 32, 10])
     _sheet(wb, 'Kelas', BASIC_SHEETS['Kelas'], [], [18, 12, 20, 10])
     _sheet(wb, 'Pengampu', BASIC_SHEETS['Pengampu'], [], [18, 32])
