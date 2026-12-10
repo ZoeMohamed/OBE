@@ -17,7 +17,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('src'), ap.add_argument('out'), ap.add_argument('title')
 ap.add_argument('--sheet'), ap.add_argument('--split'), ap.add_argument('--max', type=int, default=120)
 ap.add_argument('--mark', action='append', default=[])
-ap.add_argument('--width', type=int, default=1600)
+ap.add_argument('--width', type=int, default=1900)
 args = ap.parse_args()
 src, out = Path(args.src).resolve(), Path(args.out).resolve()
 wb = load_workbook(src)
@@ -97,10 +97,10 @@ h1{{font-size:20px;margin:0 0 4px}} p.sub{{margin:0 0 10px;color:#333;font-size:
 .tabs span.on{{background:#fff;font-weight:bold}}
 .wrap{{display:flex;gap:14px;border-top:2px solid #444;padding-top:10px;align-items:flex-start}}
 table{{border-collapse:collapse;font-size:11.5px;table-layout:auto}}
-th,td{{border:1px solid #c4c4c4;padding:2px 6px;white-space:nowrap;max-width:330px;overflow:hidden;text-overflow:ellipsis}}
+th,td{{border:1px solid #c4c4c4;padding:2px 6px;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}}
 th{{background:#ececec;font-weight:normal;color:#555}}
 td.open{{box-shadow:inset 0 0 0 1px #c9a227}}
-td.mk{{outline:3px solid #e4002b;outline-offset:-2px;position:relative}}
+td.mk{{outline:3px solid #e4002b;outline-offset:-2px;position:relative;overflow:visible}}
 .badge{{position:absolute;top:-10px;right:-6px;background:#e4002b;color:#fff;border-radius:10px;padding:0 6px;font:700 11px/18px Arial}}
 .legend{{margin:10px 0 0;font-size:12.5px}} .legend span{{display:inline-block;width:14px;height:12px;vertical-align:-2px;border:1px solid #999;margin:0 4px 0 12px}}
 ul{{margin:6px 0 0 18px;padding:0;font-size:12px;columns:2}} code{{font-size:11.5px}}
@@ -118,7 +118,7 @@ ul{{margin:6px 0 0 18px;padding:0;font-size:12px;columns:2}} code{{font-size:11.
 page_path = out.with_suffix('.html')
 page_path.write_text(page, encoding='utf-8')
 rows_shown = max((split - 1, last - split + 1) if split else (last,))
-height = 175 + rows_shown * 20 + (len(notes) + 1) // 2 * 18 + 40
+height = 190 + int(rows_shown * 17.5) + (len(notes) + 1) // 2 * 17 + 30
 subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
                 '--no-default-browser-check', '--disable-extensions', '--user-data-dir=/tmp/room2/chrome-prof',
                 f'--screenshot={out}', f'--window-size={args.width},{height}', page_path.as_uri()],

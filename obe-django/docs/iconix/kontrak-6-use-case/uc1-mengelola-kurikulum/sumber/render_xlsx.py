@@ -58,7 +58,7 @@ for ws in wb.worksheets:
     note = ('<ul>' + ''.join(f'<li>{n}</li>' for n in notes) + '</ul>') if notes else ''
     wide = ' wide' if ws.title == 'Petunjuk' else ''
     panels.append(f'<section class="panel{wide}"><div class="tab">Sheet <b>{ws.title}</b></div>'
-                  f'{grid(ws, 20 if ws.title == "Petunjuk" else 12)}{note}</section>')
+                  f'{grid(ws, 30 if ws.title == "Petunjuk" else 12)}{note}</section>')
 tabs = ''.join(f'<span>{ws.title}</span>' for ws in wb.worksheets)
 page = f"""<!doctype html><html><head><meta charset="utf-8"><style>
 body{{margin:0;padding:22px;font:13px Arial,Helvetica,sans-serif;background:#fff;color:#111;width:1556px}}
@@ -77,6 +77,6 @@ page_path = out.with_suffix('.html')
 page_path.write_text(page, encoding='utf-8')
 subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
                 '--no-default-browser-check', '--disable-extensions', '--user-data-dir=/tmp/room1/chrome-prof',
-                f'--screenshot={out}', '--window-size=1600,1360', page_path.as_uri()],
+                f'--screenshot={out}', '--window-size=1600,1420', page_path.as_uri()],
                check=True, capture_output=True, timeout=90)
 print(out)

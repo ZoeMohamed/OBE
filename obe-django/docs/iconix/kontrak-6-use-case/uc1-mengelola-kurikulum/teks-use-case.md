@@ -92,7 +92,7 @@ Login dan pemeriksaan hak akses bukan use case (AR-09). Di sequence, pemeriksaan
 
 **4a. Ada isian yang salah**
 
-- **4a.1** Pada langkah 4.1–4.6 sistem menemukan satu atau lebih kesalahan, misalnya kolom hilang, isian wajib kosong, angka di luar batas, kode rujukan tidak ada, Course lama dengan nama atau SKS berbeda, atau angkatan yang sudah memakai kurikulum lain dan punya riwayat akademik. [B] [P AR-35]
+- **4a.1** Pada langkah 4.1–4.6 sistem menemukan satu atau lebih kesalahan, misalnya kolom hilang, isian wajib kosong, angka di luar batas, kode rujukan tidak ada, Course lama dengan nama atau SKS berbeda, atau angkatan yang sudah memakai kurikulum lain dan punya riwayat akademik (README kontrak menyebut galat angkatan ini 4d). [B] [P AR-35]
 - **4a.2** Sistem menolak seluruh berkas, tidak menyimpan apa pun, dan menampilkan ulang Halaman Daftar Kurikulum dengan Pesan Hasil Periksa/Impor berisi galat per sheet dan baris (paling banyak 30). [B] [I 30 pesan]
 - **4a.3** Kaprodi memperbaiki berkas lalu kembali ke langkah 3.2. [B]
 
@@ -149,17 +149,16 @@ Fitur ini ada di kode dan terlihat di tangkapan layar, tetapi **tidak** ada di a
 
 | Fitur | Kode | Status | Usulan |
 |---|---|---|---|
-| Tombol **Edit kerangka**: revisi kurikulum lewat formulir web, disimpan sebagai versi baru | `kaprodi_views.curriculum_edit` (kaprodi_views.py:200–226) → `kaprodi_edit.save_curriculum_revision` (kaprodi_edit.py:58–80) | [I] perlu konfirmasi | Bertentangan dengan semangat A-1/AR-10 (data dibuat di luar sistem). Usul: sembunyikan atau jadikan alternatif 6c bila Pak Edy setuju |
-| **Target CPL**: unduh template target + Periksa/Impor terpisah di detail kurikulum | `kaprodi_views.target_template`, `target_import`; `kaprodi_import.import_target_workbook` (kaprodi_import.py:442–476) | [I] | AR-24 menggabungkan Excel Kaprodi menjadi satu. Fitur ini masih berguna untuk menambah target periode berikutnya (Edit target hanya mengubah target yang sudah ada). Perlu diputuskan |
+| Tombol **Edit kerangka**: revisi kurikulum lewat formulir web, disimpan sebagai versi baru | `kaprodi_views.curriculum_edit` (kaprodi_views.py:200–226) → `kaprodi_edit.save_curriculum_revision` (kaprodi_edit.py:58–80) | [I] **Disembunyikan** (keputusan pengguna 11 Des 2026): tombolnya tidak tampil lagi di Halaman Detail Kurikulum (`curriculum_detail.html:5`), rute `/kurikulum/<id>/edit/` tetap ada | Perubahan kerangka = impor versi baru (A-1, A-6, AR-27). Tidak digambar |
+| **Target CPL**: unduh template target + Periksa/Impor terpisah di detail kurikulum | `kaprodi_views.target_template`, `target_import`; `kaprodi_import.import_target_workbook` (kaprodi_import.py:443–477) | [I] **Dipertahankan** (keputusan pengguna 11 Des 2026) untuk target **periode baru**; Edit target (6a) hanya mengubah target yang sudah ada. Petunjuk template sudah menjelaskannya (kaprodi_import.py:57–58) | Belum masuk teks UC1 (sesedikit mungkin, AR-14). Bila Pak Edy meminta, jadikan alternatif 6c |
 | **Data Akademik** (dulu "data dasar"): mahasiswa, kelas, pengampu, peserta, perwalian | `kaprodi_views.basic_template`, `basic_import` | Asumsi A-4, pertanyaan Q2 kontrak | Tetap di luar UC1 sampai Q2 dijawab |
 | **Dari workbook**: konversi workbook asesmen prodi ke template | `kaprodi_views.workbook_convert` (kaprodi_views.py:286–304) | Disebut di kontrak §6 (Layar), AR-26 | Cara lain mengisi Berkas Template Kurikulum (langkah 3.1); tidak perlu diagram sendiri |
 | Bagian **Kelas** di Halaman Detail Kurikulum | `kaprodi_views._class_rows` | Hanya tampilan | Tidak dimasukkan ke 6.1 |
 
-## Perubahan dibanding kontrak §6 UC1
+## Hubungan dengan kontrak §6 UC1 (sudah disamakan 11 Des 2026)
 
-1. Langkah 4 dipecah menjadi 4.1–4.8 agar setiap pemeriksaan punya nomor sendiri untuk tabel jejak.
-2. Langkah 5 kontrak hanya menyebut kurikulum, mata kuliah, CPL, dan pemetaan. Kode juga menyimpan OutcomeTarget (sheet Target, AR-24) dan menautkan Cohort (kolom angkatan, AR-27). Keduanya ditambahkan (4.5, 4.6).
-3. Alternatif 6b diubah menjadi "menambah angkatan setelah impor", karena penautan utama sekarang ikut Excel (AR-27).
-4. Batas kontribusi pemetaan menjadi > 0 dan ≤ 1 (AR-21).
-5. Kontrak menyebut template "kosong"; kode memberi dua baris contoh dummy dan contoh Target periode berjalan (2.3).
-6. 4a.1 kini mencakup angkatan yang sudah punya riwayat akademik di kurikulum lain (ditemukan saat penautan).
+1. Langkah 4 kontrak dipecah menjadi kalimat 4.1–4.8 agar setiap pemeriksaan punya nomor sendiri di tabel jejak.
+2. Penautan angkatan dari kolom Excel (langkah 5 kontrak) ditulis sebagai **4.6 di alur utama**, karena tombol Periksa juga menjalankannya lalu membatalkannya (4.7). Keputusan pengguna 11 Des 2026.
+3. Galat angkatan (4d di kontrak) digabung ke 4a.1, karena perlakuannya sama: seluruh berkas ditolak.
+4. Alternatif 6b = menambah angkatan berikutnya setelah impor (AR-27).
+5. Batas kontribusi pemetaan > 0 dan ≤ 1 (AR-21). Template berisi baris contoh dummy (2.3).

@@ -62,7 +62,8 @@ ALTERNATIF = [
     ('4a', 'Ada isian yang salah', [
         ('4a.1', 'Pada langkah 4.1–4.6 sistem menemukan satu atau lebih kesalahan, misalnya kolom hilang, isian '
                  'wajib kosong, angka di luar batas, kode rujukan tidak ada, Course lama dengan nama atau SKS '
-                 'berbeda, atau angkatan yang sudah memakai kurikulum lain dan punya riwayat akademik.',
+                 'berbeda, atau angkatan yang sudah memakai kurikulum lain dan punya riwayat akademik (README kontrak '
+                 'menyebut galat angkatan ini 4d).',
          '[B] [P AR-35]'),
         ('4a.2', 'Sistem menolak seluruh berkas, tidak menyimpan apa pun, dan menampilkan ulang Halaman Daftar '
                  'Kurikulum dengan Pesan Hasil Periksa/Impor berisi galat per sheet dan baris (paling banyak 30).',

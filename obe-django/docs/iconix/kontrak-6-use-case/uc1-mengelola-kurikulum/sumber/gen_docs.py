@@ -6,7 +6,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from codeloc import func, line, test, within  # noqa: E402
+from codeloc import block, func, line, test, within  # noqa: E402
 from uc1_text import ALL as TEXT, ALTERNATIF, LABEL, PRASYARAT, UTAMA  # noqa: E402
 import spec_robustness_uc1 as R  # noqa: E402
 
@@ -130,13 +130,15 @@ teks += [
     f'| Tombol **Edit kerangka**: revisi kurikulum lewat formulir web, disimpan sebagai versi baru | '
     f'`kaprodi_views.curriculum_edit` (kaprodi_views.py:{func("obe/kaprodi_views.py", "curriculum_edit")}) → '
     f'`kaprodi_edit.save_curriculum_revision` (kaprodi_edit.py:{func("obe/kaprodi_edit.py", "save_curriculum_revision")}) | '
-    '[I] perlu konfirmasi | Bertentangan dengan semangat A-1/AR-10 (data dibuat di luar sistem). Usul: sembunyikan atau '
-    'jadikan alternatif 6c bila Pak Edy setuju |',
+    '[I] **Disembunyikan** (keputusan pengguna 11 Des 2026): tombolnya tidak tampil lagi di Halaman Detail Kurikulum '
+    f'(`curriculum_detail.html:{line("templates/obe/curriculum_detail.html", "Edit kerangka")}`), rute `/kurikulum/<id>/edit/` tetap ada | '
+    'Perubahan kerangka = impor versi baru (A-1, A-6, AR-27). Tidak digambar |',
     f'| **Target CPL**: unduh template target + Periksa/Impor terpisah di detail kurikulum | '
     f'`kaprodi_views.target_template`, `target_import`; `kaprodi_import.import_target_workbook` '
-    f'(kaprodi_import.py:{func("obe/kaprodi_import.py", "import_target_workbook")}) | [I] | AR-24 menggabungkan Excel '
-    'Kaprodi menjadi satu. Fitur ini masih berguna untuk menambah target periode berikutnya (Edit target hanya mengubah '
-    'target yang sudah ada). Perlu diputuskan |',
+    f'(kaprodi_import.py:{func("obe/kaprodi_import.py", "import_target_workbook")}) | [I] **Dipertahankan** (keputusan '
+    'pengguna 11 Des 2026) untuk target **periode baru**; Edit target (6a) hanya mengubah target yang sudah ada. Petunjuk '
+    f'template sudah menjelaskannya (kaprodi_import.py:{block("obe/kaprodi_import.py", "Target yang sudah ada bisa diubah di web", "target untuk periode baru diunggah")}) | '
+    'Belum masuk teks UC1 (sesedikit mungkin, AR-14). Bila Pak Edy meminta, jadikan alternatif 6c |',
     f'| **Data Akademik** (dulu "data dasar"): mahasiswa, kelas, pengampu, peserta, perwalian | '
     f'`kaprodi_views.basic_template`, `basic_import` | Asumsi A-4, pertanyaan Q2 kontrak | Tetap di luar UC1 sampai Q2 dijawab |',
     f'| **Dari workbook**: konversi workbook asesmen prodi ke template | `kaprodi_views.workbook_convert` '
@@ -144,25 +146,34 @@ teks += [
     'Cara lain mengisi Berkas Template Kurikulum (langkah 3.1); tidak perlu diagram sendiri |',
     '| Bagian **Kelas** di Halaman Detail Kurikulum | `kaprodi_views._class_rows` | Hanya tampilan | Tidak dimasukkan ke 6.1 |',
     '',
-    '## Perubahan dibanding kontrak §6 UC1',
+    '## Hubungan dengan kontrak §6 UC1 (sudah disamakan 11 Des 2026)',
     '',
-    '1. Langkah 4 dipecah menjadi 4.1–4.8 agar setiap pemeriksaan punya nomor sendiri untuk tabel jejak.',
-    '2. Langkah 5 kontrak hanya menyebut kurikulum, mata kuliah, CPL, dan pemetaan. Kode juga menyimpan OutcomeTarget '
-    '(sheet Target, AR-24) dan menautkan Cohort (kolom angkatan, AR-27). Keduanya ditambahkan (4.5, 4.6).',
-    '3. Alternatif 6b diubah menjadi "menambah angkatan setelah impor", karena penautan utama sekarang ikut Excel (AR-27).',
-    '4. Batas kontribusi pemetaan menjadi > 0 dan ≤ 1 (AR-21).',
-    '5. Kontrak menyebut template "kosong"; kode memberi dua baris contoh dummy dan contoh Target periode berjalan (2.3).',
-    '6. 4a.1 kini mencakup angkatan yang sudah punya riwayat akademik di kurikulum lain (ditemukan saat penautan).',
+    '1. Langkah 4 kontrak dipecah menjadi kalimat 4.1–4.8 agar setiap pemeriksaan punya nomor sendiri di tabel jejak.',
+    '2. Penautan angkatan dari kolom Excel (langkah 5 kontrak) ditulis sebagai **4.6 di alur utama**, karena tombol Periksa '
+    'juga menjalankannya lalu membatalkannya (4.7). Keputusan pengguna 11 Des 2026.',
+    '3. Galat angkatan (4d di kontrak) digabung ke 4a.1, karena perlakuannya sama: seluruh berkas ditolak.',
+    '4. Alternatif 6b = menambah angkatan berikutnya setelah impor (AR-27).',
+    '5. Batas kontribusi pemetaan > 0 dan ≤ 1 (AR-21). Template berisi baris contoh dummy (2.3).',
     '',
 ]
 (OUT / 'teks-use-case.md').write_text('\n'.join(teks), encoding='utf-8')
 
 # ------------------------------------------------------------------ tabel jejak
-nodes = R.nodes
-by_ref = {}
-for key, n in nodes.items():
-    for ref in expand(n.get('refs', '')):
-        by_ref.setdefault(ref, {'boundary': [], 'control': [], 'entity': []})[n['kind']].append(n['label'].replace('\n', ' '))
+TAG = {'robustness-uc1-utama': 'RU', 'robustness-uc1-alternatif-6a-6b': 'RA'}
+by_ref, which = {}, {}
+CTL = {}  # nama control -> nomor kalimat dari kedua gambar
+for dname, spec in R.DIAGRAMS:
+    for key, n in spec['nodes'].items():
+        name = n['label'].replace('\n', ' ')
+        refs = expand(n.get('refs', ''))
+        if n['kind'] == 'control':
+            CTL.setdefault(name, [])
+            CTL[name] += [r for r in refs if r not in CTL[name]]
+        for ref in refs:
+            slot = by_ref.setdefault(ref, {'boundary': [], 'control': [], 'entity': []})[n['kind']]
+            if name not in slot:
+                slot.append(name)
+            which.setdefault(ref, set()).add(TAG[dname])
 
 msgs = []
 for fn, prefix in (('pesan-utama.json', 'U'), ('pesan-alternatif.json', 'A')):
@@ -231,7 +242,7 @@ for sid in order:
             kode = '— (aksi aktor; lihat pesan yang dirujuk catatan)'
         if tes == '—':
             tes = '— (alur kembali ke langkah 3.2; diuji oleh tes langkah itu)' if sid in ('4a.3', '4b.3') else '—'
-    row = [sid, SCREEN[sid], b, c, e, pesan, kode, tes]
+    row = [f'{sid}<br>{"+".join(sorted(which.get(sid, [])))}' if sid in which else sid, SCREEN[sid], b, c, e, pesan, kode, tes]
     for name, x in zip(('no', 'layar', 'boundary', 'control', 'entity', 'pesan', 'kode', 'tes'), row):
         if x in ('', '—'):
             empty.append(f'{sid}:{name}')
@@ -246,24 +257,23 @@ for m in msgs:
     msg_rows.append(f'| {m["prefix"]}{m["no"]} | {arah} | `{m["pesan"]}` | {m["control"]} | {cell(m["kode"])} | {cell(m["tes"])} |')
 
 ctl_rows = ['| Control (robustness) | Kalimat | Diwujudkan sebagai pesan | Pemilik operasi (lifeline penerima) |', '|---|---|---|---|']
-for key, n in nodes.items():
-    if n['kind'] != 'control':
-        continue
-    name = n['label'].replace('\n', ' ')
+for name, refs in CTL.items():
     ms = [m for m in msgs if m['control'] == name and m['no'] != '—']
-    ctl_rows.append(f'| {name} | {n["refs"]} | ' + ', '.join(f'{m["prefix"]}{m["no"]} `{m["pesan"]}`' for m in ms) +
+    ctl_rows.append(f'| {name} | {" · ".join(refs)} | ' + ', '.join(f'{m["prefix"]}{m["no"]} `{m["pesan"]}`' for m in ms) +
                     ' | ' + ', '.join(dict.fromkeys(NAME[m['dari'] if m['ke'] == 'K' else m['ke']] for m in ms)) + ' |')
 
 jejak = [
     '# Tabel jejak UC1 — Mengelola Kurikulum',
     '',
     'Tabel ini adalah **milestone** ICONIX (AR-12): setiap kalimat teks use case ditelusuri ke layar storyboard, '
-    'elemen robustness, pesan sequence, kode, dan tes. Nomor baris diambil otomatis dari kode per 10 Des 2026 malam '
-    '(setelah pembaruan AR-21, AR-27, AR-58), jadi bisa berubah bila kode diedit lagi; bangkitkan ulang dengan '
-    'skrip di `sumber/` (lihat README).',
+    'elemen robustness, pesan sequence, kode, dan tes. Nomor baris diambil otomatis dari kode per 11 Des 2026 '
+    '(setelah pembaruan AR-21, AR-27, AR-58 dan perbaikan 11 Des), jadi bisa berubah bila kode diedit lagi; '
+    'bangkitkan ulang dengan skrip di `sumber/` (lihat README).',
     '',
     'Singkatan:',
     '- **Layar** = nomor gambar di `storyboard.md` (mis. `4a2` = `storyboard-04a2-galat-angkatan.png`).',
+    '- **RU** = `robustness-uc1-utama.png` (alur utama, 4a, 4b, 4c); **RA** = `robustness-uc1-alternatif-6a-6b.png` (6a, 6b). '
+    'Kode ini ditulis di bawah nomor kalimat.',
     '- **U12** = pesan nomor 12 di `sequence-uc1-utama.png`; **A5** = pesan nomor 5 di `sequence-uc1-alternatif-6a-6b.png`.',
     '- Semua berkas kode ada di `obe-django/obe/` kecuali templat (`obe-django/templates/obe/`). Tes ada di `obe-django/obe/tests.py`.',
     '',
