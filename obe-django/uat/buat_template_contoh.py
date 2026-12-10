@@ -21,7 +21,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'uat' / 'template-contoh'
+# CONTOH_OUT: arahkan hasil ke folder lain (dipakai room ICONIX supaya tidak menimpa template-contoh).
+OUT = Path(os.environ.get('CONTOH_OUT', ROOT / 'uat' / 'template-contoh'))
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 db = Path(os.environ.get('DJANGO_SQLITE_PATH', ROOT / 'db.sqlite3')).resolve()
