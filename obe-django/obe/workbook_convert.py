@@ -103,7 +103,7 @@ def build_conversion(parsed, program):
     wb = Workbook()
     guide = [
         f'Dibuat dari workbook asesmen angkatan {year}: {len(by_code)} mata kuliah, {len(cpls)} CPL, '
-        f'{len(weight_rows)} bobot, {len(names)} mahasiswa, {len(classes)} kelas, {len(members)} peserta.',
+        f'{len(weight_rows)} pemetaan CPL, {len(names)} mahasiswa, {len(classes)} kelas, {len(members)} peserta.',
         'Berkas ini belum menyimpan apa pun. Sel berwarna kuning wajib diperiksa atau dilengkapi.',
         '',
         'LANGKAH',
@@ -113,8 +113,8 @@ def build_conversion(parsed, program):
         '4. Isi sheet Pengampu (email dosen per kelas) dan Perwalian bila sudah diketahui; boleh menyusul.',
         '5. Di halaman yang sama: Impor data akademik kelas → unggah berkas INI lagi → Periksa → Impor.',
         '6. Impor target CPL seperti biasa.',
-        '7. Dosen: susun RPS kelas dengan satu asesmen kode NA "Nilai Akhir", lalu Unggah nilai memakai',
-        '   workbook asesmen asli; sistem mengambil sheet mata kuliah kelas itu sendiri.',
+        '7. Dosen: susun RPS kelas dengan satu asesmen kode NA "Nilai Akhir", lalu Unggah nilai memakai '
+        'workbook asesmen asli; sistem mengambil sheet mata kuliah kelas itu sendiri.',
         '',
         'YANG TIDAK ADA DI WORKBOOK',
         '- Kode kurikulum dan versi: diisi contoh KUR-WB…; ganti sesuai keputusan prodi.',

@@ -18,6 +18,8 @@ from openpyxl.styles import Alignment, Font, PatternFill, Protection
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
+from .excel_petunjuk import style_guide_band
+
 from .models import *
 from .permissions import require_role
 from .services import audit, check_rps_complete, imported_semester_for_period
@@ -51,7 +53,7 @@ RPS_SECTION_NOTES = {
 RPS_SHEET_GUIDE = [
     'Isi hanya sel berwarna kuning. Sel lain dikunci. Kolom kode dipilih dari daftar (dropdown).',
     'Baris kuning yang dibiarkan kosong dilewati. Jangan mengubah baris [penanda] dan judul kolom.',
-    'Setiap unggahan membuat versi RPS baru berstatus Draft. Periksa di halaman kelas, lalu tekan Ajukan RPS.',
+    'Setiap unggahan membuat versi RPS baru berstatus Draft. Periksa di halaman kelas, lalu tekan tombol Ajukan.',
 ]
 INPUT_FILL = PatternFill('solid', fgColor='FFF2CC')
 HEAD_FILL = PatternFill('solid', fgColor='E7E6E6')
@@ -63,16 +65,16 @@ RPS_GUIDE = [
     'Jangan mengubah judul kolom di baris pertama.',
     'Pertemuan: tepat 16 baris, minggu 1 sampai 16.',
     'CPMK: level_bloom 1 sampai 6.',
-    'CPMK_CPL: kode_cpl hanya boleh yang ada di sheet Daftar_CPL (bobot Kaprodi yang sudah disetujui).',
+    'CPMK_CPL: kode_cpl hanya boleh yang ada di sheet Daftar_CPL (pemetaan kontribusi dari Kaprodi).',
     'Asesmen: jumlah bobot semua asesmen harus 1. Kolom batas_waktu boleh kosong.',
     'Asesmen_CPMK: setiap asesmen dibagi ke CPMK dengan jumlah bobot 1.',
-    'Setiap unggahan membuat versi RPS baru berstatus Draft. Periksa di halaman kelas, lalu tekan Ajukan RPS.',
+    'Setiap unggahan membuat versi RPS baru berstatus Draft. Periksa di halaman kelas, lalu tekan tombol Ajukan.',
 ]
 
 SCORE_GUIDE = [
     'Isi kolom nilai (kuning): satu baris untuk satu mahasiswa pada satu asesmen. Kolom lain dikunci.',
     'Nilai kosong dilewati. Nilai harus di antara 0 dan skor_maks. Nilai yang sudah Released tidak diubah.',
-    'Hasil unggahan berstatus Draft. Periksa di halaman kelas, lalu tekan Rilis semua nilai.',
+    'Hasil unggahan berstatus Draft. Periksa di halaman kelas, lalu tekan tombol Rilis.',
 ]
 # Kolom mengikuti obe_score: peserta (nim), assessment (kode_asesmen), raw_score (nilai).
 SCORE_COLUMNS = ['nim', 'nama', 'kode_asesmen', 'asesmen', 'skor_maks', 'nilai']
@@ -269,13 +271,16 @@ def build_rps_template(cl, source=None):
     for line in RPS_SHEET_GUIDE:
         ws.append([line])
     ranges = {}
-    columns = dict(RPS_SHEETS, Daftar_CPL=['kode_cpl', 'pernyataan', 'bobot_mk_dari_kaprodi'])
+    columns = dict(RPS_SHEETS, Daftar_CPL=['kode_cpl', 'pernyataan', 'kontribusi_mk'])
     for name in ['Daftar_CPL', 'RPS', 'Pertemuan', 'CPMK', 'CPMK_CPL', 'Asesmen', 'Asesmen_CPMK']:
         cols, rows = columns[name], data[name]
         ws.append([])
         ws.append([f'[{name}]', RPS_SECTION_NOTES[name]])
-        for cell in ws[ws.max_row]:
+        mark_row = ws.max_row
+        for c in range(1, 7):  # pita penanda selebar tabel; catatan digabung B:F supaya tidak terlipat
+            cell = ws.cell(row=mark_row, column=c)
             cell.font = Font(bold=True); cell.fill = MARK_FILL
+        ws.merge_cells(start_row=mark_row, start_column=2, end_row=mark_row, end_column=6)
         ws.append(cols)
         for cell in ws[ws.max_row]:
             cell.font = Font(bold=True); cell.fill = HEAD_FILL
@@ -328,6 +333,7 @@ def build_rps_template(cl, source=None):
         for cell in row:
             if cell.column == 2:
                 cell.alignment = Alignment(wrap_text=True, vertical='top')
+    style_guide_band(ws, 1, 1 + len(RPS_SHEET_GUIDE), 6)
     ws.protection.sheet = True
     ws.protection.formatColumns = False
     ws.protection.formatRows = False
@@ -372,6 +378,7 @@ def build_score_template(cl):
     ws.freeze_panes = f'A{first}'
     for i, width in enumerate([14, 30, 14, 36, 11, 10], start=1):
         ws.column_dimensions[get_column_letter(i)].width = width
+    style_guide_band(ws, 1, 1 + len(SCORE_GUIDE), len(SCORE_COLUMNS))
     ws.protection.sheet = True
     ws.protection.formatColumns = False
     ws.protection.autoFilter = False

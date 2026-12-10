@@ -1488,7 +1488,7 @@ class DataDasarTests(TestCase):
     def _kaprodi_setup(self):
         from pathlib import Path
         from django.core.files.uploadedfile import SimpleUploadedFile
-        uat=Path(__file__).resolve().parent.parent/'uat'
+        uat=Path(__file__).resolve().parent.parent/'uat'/'arsip-excel-lama'
         self.client.force_login(self.kaprodi)
         self.client.post('/kurikulum/impor/',{'aksi':'impor','program':'PRG01',
             'berkas':SimpleUploadedFile('k.xlsx',(uat/'kerangka-uat.xlsx').read_bytes())})
@@ -1868,6 +1868,28 @@ class KontrakEnamUseCaseTests(TestCase):
 
 
 @GPM_FLOW
+class PetunjukExcelTests(TestCase):
+    """Sheet Petunjuk tidak boleh punya baris teks yang terpotong (tinggi baris < 15)."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+
+    def _cek(self,ws):
+        for r in range(1,ws.max_row+1):
+            text=ws.cell(r,1).value or ws.cell(r,2).value
+            if text:
+                self.assertGreaterEqual(ws.row_dimensions[r].height or 15,15,f'{ws.title} baris {r} terpotong: {text}')
+
+    def test_baris_petunjuk_tidak_terpotong(self):
+        from openpyxl import Workbook, load_workbook
+        from .excel_petunjuk import write_guide_sheet
+        from .kaprodi_import import build_curriculum_template
+        self._cek(load_workbook(io.BytesIO(build_curriculum_template()))['Petunjuk'])
+        wb=Workbook()
+        write_guide_sheet(wb,'Uji',['Paragraf sebelum jarak.','','BAGIAN','1. Langkah sebelum jarak.','','- Butir terakhir.'])
+        self._cek(wb['Petunjuk'])
+
+
 class TemplateExcelBaruTests(TestCase):
     """Bimbingan 10 Des 2026: Excel Kaprodi satu berkas, RPS satu sheet, nilai satu tab."""
     @classmethod

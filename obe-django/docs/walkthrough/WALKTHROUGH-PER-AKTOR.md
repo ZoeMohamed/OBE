@@ -48,17 +48,17 @@ flowchart LR
 
 | Aktor | K | Aksi (activity) | Halaman / route | Tombol | Berkas Excel | Contoh berkas |
 |---|---|---|---|---|---|---|
-| Kaprodi | K-01–K-05 | A01–A13 Kerangka kurikulum | `/kurikulum/` | Unduh template kerangka → Periksa → Impor | **Kerangka kurikulum** | `uat/template-contoh/A-kerangka-kurikulum.xlsx`; salah: `uat/kerangka-salah.xlsx` |
+| Kaprodi | K-01–K-05 | A01–A13 Kerangka kurikulum | `/kurikulum/` | Unduh template kerangka → Periksa → Impor | **Kerangka kurikulum** | `uat/template-contoh/A-kerangka-kurikulum.xlsx`; salah: `uat/arsip-excel-lama/kerangka-salah.xlsx` |
 | Kaprodi | K-01–K-05, T06 | Konversi workbook asesmen prodi | `/kurikulum/` | Konversi dan unduh | **Workbook asesmen** → satu berkas Kerangka + Data dasar | `uat/template-contoh/F-workbook-asesmen-mini.xlsx` → hasil `F2-hasil-konversi-workbook.xlsx` |
 | Kaprodi | K-01–K-05 | Revisi kerangka | `/kurikulum/<id>/edit/` | Simpan sebagai versi baru | — (form browser) | — |
 | Kaprodi | — | Tautkan angkatan ke kurikulum | `/kurikulum/<id>/` | Tautkan angkatan | — | — |
 | Kaprodi | K-06 | A14 Ambang dan target | `/kurikulum/<id>/` | Unduh template target → Periksa → Impor | **Target CPL** | `uat/template-contoh/B-target-cpl.xlsx` |
 | Kaprodi | — | A48–A50 Baca dan telusuri | `/`, `/matriks/`, `/achievement/<id>/` | — | — | — |
-| Kaprodi (sementara untuk Bagian Akademik, A-01) | data dasar (T06) | A15–A17 Kelas, pengampu, peserta; mahasiswa; perwalian | `/kurikulum/<id>/` | Unduh template data dasar → Periksa → Impor | **Data dasar kelas** | `uat/template-contoh/C-data-dasar-kelas.xlsx`; salah: `uat/data-dasar-salah.xlsx` |
-| Dosen Pengampu | K-07–K-10 | A18–A23 RPS, CPMK, pemetaan, asesmen | `/classes/<id>/` atau `/classes/<id>/rps/edit/` | Unduh template RPS → Unggah RPS, atau Susun di browser | **RPS kelas** | `uat/template-contoh/D-rps-kelas.xlsx`; salah: `uat/rps-2028-UAT201-A-salah.xlsx` |
+| Kaprodi (sementara untuk Bagian Akademik, A-01) | data dasar (T06) | A15–A17 Kelas, pengampu, peserta; mahasiswa; perwalian | `/kurikulum/<id>/` | Unduh template data dasar → Periksa → Impor | **Data dasar kelas** | `uat/template-contoh/C-data-dasar-kelas.xlsx`; salah: `uat/arsip-excel-lama/data-dasar-salah.xlsx` |
+| Dosen Pengampu | K-07–K-10 | A18–A23 RPS, CPMK, pemetaan, asesmen | `/classes/<id>/` atau `/classes/<id>/rps/edit/` | Unduh template RPS → Unggah RPS, atau Susun di browser | **RPS kelas** | `uat/template-contoh/D-rps-kelas.xlsx`; salah: `uat/arsip-excel-lama/rps-2028-UAT201-A-salah.xlsx` |
 | Dosen Pengampu | K-11 | A24 Ajukan RPS | `/classes/<id>/` | Ajukan versi n | — | — |
 | GPM | — | A27–A31 Periksa, kembalikan, verifikasi | `/classes/<id>/` | Verifikasi RPS / Kembalikan untuk diperbaiki | — | — |
-| Dosen Pengampu | K-12 | A37–A39 Isi dan periksa nilai | `/classes/<id>/` atau `/classes/<id>/nilai/edit/` | Unduh template nilai → Unggah nilai, atau Isi per mahasiswa | **Nilai kelas** | `uat/template-contoh/E1-nilai-template.xlsx`, `E2-nilai-ekspor-siap.xlsx`; salah: `uat/nilai-2028-UAT201-A-salah.xlsx` |
+| Dosen Pengampu | K-12 | A37–A39 Isi dan periksa nilai | `/classes/<id>/` atau `/classes/<id>/nilai/edit/` | Unduh template nilai → Unggah nilai, atau Isi per mahasiswa | **Nilai kelas** | `uat/template-contoh/E1-nilai-template.xlsx`, `E2-nilai-ekspor-siap.xlsx`; salah: `uat/arsip-excel-lama/nilai-2028-UAT201-A-salah.xlsx` |
 | Dosen Pengampu | K-13 | A40–A42 Rilis nilai | `/classes/<id>/` | Rilis semua nilai | — | — |
 | Dosen/GPM/Kaprodi | — | A43–A47 Hitung capaian | `/classes/<id>/` | Hitung capaian | — | — |
 | GPM | — | A54 Menilai capaian; CQI | `/`, `/cqi/` | — (baca) | — | — |
@@ -104,7 +104,7 @@ Folder **`uat/template-contoh/`** berisi satu berkas untuk setiap jenis input. S
 | — | (tanpa berkas) | Dosen | Kelas → Rilis, lalu Hitung capaian | — | CPL-01 100% Achieved; CPL-02 66,67% Not Achieved; 1 CQI |
 | 6 | `F-workbook-asesmen-mini.xlsx` | Kaprodi | Kurikulum → Dari workbook | Workbook prodi mini: 3 mahasiswa angkatan 2029, 2 MK | Mengunduh berkas seperti `F2-hasil-konversi-workbook.xlsx` (A + C terisi; pernyataan CPL wajib dilengkapi) |
 
-Berkas versi salah untuk latihan penolakan ada di `uat/berkas-excel/` (`kerangka-salah`, `data-dasar-salah`, `rps-2028-UAT201-A-salah`, `nilai-2028-UAT201-A-salah`). Untuk membuat ulang set ini:
+Berkas versi salah untuk latihan penolakan ada di `uat/arsip-excel-lama/` (`kerangka-salah`, `data-dasar-salah`, `rps-2028-UAT201-A-salah`, `nilai-2028-UAT201-A-salah`). Untuk membuat ulang set ini:
 
 ```sh
 sqlite3 -readonly db.sqlite3 ".backup '/tmp/salinan.sqlite3'"
@@ -182,11 +182,11 @@ Unduh dari `/kurikulum/` → **Unduh template kerangka**. Contoh benar: `uat/tem
 - Satu pasangan MK–CPL hanya sekali.
 - CPL tanpa baris Bobot boleh, tetapi muncul peringatan.
 
-**Contoh salah** (`uat/kerangka-salah.xlsx`): versi 0, IF001 dengan 4 SKS (padahal terdaftar 3 SKS), semester 9, pernyataan CPL kosong, bobot 0, dan CPL-99. Keenam kesalahan itu dilaporkan sekaligus, dan tidak ada yang tersimpan.
+**Contoh salah** (`uat/arsip-excel-lama/kerangka-salah.xlsx`): versi 0, IF001 dengan 4 SKS (padahal terdaftar 3 SKS), semester 9, pernyataan CPL kosong, bobot 0, dan CPL-99. Keenam kesalahan itu dilaporkan sekaligus, dan tidak ada yang tersimpan.
 
 ### 2.3 Format Excel "Target CPL" (K-06)
 
-Unduh dari detail kurikulum → **Unduh template target**. Template sudah berisi semua CPL kurikulum itu. Contoh: `uat/target-uat.xlsx`.
+Unduh dari detail kurikulum → **Unduh template target**. Template sudah berisi semua CPL kurikulum itu. Contoh: `uat/arsip-excel-lama/target-uat.xlsx`.
 
 **Sheet `Target`**
 
@@ -251,7 +251,7 @@ Aturannya: hanya menambah. Data yang sudah ada dan sama dilewati (impor ulang am
 
 ### 3.2 Format Excel "Data dasar kelas"
 
-Contoh benar: `uat/data-dasar-uat.xlsx` (untuk KUR-UAT versi 1, angkatan 2028). Contoh salah: `uat/data-dasar-salah.xlsx`.
+Contoh benar: `uat/arsip-excel-lama/data-dasar-uat.xlsx` (untuk KUR-UAT versi 1, angkatan 2028). Contoh salah: `uat/arsip-excel-lama/data-dasar-salah.xlsx`.
 
 **Sheet `Mahasiswa`**
 
@@ -413,7 +413,7 @@ Unduh dari halaman kelas → **Unduh template RPS**. Template sudah terisi dari 
 
 Otomatis dibuat sistem: satu **rubrik bawaan** per asesmen (kriteria "Skor total", skor maks = skor maks asesmen). Status CPMK, pemetaan, dan asesmen langsung aktif; persetujuan berada di tingkat RPS melalui verifikasi GPM.
 
-**Contoh salah** (`uat/rps-K66-salah.xlsx`): bobot A1 = 0,1 sehingga jumlahnya 0,9, dan ada CPL-99 di CPMK_CPL. Keduanya dilaporkan, dan versi RPS tidak bertambah.
+**Contoh salah** (`uat/arsip-excel-lama/rps-K66-salah.xlsx`): bobot A1 = 0,1 sehingga jumlahnya 0,9, dan ada CPL-99 di CPMK_CPL. Keduanya dilaporkan, dan versi RPS tidak bertambah.
 
 ### 4.3 Format Excel "Nilai kelas" (K-12)
 
@@ -437,8 +437,8 @@ Unduh dari halaman kelas → **Unduh template nilai**. Template baru tersedia se
 **Sheet `Asesmen`**: rujukan (`kode`, `nama`, `skor_maks`), tidak dibaca.
 
 **Contoh:**
-- `uat/nilai-K66-uat.xlsx` berisi nilai 10 mahasiswa. Angka harapannya ada di `uat/UAT-dosen-pengampu.md`, misalnya CPL-01 2026IF001 = 92,70.
-- `uat/nilai-K66-salah.xlsx` berisi skor 150 untuk 2026IF001 A1, sehingga ditolak dan tidak ada nilai tersimpan.
+- `uat/arsip-excel-lama/nilai-K66-uat.xlsx` berisi nilai 10 mahasiswa. Angka harapannya ada di `uat/UAT-dosen-pengampu.md`, misalnya CPL-01 2026IF001 = 92,70.
+- `uat/arsip-excel-lama/nilai-K66-salah.xlsx` berisi skor 150 untuk 2026IF001 A1, sehingga ditolak dan tidak ada nilai tersimpan.
 
 ### 4.4 Format luar yang juga diterima tombol "Unggah nilai"
 
@@ -455,7 +455,7 @@ Aturan bersama:
 - Kolom yang cocok ke lebih dari satu asesmen membuat berkas ditolak.
 - Pesan hasil menyebut format yang dikenali dan kolom → asesmen yang dipakai. Nilai tetap Draft untuk diperiksa sebelum dirilis.
 
-Contoh: `uat/nilai-siap-2028-UAT201-A.xlsx`. Pembaca sheet MK sudah dicoba pada workbook asli 40 sheet (PBO23, JK22, JK23, MEP22) dengan sheet terpilih benar.
+Contoh: `uat/arsip-excel-lama/nilai-siap-2028-UAT201-A.xlsx`. Pembaca sheet MK sudah dicoba pada workbook asli 40 sheet (PBO23, JK22, JK23, MEP22) dengan sheet terpilih benar.
 
 Batas saat ini:
 - Rubrik dengan banyak kriteria belum didukung.

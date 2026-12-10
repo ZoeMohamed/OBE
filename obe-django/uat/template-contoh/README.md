@@ -7,9 +7,13 @@ Folder ini berisi **satu berkas untuk setiap jenis input** di OBELIKS, masing-ma
 - **RPS satu sheet.** Kolom kode dipilih dari daftar (dropdown), dan sel selain isian dikunci.
 - **Nilai satu tab**, dengan kolom mengikuti tabel `obe_score`.
 - Nama sheet dan kolom mengikuti database. Contohnya, `Bobot` sekarang bernama `Pemetaan_CPL` (tabel `obe_course_cpl_map`).
-- Berkas format lama masih diterima aplikasi.
+- Berkas format lama masih diterima aplikasi (diuji ulang 11 Des: RPS banyak sheet dan nilai dengan sheet Asesmen tetap terbaca).
 
-Seluruh set sudah diuji pada 10 Desember 2026: berkas A sampai F diimpor berurutan pada basis data contoh yang terpisah, dan **semuanya diterima**. Hasil akhirnya: CPL-01 100% Achieved, CPL-02 66,67% Not Achieved.
+**Ini satu-satunya folder Excel yang berlaku.** Berkas UAT dan salinan sebelum bimbingan dipindah ke [`../arsip-excel-lama/`](../arsip-excel-lama/README.md), dan tidak dipakai lagi.
+
+**Diuji ulang 11 Desember 2026** dengan kode terbaru, pada basis data baru yang terpisah:
+- Berkas valid A → C → D → Ajukan → E1/E2 → Rilis → Hitung, lalu F → F2: **semuanya diterima**. Hasilnya: CPL-01 100% Achieved, CPL-02 66,67% Not Achieved.
+- Keempat berkas `*-SALAH-*` **ditolak seluruhnya**, tanpa ada data yang tersimpan. Pesannya ada di bagian "Berkas SALAH" di bawah.
 
 Untuk membuat ulang dan menguji ulang, pakai basis data **baru**, bukan salinan `db.sqlite3`:
 
@@ -24,24 +28,42 @@ export DJANGO_SQLITE_PATH=/tmp/contoh.sqlite3
 
 ## Daftar berkas
 
-| Berkas | Untuk | Diunggah oleh | Di mana | Kapan |
-|---|---|---|---|---|
-| `A-kerangka-kurikulum.xlsx` | Kurikulum, mata kuliah, CPL, pemetaan CPL, **dan target CPL** (K-01 sampai K-06) dalam satu berkas | Kaprodi | Kurikulum → Kerangka → Periksa / Impor | Sekali per versi kurikulum. Target periode berikutnya diubah di web (Edit target) |
-| `C-data-akademik-kelas.xlsx` (dulu `C-data-dasar-kelas.xlsx`) | Mahasiswa, kelas, pengampu, peserta, perwalian | Kaprodi | Detail kurikulum → Data Akademik (angkatan sudah tertaut dari berkas A) | Awal semester |
-| `D-rps-kelas.xlsx` | RPS **satu sheet**: 16 pertemuan, CPMK, pemetaan, asesmen (K-07 sampai K-10) | Dosen pengampu | Halaman kelas → RPS → Unggah RPS | Awal semester, per kelas |
-| `E1-nilai-template.xlsx` | Nilai per asesmen (K-12), template OBELIKS **satu tab** | Dosen pengampu | Halaman kelas → Nilai → Unggah nilai | Setelah RPS diverifikasi |
-| `E2-nilai-ekspor-siap.xlsx` | Nilai per asesmen, bentuk ekspor SIAP | Dosen pengampu | Tombol yang sama dengan E1 | Pengganti E1 |
-| `F-workbook-asesmen-mini.xlsx` | Workbook asesmen prodi (bentuk asli prodi, bukan template OBELIKS) | Kaprodi | Kurikulum → Dari workbook → Konversi dan unduh | Bila prodi sudah punya workbook |
-| `F2-hasil-konversi-workbook.xlsx` | Contoh **hasil** konverter dari F (kerangka + data akademik sudah terisi) | — | Diunggah ke Kerangka lalu Data Akademik | — |
+| Berkas | Use case | Untuk | Diunggah oleh | Di mana | Kapan |
+|---|---|---|---|---|---|
+| `A-kerangka-kurikulum.xlsx` | UC1 | Kurikulum, mata kuliah, CPL, pemetaan CPL, **target CPL, dan angkatan** (K-01 sampai K-06) dalam satu berkas | Kaprodi | Kurikulum → Impor kerangka kurikulum → Periksa / Impor | Sekali per versi kurikulum. Target yang sudah ada diubah di web (Edit target) |
+| `C-data-akademik-kelas.xlsx` | asumsi A-4 | Mahasiswa, kelas, pengampu, peserta, perwalian (dianggap berasal dari SIAP) | Kaprodi (sementara) | Detail kurikulum → Data Akademik | Awal semester |
+| `D-rps-kelas.xlsx` | UC2 | RPS **satu sheet**: 16 pertemuan, CPMK, pemetaan, asesmen (K-07 sampai K-10) | Dosen pengampu | Perkuliahan → kelas → Unduh template → Unggah RPS → Ajukan | Awal semester, per kelas |
+| `E1-nilai-template.xlsx` | UC3 | Nilai per asesmen (K-12), template OBELIKS **satu tab** | Dosen pengampu | Perkuliahan → kelas → Unggah nilai → Rilis → Hitung capaian | Setelah RPS terverifikasi |
+| `E2-nilai-ekspor-siap.xlsx` | UC3 | Nilai per asesmen, bentuk ekspor SIAP | Dosen pengampu | Tombol yang sama dengan E1 | Pengganti E1 |
+| `F-workbook-asesmen-mini.xlsx` | UC1 (cara lain mengisi A) | Workbook asesmen prodi (bentuk asli prodi, bukan template OBELIKS) | Kaprodi | Kurikulum → Konversi dan unduh | Bila prodi sudah punya workbook |
+| `F2-hasil-konversi-workbook.xlsx` | UC1 | Contoh **hasil** konverter dari F (kerangka + data akademik sudah terisi) | — | Diunggah ke Impor kerangka lalu Data Akademik | — |
+| `A-SALAH-kerangka-kurikulum.xlsx` | UC1 alt 4a | Latihan penolakan (lihat "Berkas SALAH") | Kaprodi | sama dengan A | Demo galat |
+| `C-SALAH-data-akademik-kelas.xlsx` | asumsi A-4 | Latihan penolakan | Kaprodi | sama dengan C | Demo galat |
+| `D-SALAH-rps-kelas.xlsx` | UC2 alt | Latihan penolakan | Dosen pengampu | sama dengan D | Demo galat |
+| `E1-SALAH-nilai-template.xlsx` | UC3 alt | Latihan penolakan | Dosen pengampu | sama dengan E1 | Demo galat |
 
-GPM, Dosen Wali, dan Mahasiswa **tidak mengunggah berkas**. Aksi mereka berupa tombol atau halaman baca.
+Dosen Wali dan Mahasiswa **tidak mengunggah berkas**. Aksi mereka hanya membaca: Radar Mahasiswa dan Jejak Capaian, ditambah Matriks CPL untuk wali (UC4–UC6). Berkas B (target terpisah) tidak dipakai lagi.
 
 ## Urutan pakai (cerita yang sama dengan data contoh)
 
 ```text
 A kerangka + target + angkatan 2028 (KUR-UAT, 2026/2027 GANJIL) → C data akademik (kelas 2028-UAT201-A)
-→ D RPS → Ajukan → GPM Verifikasi → E1 atau E2 nilai → Rilis → Hitung → Wali membaca
+→ D RPS → Ajukan (langsung Verified, asumsi A-3) → E1 atau E2 nilai → Rilis → Hitung capaian
+→ Kaprodi, Dosen, Wali, dan Mahasiswa membaca Radar Mahasiswa / Matriks CPL / Jejak Capaian
 ```
+
+## Berkas SALAH (latihan penolakan, format baru)
+
+Setiap berkas SALAH disalin dari berkas valid, lalu diberi kesalahan yang disengaja. Saat diuji ulang 11 Des, keempatnya **ditolak seluruhnya**. Isi pesan di bawah adalah pesan asli dari aplikasi:
+
+| Berkas | Kesalahan yang disengaja | Pesan dari aplikasi | Arahan |
+|---|---|---|---|
+| A-SALAH | `MataKuliah` baris 3 semester 9; `Pemetaan_CPL` baris 2 kontribusi 1,5; `Target` baris 2 ambang 120 (versi 2, supaya tidak bentrok dengan versi 1) | "Sheet MataKuliah baris 3: semester harus bilangan bulat 1 sampai 8." · "Sheet Pemetaan_CPL baris 2: kontribusi harus angka lebih dari 0 dan paling besar 1." · "Sheet Target baris 2: ambang harus angka 0 sampai 100." | AR-21, AR-35 |
+| C-SALAH | `Pengampu` baris 2 email bukan akun Dosen Pengampu; `Peserta` baris 2 NIM 2028IF009 tidak ada | "Sheet Pengampu baris 2: email … bukan akun Dosen Pengampu program studi ini (lihat Daftar_Dosen)." · "Sheet Peserta baris 2: nim "2028IF009" belum terdaftar. Tambahkan di sheet Mahasiswa." | AR-35 |
+| D-SALAH | CPMK-1 level_bloom 7; bobot asesmen A1 0,3 sehingga jumlahnya 0,9 | "CPMK CPMK-1: level_bloom harus 1–6." · "Jumlah bobot asesmen harus 1; sekarang 0.9." | AR-30, AR-35 |
+| E1-SALAH | 2028IF001 A1 nilai 120 (skor_maks 100) | "2028IF001 A1: skor harus 0–100; tertulis "120"." | AR-35, AR-36 |
+
+Catatan: di Excel, dropdown dan batas angka sebenarnya sudah mencegah sebagian kesalahan ini saat diketik. Berkas SALAH sengaja menulis nilai langsung, untuk membuktikan bahwa **server tetap menolak** walaupun pemeriksaan di Excel dilewati.
 
 ## Aturan umum semua berkas
 
@@ -50,7 +72,7 @@ A kerangka + target + angkatan 2028 (KUR-UAT, 2026/2027 GANJIL) → C data akade
 | Format | `.xlsx`, maksimal 5 MB (workbook F maksimal 20 MB) |
 | Judul kolom | **Huruf kecil, jangan diubah**. Di A dan C ada di baris 1. Di D ada di bawah setiap penanda `[Bagian]`. Di E1 ada di bawah baris petunjuk. |
 | Sel kuning, dropdown, dan sel terkunci | Di D dan E1, isi hanya sel kuning. Kolom kode dipilih dari daftar. Kunci sheet tidak memakai password, jadi bisa dibuka lewat Review → Unprotect Sheet bila perlu. |
-| Sheet `Petunjuk`, `Daftar_*`, `Asesmen` (di E1) | Rujukan saja, tidak dibaca saat impor |
+| Sheet `Petunjuk`, `Daftar_*`, dan bagian `[Daftar_CPL]` (di D) | Rujukan saja, tidak dibaca saat impor |
 | Baris kosong | Dilewati |
 | Angka desimal | Titik atau koma (`0.15` atau `0,15`); `NaN` dan teks ditolak |
 | Tanggal | Sel tanggal Excel atau teks `YYYY-MM-DD` |
@@ -180,7 +202,7 @@ Semua isian ada di **satu sheet**. Setiap bagian diawali penanda `[Nama]`, lalu 
 
 | Bagian | Kolom | Aturan | Pilihan (dropdown) | Contoh |
 |---|---|---|---|---|
-| `[Daftar_CPL]` | kode_cpl, pernyataan, bobot_mk_dari_kaprodi | Rujukan dari Kaprodi, tidak dibaca saat impor | — | CPL-01 · … · 0.15 |
+| `[Daftar_CPL]` | kode_cpl, pernyataan, kontribusi_mk | Rujukan dari Kaprodi, tidak dibaca saat impor | — | CPL-01 · … · 0.15 |
 | `[RPS]` | judul | Wajib, 1 baris | — | RPS Uji Analisis Sistem 2026/2027 |
 | `[Pertemuan]` | minggu, materi, metode, menit | **Tepat 16 baris**. Minggu 1–16 sudah terisi dan dikunci. Menit bilangan bulat > 0 | menit: bilangan bulat | 8 · UTS · Ujian · 150 |
 | `[CPMK]` | kode, pernyataan, ranah_bloom, level_bloom | Kode unik; level 1–6 | ranah: Cognitive/Affective/Psychomotor (saran); level 1–6 | CPMK-1 · Mampu menganalisis kebutuhan pengguna · Cognitive · 4 |
@@ -248,7 +270,7 @@ Lihat sheet `CTH10129` di berkas F. Kolom yang dipakai: `NIM` dan `Nilai Akhir A
 | CPL | Diukur oleh | Ambang | Lulus ambang | Capaian kelas | Target | Status |
 |---|---|---|---|---|---|---|
 | CPL-01 | A1 UTS | 70 | 90, 80, 75 → 3 dari 3 | 100% | 75% | Achieved |
-| CPL-02 | A2 Proyek/UAS | 65 | 88, 70 → 2 dari 3 (50 tidak) | 66,67% | 80% | Not Achieved → 1 CQI |
+| CPL-02 | A2 Proyek/UAS | 65 | 88, 70 → 2 dari 3 (50 tidak) | 66,67% | 80% | Not Achieved |
 
 Dosen Wali kemudian melihat 2028IF003 bertanda "Perlu perhatian: CPL-02".
 
@@ -266,11 +288,11 @@ Ini **bentuk asli prodi** (seperti `Asesmen_CPL_Anonim.xlsx`), bukan template OB
 
 Data contoh: 3 mahasiswa angkatan 2029, CTH101 (semester 1, CPL-01 bobot 3, nilai 85/72/58), CTH102 (semester 2, CPL-01 bobot 1 dan CPL-02 bobot 2, nilai 78/66/90).
 
-**Hasil konversi (F2):** kurikulum `KUR-WB2029`, 2 MK, 2 CPL dengan **pernyataan kosong** (wajib diisi, sel kuning), 3 bobot, 3 mahasiswa, 2 kelas (`CTH10129-A`, `CTH10229-A`), 6 peserta. Pengampu dan perwalian kosong.
+**Hasil konversi (F2):** kurikulum `KUR-WB2029`, 2 MK, 2 CPL dengan **pernyataan kosong** (wajib diisi, sel kuning), 3 pemetaan CPL, 3 mahasiswa, 2 kelas (`CTH10129-A`, `CTH10229-A`), 6 peserta. Pengampu dan perwalian kosong.
 
 **Batas:**
 - Konverter tidak mengonversi target, karena workbook tidak memuat target persen.
-- Kelas dari F2 memakai periode 2029/2030, yang belum ada di sistem (periode baru tersedia sampai 2026/2027). Periode adalah data di luar aplikasi, jadi bagian data dasar F2 baru bisa diimpor setelah periode itu ada.
+- Kelas dari F2 memakai periode 2029/2030, yang belum ada di sistem (periode baru tersedia sampai 2026/2027). Periode adalah data di luar aplikasi, jadi bagian data akademik F2 baru bisa diimpor setelah periode itu ada.
 - Angkatan yang sudah punya mahasiswa atau kelas di kurikulum lain tidak dapat ditautkan ulang.
 
 ---

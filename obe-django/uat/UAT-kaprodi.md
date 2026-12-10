@@ -1,5 +1,7 @@
 # UAT Alur Kaprodi (K-01 sampai K-06)
 
+> **Arsip (11 Des 2026).** Naskah ini memakai alur dan berkas **sebelum bimbingan 10 Des** (masih ada langkah GPM dan berkas target terpisah). Berkasnya sekarang ada di [`arsip-excel-lama/`](arsip-excel-lama/README.md). Contoh format yang berlaku ada di [`template-contoh/`](template-contoh/README.md).
+
 Uji ini memeriksa menu **Kurikulum**. Kaprodi mengimpor kerangka kurikulum (K-01 sampai K-05), melihat hasilnya di halaman detail, lalu mengimpor ambang dan target CPL (K-06). Data yang sudah diimpor tidak bisa diubah; perubahan dilakukan dengan versi baru.
 
 Semua langkah memakai **salinan** basis data (`uat/db-uat.sqlite3`). Basis data acuan `db.sqlite3` tidak diubah. Semua berkas uji berisi **data dummy**.
