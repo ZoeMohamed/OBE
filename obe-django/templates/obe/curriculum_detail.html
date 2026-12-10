@@ -2,7 +2,7 @@
 <p class="eyebrow"><a href="{% url 'curriculum_list' %}">KURIKULUM</a> / {{ cur.program.code }}</p>
 <h1>{{ cur.code }} versi {{ cur.version }}</h1>
 <p>{{ cur.program.name }} · <span class="badge">{{ cur.status }}</span></p>
-{% if can_import %}<div class="page-actions"><a class="link-button" href="{% url 'curriculum_edit' cur.pk %}">Edit kerangka</a></div>{% endif %}
+{# Tombol "Edit kerangka" disembunyikan (keputusan pengguna 11 Des 2026; A-1, AR-27): perubahan kerangka = impor versi baru. Rute curriculum_edit tetap ada. #}
 
 {% if can_import %}
 <section class="card"><h2>Impor</h2>
@@ -25,10 +25,10 @@
       </form>
     </div>
     <div class="action-row">
-      <span class="action-label">Data dasar</span>
+      <span class="action-label">Data Akademik</span>
       <a class="link-button" href="{% url 'basic_template' cur.pk %}">Unduh template</a>
       <form class="grow" method="post" action="{% url 'basic_import' cur.pk %}" enctype="multipart/form-data">{% csrf_token %}
-        <input type="file" name="berkas" accept=".xlsx" required aria-label="Berkas data dasar kelas">
+        <input type="file" name="berkas" accept=".xlsx" required aria-label="Berkas data akademik kelas">
         <button type="submit" name="aksi" value="periksa">Periksa</button>
         <button class="primary" type="submit" name="aksi" value="impor">Impor</button>
       </form>
@@ -77,6 +77,7 @@
 </section>
 
 <section class="card"><h2>Ambang dan target CPL</h2>
+  {% if can_import and targets %}<div class="flow-actions"><div class="action-row"><a class="link-button" href="{% url 'target_edit' cur.pk %}">Edit target</a></div></div>{% endif %}
   <table><tr><th>Periode</th><th>CPL</th><th>Ambang</th><th>Target</th><th>Formula</th><th>Ditetapkan oleh</th><th>Waktu</th></tr>
   {% for t in targets %}<tr><td>{{ t.period.code }}</td><td>{{ t.cpl.code }}</td><td>{{ t.threshold|floatformat:"-2" }}</td><td>{{ t.target_percent|floatformat:"-2" }}%</td><td>{{ t.formula.code }} v{{ t.formula.version }}</td><td>{{ t.set_by.name }}</td><td>{{ t.set_at|date:'d M Y H:i' }}</td></tr>
   {% empty %}<tr><td colspan="7">Belum ada target.</td></tr>{% endfor %}</table>

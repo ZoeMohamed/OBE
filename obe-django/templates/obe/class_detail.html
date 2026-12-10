@@ -65,7 +65,7 @@
       {% endif %}
     </div>
     {% endif %}
-    {% if official and released_count %}
+    {% if official and released_count and 'dosen' in roles %}
     <div class="action-row">
       <span class="action-label">Capaian</span>
       <form method="post" action="{% url 'class_action' cl.pk %}">{% csrf_token %}

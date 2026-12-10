@@ -4,7 +4,7 @@ from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.core.exceptions import ValidationError, PermissionDenied
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from .models import *
 from .services import (
@@ -13,6 +13,78 @@ from .services import (
     measured_cpl_value, sum_weighted_course_contributions, verify_rps,
 )
 
+# Tes alur GPM lama: verifikasi otomatis (AR-33) dimatikan agar alur Submitted → GPM tetap teruji.
+GPM_FLOW = override_settings(OBE_AUTO_VERIFY_RPS=False)
+
+
+def legacy_rps(wb):
+    """Ubah template RPS satu sheet menjadi bentuk lama (satu sheet per bagian).
+
+    Tes lama mengisi sheet per bagian; importer tetap menerima bentuk ini, jadi tes lama
+    menguji jalur bentuk lama. Bentuk satu sheet diuji di TemplateExcelBaruTests.
+    """
+    from openpyxl import Workbook
+    from .dosen_import import RPS_SHEET, RPS_SHEETS, SECTION_MARK
+    if RPS_SHEET not in wb.sheetnames:
+        return wb
+    sections, current, header = {}, None, None
+    for row in wb[RPS_SHEET].iter_rows(values_only=True):
+        first = str(row[0]).strip() if row and row[0] is not None else ''
+        mark = SECTION_MARK.fullmatch(first)
+        if mark:
+            current, header = mark.group(1), None
+            continue
+        if current is None:
+            continue
+        if header is None:
+            header = [h for h in row if h is not None]
+            sections[current] = [header]
+            continue
+        values = list(row[:len(header)])
+        if all(v in (None, '') for v in values):
+            continue
+        sections[current].append(values)
+    out = Workbook()
+    out.active.title = 'Petunjuk'
+    for name in list(RPS_SHEETS) + ['Daftar_CPL']:
+        ws = out.create_sheet(name)
+        for values in sections.get(name, []):
+            ws.append(values)
+    return out
+
+
+def legacy_scores(wb):
+    """Ubah template nilai satu tab (nim, kode_asesmen, nilai) menjadi bentuk lebar lama."""
+    from openpyxl import Workbook
+    from .dosen_import import _long_header
+    found = _long_header(wb['Nilai']) if 'Nilai' in wb.sheetnames else None
+    if not found:
+        return wb
+    start, header = found
+    col = {c: header.index(c) for c in ('nim', 'nama', 'kode_asesmen', 'asesmen', 'skor_maks', 'nilai')}
+    codes, info, names, people = [], {}, {}, {}
+    for row in wb['Nilai'].iter_rows(min_row=start + 1, values_only=True):
+        nim, code = row[col['nim']], row[col['kode_asesmen']]
+        if nim is None:
+            continue
+        if code not in codes:
+            codes.append(code)
+            info[code] = (row[col['asesmen']], row[col['skor_maks']])
+        names[nim] = row[col['nama']]
+        people.setdefault(nim, {})[code] = row[col['nilai']]
+    out = Workbook()
+    out.active.title = 'Petunjuk'
+    ws = out.create_sheet('Nilai')
+    ws.append(['nim', 'nama'] + codes)
+    for nim in people:
+        ws.append([nim, names[nim]] + [people[nim].get(code, '') if people[nim].get(code) is not None else '' for code in codes])
+    ws = out.create_sheet('Asesmen')
+    ws.append(['kode', 'nama', 'skor_maks'])
+    for code in codes:
+        ws.append([code, *info[code]])
+    return out
+
+@GPM_FLOW
 class OBETests(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -86,7 +158,7 @@ class OBETests(TestCase):
     def test_dashboard_radar_defaults_to_latest_period_and_filters(self):
         self.client.force_login(self.admin)
         response=self.client.get('/?cohort=COH6')
-        self.assertContains(response,'Dashboard capaian CPL')
+        self.assertContains(response,'Radar CPL')
         self.assertEqual(response.context['selected']['period'],'P12')
         # Radar agregat memakai satuan yang sama dengan radar mahasiswa:
         # rata-rata nilai CPL 0..100, dibandingkan ambang kelulusan individu.
@@ -568,6 +640,7 @@ class ImportedDashboardTests(TestCase):
         self.assertEqual(point['value'],80.0)
 
 
+@GPM_FLOW
 class DosenFlowTests(TestCase):
     """Alur Dosen Pengampu K-07..K-13 lewat halaman kelas K66 (RPS66 Draft dari seed)."""
     @classmethod
@@ -584,7 +657,8 @@ class DosenFlowTests(TestCase):
         self.client.force_login(user)
         response=self.client.get(f'/classes/K66/template/{kind}/')
         self.assertEqual(response.status_code,200)
-        return load_workbook(io.BytesIO(response.content))
+        wb=load_workbook(io.BytesIO(response.content))
+        return legacy_rps(wb) if kind=='rps' else legacy_scores(wb)
 
     def _upload(self,user,aksi,wb):
         from django.core.files.uploadedfile import SimpleUploadedFile
@@ -609,7 +683,7 @@ class DosenFlowTests(TestCase):
 
     def test_full_flow_from_rps_upload_to_cpl_value(self):
         wb=self._download(self.teacher,'rps')
-        self.assertEqual(wb.sheetnames,['Petunjuk','RPS','Pertemuan','CPMK','CPMK_CPL','Asesmen','Asesmen_CPMK','Daftar_CPL'])
+        self.assertEqual(wb.sheetnames,['Petunjuk','RPS','Pertemuan','CPMK','CPMK_CPL','Asesmen','Asesmen_CPMK','Daftar_CPL'])  # bentuk lama via legacy_rps
         response=self._upload(self.teacher,'impor_rps',wb)
         self.assertContains(response,'RPS versi 2 tersimpan sebagai Draft')
         rps=Rps.objects.get(class_ref_id='K66',version=2)
@@ -666,7 +740,7 @@ class DosenFlowTests(TestCase):
     def test_scores_wait_for_verification_and_stay_in_range(self):
         self.client.force_login(self.teacher)
         response=self.client.get('/classes/K66/template/nilai/',follow=True)
-        self.assertContains(response,'setelah RPS diverifikasi GPM')
+        self.assertContains(response,'setelah RPS diverifikasi')
         rps=self._verified_v2()
         wb=self._download(self.teacher,'nilai')
         self._set(wb['Nilai'],2,'A1',150)
@@ -813,8 +887,9 @@ class KaprodiFlowTests(TestCase):
         from openpyxl import load_workbook
         self.client.force_login(self.kaprodi)
         wb=load_workbook(io.BytesIO(self.client.get('/kurikulum/template/kerangka/').content))
-        self.assertEqual(wb.sheetnames,['Petunjuk','Kurikulum','MataKuliah','CPL','Bobot'])
-        self.assertEqual([c.value for c in wb['Bobot'][1]],['kode_mk','kode_cpl','bobot','alasan'])
+        self.assertEqual(wb.sheetnames,['Petunjuk','Kurikulum','MataKuliah','CPL','Pemetaan_CPL','Target','Daftar_Periode'])
+        self.assertEqual([c.value for c in wb['Pemetaan_CPL'][1]],['kode_mk','kode_cpl','kontribusi','alasan'])
+        self.assertEqual([c.value for c in wb['Target'][1]],['kode_cpl','periode','ambang','target'])
         wb=load_workbook(io.BytesIO(self.client.get('/kurikulum/CUR1/template/target/').content))
         self.assertEqual(wb.sheetnames,['Petunjuk','Target'])
         rows=list(wb['Target'].iter_rows(values_only=True))
@@ -872,7 +947,7 @@ class KaprodiFlowTests(TestCase):
         wb=self._frame(weights=[['UJI101','CPL-01',0,'a'],['UJI999','CPL-01',0.1,'b'],
                                 ['UJI101','CPL-99',0.1,'c'],['UJI102','CPL-02',0.1,'d'],['UJI102','CPL-02',0.2,'e']])
         response=self._frame_post('periksa',wb)
-        self.assertContains(response,'Sheet Bobot baris 2: bobot harus angka lebih dari 0.')
+        self.assertContains(response,'Sheet Bobot baris 2: bobot harus angka lebih dari 0 dan paling besar 1.')
         self.assertContains(response,'Sheet Bobot baris 3: kode_mk &quot;UJI999&quot; tidak ada di sheet MataKuliah.')
         self.assertContains(response,'Sheet Bobot baris 4: kode_cpl &quot;CPL-99&quot; tidak ada di sheet CPL.')
         self.assertContains(response,'Sheet Bobot baris 6: pasangan UJI102–CPL-02 ganda di berkas.')
@@ -1034,6 +1109,7 @@ class KaprodiEditorTests(TestCase):
             save_curriculum_revision(self.kaprodi, other_cur.pk, 144, {})
 
 
+@GPM_FLOW
 class DosenEditorTests(TestCase):
     """Rencana docs/implementation/2026-12-10-dosen-pengampu.md, skenario T01–T10 (kelas K66)."""
     @classmethod
@@ -1100,7 +1176,7 @@ class DosenEditorTests(TestCase):
         from openpyxl import load_workbook
         from django.core.files.uploadedfile import SimpleUploadedFile
         self.client.force_login(self.teacher)
-        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content));ws=wb['Nilai']
+        wb=legacy_scores(load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content)));ws=wb['Nilai']
         for row in range(2,ws.max_row+1):
             vals=first if ws.cell(row=row,column=1).value=='2026IF001' else rest
             for col,v in enumerate(vals,start=3):ws.cell(row=row,column=col,value=v)
@@ -1246,11 +1322,12 @@ class DosenEditorTests(TestCase):
         self._save_editor()
         page=self.client.get('/classes/K66/')
         steps=dict(page.context['steps'])
-        self.assertTrue(steps['RPS disiapkan']);self.assertFalse(steps['RPS diajukan']);self.assertFalse(steps['RPS diverifikasi GPM'])
+        self.assertTrue(steps['RPS disiapkan']);self.assertFalse(steps['RPS diajukan']);self.assertFalse(steps['RPS diverifikasi'])
         self.assertEqual(page.context['official'].pk,v2.pk)
         self.assertContains(page,f'Nilai memakai RPS versi {v2.version} (Verified)')
 
 
+@GPM_FLOW
 class DosenWaliTests(TestCase):
     """K-14 dan K-15 Dosen Wali serta keputusan 'ada CPL di bawah ambang?' (D09)."""
     SCORES={'2026IF001':(94,92,90),'2026IF002':(80,78,85),'2026IF003':(75,71,68),'2026IF004':(88,84,60),
@@ -1276,7 +1353,7 @@ class DosenWaliTests(TestCase):
         self.client.post('/classes/K66/aksi/',{'aksi':'ajukan_rps'})
         self.client.force_login(self.gpm);self.client.post('/classes/K66/aksi/',{'aksi':'verifikasi_rps'})
         self.client.force_login(self.teacher)
-        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content));ws=wb['Nilai']
+        wb=legacy_scores(load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content)));ws=wb['Nilai']
         for row in range(2,ws.max_row+1):
             for col,v in enumerate(self.SCORES[ws.cell(row=row,column=1).value],start=3):ws.cell(row=row,column=col,value=v)
         upload('impor_nilai',wb)
@@ -1317,11 +1394,13 @@ class DosenWaliTests(TestCase):
         self._run_k66()
         self.assertEqual(self.client.get('/students/2020IF001/cpl/').status_code,404)
         self.assertEqual(self.client.get('/cqi/').status_code,403)
-        self.assertEqual(self.client.get('/classes/K66/template/nilai/').status_code,403)
-        page=self.client.get('/classes/K66/')
-        self.assertEqual(page.status_code,200);self.assertNotContains(page,'Nilai mahasiswa');self.assertNotContains(page,'Unggah')
-        response=self.client.post('/classes/K66/aksi/',{'aksi':'hitung'},follow=True)
-        self.assertContains(response,'tidak berwenang')
+        # K15 (bimbingan 10 Des 2026): wali tidak membuka halaman kelas/RPS sama sekali.
+        self.assertEqual(self.client.get('/classes/K66/template/nilai/').status_code,404)
+        self.assertEqual(self.client.get('/classes/K66/').status_code,404)
+        self.assertNotContains(self.client.get('/classes/'),'classlink')
+        self.assertEqual(self.client.post('/classes/K66/aksi/',{'aksi':'hitung'}).status_code,404)
+        # Capaian mahasiswa bimbingan tetap terbaca (UC4).
+        self.assertEqual(self.client.get('/students/2026IF001/cpl/').status_code,200)
 
     def test_imported_profile_uses_dataset_threshold_and_unknown_is_not_flagged(self):
         from types import SimpleNamespace
@@ -1333,6 +1412,7 @@ class DosenWaliTests(TestCase):
         self.assertEqual(unknown['below_groups'],[]);self.assertFalse(unknown['threshold_known'])
 
 
+@GPM_FLOW
 class MahasiswaNilaiSayaTests(TestCase):
     """A53: mahasiswa melihat nilai asesmennya sendiri yang sudah Released, tidak milik teman."""
     @classmethod
@@ -1356,7 +1436,7 @@ class MahasiswaNilaiSayaTests(TestCase):
         self.client.post('/classes/K66/aksi/',{'aksi':'ajukan_rps'})
         self.client.force_login(self.gpm);self.client.post('/classes/K66/aksi/',{'aksi':'verifikasi_rps'})
         self.client.force_login(self.teacher)
-        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content));ws=wb['Nilai']
+        wb=legacy_scores(load_workbook(io.BytesIO(self.client.get('/classes/K66/template/nilai/').content)));ws=wb['Nilai']
         for row in range(2,ws.max_row+1):
             mine=ws.cell(row=row,column=1).value=='2026IF001'
             for col,v in zip((3,4,5),(94,92,90) if mine else (11,22,33)):ws.cell(row=row,column=col,value=v)
@@ -1389,6 +1469,7 @@ class MahasiswaNilaiSayaTests(TestCase):
         self.assertNotIn('my_scores',page.context);self.assertContains(page,'Nilai mahasiswa')
 
 
+@GPM_FLOW
 class DataDasarTests(TestCase):
     """BPMN T06 di dalam aplikasi: dari kerangka Kaprodi sampai wali, tanpa Django Admin."""
     @classmethod
@@ -1476,7 +1557,7 @@ class DataDasarTests(TestCase):
         # Dosen: kelas baru muncul dengan tombolnya; susun RPS dari template.
         self.client.force_login(self.teacher)
         self.assertContains(self.client.get('/classes/'),'2028-UAT201-A')
-        wb=load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/rps/').content))
+        wb=legacy_rps(load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/rps/').content)))
         self.assertEqual([r[0] for r in wb['Daftar_CPL'].iter_rows(min_row=2,values_only=True)],['CPL-01','CPL-02'])
         for w in range(1,17):
             wb['Pertemuan'].cell(row=w+1,column=2,value=f'Materi {w}');wb['Pertemuan'].cell(row=w+1,column=3,value='Ceramah');wb['Pertemuan'].cell(row=w+1,column=4,value=100)
@@ -1489,7 +1570,7 @@ class DataDasarTests(TestCase):
         self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'ajukan_rps'})
         self.client.force_login(self.gpm);self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'verifikasi_rps'})
         self.client.force_login(self.teacher)
-        wb=load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/nilai/').content))
+        wb=legacy_scores(load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/nilai/').content)))
         self.assertEqual([r[0] for r in wb['Nilai'].iter_rows(min_row=2,values_only=True)],['2028IF001','2028IF002','2028IF003'])
         for row,score in zip(range(2,5),(90,80,50)):wb['Nilai'].cell(row=row,column=3,value=score)
         self.client.post(f'/classes/{cl.pk}/aksi/',{'aksi':'impor_nilai','berkas':self._file(wb)})
@@ -1506,6 +1587,7 @@ class DataDasarTests(TestCase):
         self.assertEqual(flagged,['2028IF003'])
 
 
+@GPM_FLOW
 class ImporNilaiLuarTests(TestCase):
     """K-12: unggah nilai dari ekspor SIAP dan dari sheet mata kuliah workbook asesmen (kelas K66, IF006)."""
     @classmethod
@@ -1524,7 +1606,7 @@ class ImporNilaiLuarTests(TestCase):
     def _verified(self,assessments,parts):
         from openpyxl import load_workbook
         self.client.force_login(self.teacher)
-        wb=load_workbook(io.BytesIO(self.client.get('/classes/K66/template/rps/').content))
+        wb=legacy_rps(load_workbook(io.BytesIO(self.client.get('/classes/K66/template/rps/').content)))
         for sheet,rows in (('Asesmen',assessments),('Asesmen_CPMK',parts)):
             ws=wb[sheet];ws.delete_rows(2,ws.max_row)
             for r in rows:ws.append(r)
@@ -1593,6 +1675,7 @@ class ImporNilaiLuarTests(TestCase):
         self.assertFalse(Score.objects.filter(assessment__rps=rps).exists())
 
 
+@GPM_FLOW
 class KonversiWorkbookTests(TestCase):
     """Workbook asesmen prodi → template Kerangka + Data dasar → alur resmi sampai wali (angkatan uji 2029)."""
     @classmethod
@@ -1672,7 +1755,7 @@ class KonversiWorkbookTests(TestCase):
             set_by_id='U01',set_at=timezone.now()-timezone.timedelta(days=1))
         # Dosen: RPS satu asesmen "Nilai Akhir", lalu unggah sheet MK workbook apa adanya.
         self.client.force_login(self.teacher)
-        rps=load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/rps/').content))
+        rps=legacy_rps(load_workbook(io.BytesIO(self.client.get(f'/classes/{cl.pk}/template/rps/').content)))
         for w in range(1,17):
             for col,v in ((2,f'Materi {w}'),(3,'Ceramah'),(4,100)):rps['Pertemuan'].cell(row=w+1,column=col,value=v)
         rps['CPMK'].append(['CPMK-1','Merancang algoritma','Cognitive',4])
@@ -1695,3 +1778,263 @@ class KonversiWorkbookTests(TestCase):
         self.client.force_login(self.wali)
         self.assertEqual([s.nim for s in self.client.get('/students/?q=24060129').context['page']],
                          ['24060129901','24060129902','24060129903'])
+
+
+class EditTargetTests(TestCase):
+    """Kaprodi mengubah ambang dan target CPL lewat form; nilai lama tercatat, snapshot lama utuh."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.kaprodi=User.objects.create_user('etkap');LoginProfile.objects.create(user=cls.kaprodi,domain_user_id='U01')
+        cls.teacher=User.objects.create_user('etdosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+
+    def test_edit_records_audit_and_keeps_snapshots(self):
+        t=OutcomeTarget.objects.get(pk='TP1CPL1');before=Achievement.objects.filter(target_ref=t).values_list('id','target').first()
+        self.client.force_login(self.kaprodi)
+        page=self.client.get('/kurikulum/CUR1/target/edit/');self.assertEqual(page.status_code,200)
+        data={'alasan':'Keputusan rapat prodi'}
+        for x in page.context['targets']:data[f'ambang_{x.pk}']=str(x.threshold);data[f'target_{x.pk}']=str(x.target_percent)
+        data['ambang_TP1CPL1']='65';data['target_TP1CPL1']='80'
+        response=self.client.post('/kurikulum/CUR1/target/edit/',data,follow=True)
+        self.assertContains(response,'1 target CPL diperbarui')
+        t.refresh_from_db();self.assertEqual((t.threshold,t.target_percent,t.set_by_id),(Decimal(65),Decimal(80),'U01'))
+        log=AuditLog.objects.filter(action='EditTargetCPL',curriculum_id='CUR1').latest('timestamp')
+        self.assertEqual(log.snapshot.body['before']['target'][0]['ambang'],'70.00000000')
+        self.assertEqual(Achievement.objects.filter(target_ref=t).values_list('id','target').first(),before)
+
+    def test_rejects_empty_reason_bad_values_and_non_kaprodi(self):
+        self.client.force_login(self.kaprodi)
+        base={'ambang_TP1CPL1':'65','target_TP1CPL1':'80'}
+        self.assertContains(self.client.post('/kurikulum/CUR1/target/edit/',base),'Alasan perubahan wajib diisi')
+        self.assertContains(self.client.post('/kurikulum/CUR1/target/edit/',{**base,'ambang_TP1CPL1':'150','alasan':'x'}),'harus 0–100')
+        self.assertEqual(OutcomeTarget.objects.get(pk='TP1CPL1').threshold,Decimal(70))
+        self.client.force_login(self.teacher)
+        self.assertIn(self.client.get('/kurikulum/CUR1/target/edit/').status_code,(403,404))
+
+
+class KontrakEnamUseCaseTests(TestCase):
+    """Bimbingan 10 Des 2026: beranda Kaprodi, nama menu, Perkuliahan, hitung hanya dosen."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.kaprodi=User.objects.create_user('k6-kaprodi');LoginProfile.objects.create(user=cls.kaprodi,domain_user_id='U01')
+        cls.teacher=User.objects.create_user('k6-dosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.wali=User.objects.create_user('k6-wali');LoginProfile.objects.create(user=cls.wali,domain_user_id='U04')
+        cls.student=User.objects.create_user('k6-mhs');LoginProfile.objects.create(user=cls.student,domain_user_id='US001')
+
+    def test_kaprodi_beranda_berisi_tombol_fitur(self):
+        self.client.force_login(self.kaprodi)
+        home=self.client.get('/')
+        self.assertTemplateUsed(home,'obe/home_kaprodi.html')
+        for href in ('/kurikulum/','/radar/','/students/','/matriks/','/classes/'):
+            self.assertContains(home,f'href="{href}"')
+        self.assertContains(self.client.get('/radar/'),'<h1>Radar CPL</h1>')
+
+    def test_menu_per_aktor(self):
+        self.client.force_login(self.wali)
+        page=self.client.get('/')
+        self.assertContains(page,'Radar CPL');self.assertContains(page,'Radar Mahasiswa');self.assertContains(page,'Matriks CPL')
+        self.assertNotContains(page,'href="/classes/"');self.assertNotContains(page,'Tindak Lanjut CQI')
+        self.client.force_login(self.student)
+        page=self.client.get('/')
+        self.assertContains(page,'href="/students/2020IF001/cpl/"')
+        self.assertNotContains(page,'href="/radar/"');self.assertNotContains(page,'href="/matriks/"')
+
+    def test_perkuliahan_disaring_tahun_dan_semester(self):
+        self.client.force_login(self.kaprodi)
+        response=self.client.get('/classes/?tahun=2020/2021&semester=GANJIL')
+        self.assertEqual((response.context['year'],response.context['semester']),('2020/2021','GANJIL'))
+        codes={c.period.code for _,items in response.context['groups'] for c in items}
+        self.assertEqual(codes,{'2020/2021 GANJIL'})
+        semua=self.client.get('/classes/?tahun=&semester=')
+        self.assertGreater(semua.context['total'],response.context['total'])
+
+    def test_hitung_capaian_hanya_dosen_pengampu(self):
+        self.client.force_login(self.kaprodi)
+        self.assertNotContains(self.client.get('/classes/K1/'),'Hitung capaian')
+        response=self.client.post('/classes/K1/aksi/',{'aksi':'hitung'},follow=True)
+        self.assertContains(response,'tidak berwenang')
+
+    def test_cqi_disembunyikan_tanpa_dihapus(self):
+        from django.test import override_settings
+        self.client.force_login(self.kaprodi)
+        self.assertEqual(self.client.get('/cqi/').status_code,404)
+        self.assertNotContains(self.client.get('/radar/'),'Tindak Lanjut CQI')
+        with override_settings(OBE_SHOW_CQI=True):
+            self.assertEqual(self.client.get('/cqi/').status_code,200)
+            self.assertContains(self.client.get('/radar/'),'Tindak Lanjut CQI')
+
+
+@GPM_FLOW
+class TemplateExcelBaruTests(TestCase):
+    """Bimbingan 10 Des 2026: Excel Kaprodi satu berkas, RPS satu sheet, nilai satu tab."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.kaprodi=User.objects.create_user('tx-kaprodi');LoginProfile.objects.create(user=cls.kaprodi,domain_user_id='U01')
+        cls.teacher=User.objects.create_user('tx-dosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+        cls.gpm=User.objects.create_user('tx-gpm');LoginProfile.objects.create(user=cls.gpm,domain_user_id='U03')
+
+    def _get(self,user,url):
+        from openpyxl import load_workbook
+        self.client.force_login(user)
+        response=self.client.get(url);self.assertEqual(response.status_code,200)
+        return load_workbook(io.BytesIO(response.content))
+
+    def _post(self,user,url,wb,**fields):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buffer=io.BytesIO();wb.save(buffer)
+        self.client.force_login(user)
+        return self.client.post(url,{**fields,'berkas':SimpleUploadedFile('berkas.xlsx',buffer.getvalue())},follow=True)
+
+    @staticmethod
+    def _fill(ws,rows):
+        ws.delete_rows(2,ws.max_row)
+        for row in rows:ws.append(row)
+
+    @staticmethod
+    def _section_rows(ws,name):
+        """Nomor baris isian bagian [name] pada sheet RPS_Kelas."""
+        rows,inside,header=[],False,False
+        for r in range(1,ws.max_row+1):
+            first=ws.cell(row=r,column=1).value
+            if isinstance(first,str) and first.startswith('['):
+                if inside:break
+                inside=first==f'[{name}]';header=inside;continue
+            if inside and header:header=False;continue
+            if inside:rows.append(r)
+        return rows
+
+    def test_kerangka_dan_target_dalam_satu_berkas(self):
+        wb=self._get(self.kaprodi,'/kurikulum/template/kerangka/')
+        self.assertTrue(any(dv.formula1.startswith('=CPL!') for dv in wb['Pemetaan_CPL'].data_validations.dataValidation))
+        self._fill(wb['Kurikulum'],[['KUR-SATU',1,144]])
+        self._fill(wb['MataKuliah'],[['SAT101','Satu Berkas',3,1]])
+        self._fill(wb['CPL'],[['CPL-01','Menganalisis'],['CPL-02','Merancang']])
+        self._fill(wb['Pemetaan_CPL'],[['SAT101','CPL-01',0.2,'Inti mata kuliah'],['SAT101','CPL-02',0.1,'Tugas rancangan']])
+        self._fill(wb['Target'],[['CPL-01','2020/2021 GANJIL',70,75],['CPL-02',None,None,None]])
+        response=self._post(self.kaprodi,'/kurikulum/impor/',wb,aksi='periksa',program='PRG01')
+        self.assertContains(response,'1 target CPL');self.assertFalse(Curriculum.objects.filter(code='KUR-SATU').exists())
+        response=self._post(self.kaprodi,'/kurikulum/impor/',wb,aksi='impor',program='PRG01')
+        self.assertContains(response,'Impor berhasil')
+        target=OutcomeTarget.objects.get(cpl__curriculum__code='KUR-SATU')
+        self.assertEqual((target.cpl.code,target.period.code,target.threshold,target.target_percent),('CPL-01','2020/2021 GANJIL',70,75))
+        # Kode CPL di Target harus ada di sheet CPL; seluruh berkas ditolak.
+        self._fill(wb['Kurikulum'],[['KUR-SATU',2,144]]);self._fill(wb['Target'],[['CPL-99','2020/2021 GANJIL',70,75]])
+        response=self._post(self.kaprodi,'/kurikulum/impor/',wb,aksi='impor',program='PRG01')
+        self.assertContains(response,'kode_cpl &quot;CPL-99&quot; tidak ada di sheet CPL')
+        self.assertFalse(Curriculum.objects.filter(code='KUR-SATU',version=2).exists())
+
+    def test_rps_satu_sheet_dengan_pilihan_dan_sel_terkunci(self):
+        wb=self._get(self.teacher,'/classes/K66/template/rps/')
+        ws=wb['RPS_Kelas']
+        self.assertEqual(wb.sheetnames,['RPS_Kelas']);self.assertTrue(ws.protection.sheet)
+        self.assertTrue(ws.data_validations.dataValidation)
+        first=self._section_rows(ws,'CPMK_CPL')[0]
+        self.assertFalse(ws.cell(row=first,column=2).protection.locked)
+        self.assertTrue(ws.cell(row=first-1,column=2).protection.locked)  # judul kolom dikunci
+        response=self._post(self.teacher,'/classes/K66/aksi/',wb,aksi='impor_rps')
+        self.assertContains(response,'RPS versi 2 tersimpan sebagai Draft')
+        ws.cell(row=first,column=2,value='CPL-99')
+        response=self._post(self.teacher,'/classes/K66/aksi/',wb,aksi='impor_rps')
+        self.assertContains(response,'Impor ditolak');self.assertContains(response,'CPL &quot;CPL-99&quot;')
+        self.assertFalse(Rps.objects.filter(class_ref_id='K66',version=3).exists())
+
+    def test_nilai_satu_tab_mengikuti_tabel_score(self):
+        self._post(self.teacher,'/classes/K66/aksi/',self._get(self.teacher,'/classes/K66/template/rps/'),aksi='impor_rps')
+        self.client.force_login(self.teacher);self.client.post('/classes/K66/aksi/',{'aksi':'ajukan_rps'})
+        self.client.force_login(self.gpm);self.client.post('/classes/K66/aksi/',{'aksi':'verifikasi_rps'})
+        wb=self._get(self.teacher,'/classes/K66/template/nilai/')
+        self.assertEqual(wb.sheetnames,['Nilai'])
+        ws=wb['Nilai']
+        header_row=next(r for r in range(1,15) if ws.cell(row=r,column=1).value=='nim')
+        self.assertEqual([c.value for c in ws[header_row]],['nim','nama','kode_asesmen','asesmen','skor_maks','nilai'])
+        rows=range(header_row+1,ws.max_row+1)
+        self.assertFalse(ws.cell(row=header_row+1,column=6).protection.locked)
+        self.assertTrue(ws.cell(row=header_row+1,column=1).protection.locked)
+        for r in rows:ws.cell(row=r,column=6,value=80)
+        response=self._post(self.teacher,'/classes/K66/aksi/',wb,aksi='impor_nilai')
+        self.assertContains(response,f'Nilai tersimpan sebagai Draft: {len(rows)} baru')
+        ws.cell(row=header_row+1,column=6,value=1000)
+        response=self._post(self.teacher,'/classes/K66/aksi/',wb,aksi='impor_nilai')
+        self.assertContains(response,'Impor ditolak')
+
+
+class KeputusanArTests(TestCase):
+    """Keputusan pengguna 10 Des 2026 atas arahan dosen: AR-21, AR-27, AR-33/34, AR-52/55, AR-58."""
+    @classmethod
+    def setUpTestData(cls):
+        call_command('seed_demo',stdout=io.StringIO())
+        User=get_user_model()
+        cls.kaprodi=User.objects.create_user('ar-kaprodi');LoginProfile.objects.create(user=cls.kaprodi,domain_user_id='U01')
+        cls.teacher=User.objects.create_user('ar-dosen');LoginProfile.objects.create(user=cls.teacher,domain_user_id='U02')
+
+    def _wb(self,url):
+        from openpyxl import load_workbook
+        return load_workbook(io.BytesIO(self.client.get(url).content))
+
+    def _post(self,url,wb,**fields):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        buffer=io.BytesIO();wb.save(buffer)
+        return self.client.post(url,{**fields,'berkas':SimpleUploadedFile('b.xlsx',buffer.getvalue())},follow=True)
+
+    def _frame(self,code,cohorts=None,weight=0.2):
+        self.client.force_login(self.kaprodi)
+        wb=self._wb('/kurikulum/template/kerangka/')
+        def fill(ws,rows):
+            ws.delete_rows(2,ws.max_row)
+            for row in rows:ws.append(row)
+        fill(wb['Kurikulum'],[[code,1,144,cohorts]])
+        fill(wb['MataKuliah'],[[f'{code}-MK','Mata Kuliah AR',3,1]])
+        fill(wb['CPL'],[['CPL-01','Menganalisis']])
+        fill(wb['Pemetaan_CPL'],[[f'{code}-MK','CPL-01',weight,'Inti']])
+        fill(wb['Target'],[])
+        return wb
+
+    def test_ar21_kontribusi_paling_besar_1(self):
+        response=self._post('/kurikulum/impor/',self._frame('KUR-AR21',weight=1.5),aksi='impor',program='PRG01')
+        self.assertContains(response,'kontribusi harus angka lebih dari 0 dan paling besar 1')
+        self.assertFalse(Curriculum.objects.filter(code='KUR-AR21').exists())
+
+    def test_ar27_angkatan_dari_excel_langsung_tertaut(self):
+        wb=self._frame('KUR-AR27',cohorts='2031; 2032')
+        self.assertEqual([c.value for c in wb['Kurikulum'][1]],['kode','versi','anggaran_poin','angkatan'])
+        response=self._post('/kurikulum/impor/',wb,aksi='periksa',program='PRG01')
+        self.assertContains(response,'angkatan 2031, 2032 ditautkan')
+        self.assertFalse(Cohort.objects.filter(entry_year=2031).exists())  # Periksa tidak menyimpan
+        response=self._post('/kurikulum/impor/',wb,aksi='impor',program='PRG01')
+        cur=Curriculum.objects.get(code='KUR-AR27')
+        self.assertEqual(sorted(Cohort.objects.filter(curriculum=cur).values_list('entry_year',flat=True)),[2031,2032])
+        response=self._post('/kurikulum/impor/',self._frame('KUR-AR27B',cohorts='dua ribu'),aksi='impor',program='PRG01')
+        self.assertContains(response,'angkatan &quot;dua ribu&quot; harus tahun')
+
+    def test_ar33_rps_langsung_terverifikasi_oleh_aplikasi_verifikator(self):
+        self.client.force_login(self.teacher)
+        response=self._post('/classes/K66/aksi/',self._wb('/classes/K66/template/rps/'),aksi='impor_rps')
+        self.assertContains(response,'tersimpan sebagai Draft')
+        response=self.client.post('/classes/K66/aksi/',{'aksi':'ajukan_rps'},follow=True)
+        self.assertContains(response,'langsung terverifikasi')
+        rps=Rps.objects.filter(class_ref_id='K66').order_by('-version').first()
+        self.assertEqual((rps.status,rps.verified_by_id),('Verified','SYS-VERIFIKATOR'))
+        self.assertNotEqual(rps.author_id,rps.verified_by_id)
+        self.assertEqual(self.client.get('/classes/K66/template/nilai/').status_code,200)
+
+    def test_ar52_filter_semester_kumulatif_di_radar_mahasiswa(self):
+        from .services import student_semesters
+        self.client.force_login(self.kaprodi)
+        student=Student.objects.get(nim='2020IF001')
+        semesters=student_semesters(student)
+        self.assertTrue(semesters)
+        full=self.client.get('/students/2020IF001/cpl/')
+        self.assertEqual(full.context['selected_semester'],0);self.assertContains(full,'Capaian sampai')
+        first=self.client.get(f'/students/2020IF001/cpl/?semester={semesters[0]}')
+        self.assertEqual(first.context['selected_semester'],semesters[0])
+        self.assertEqual(self.client.get('/students/2020IF001/cpl/?semester=99').context['selected_semester'],0)
+
+    def test_ar58_nama_data_akademik(self):
+        self.client.force_login(self.kaprodi)
+        page=self.client.get('/kurikulum/CUR1/')
+        self.assertContains(page,'Data Akademik');self.assertNotContains(page,'Data dasar')

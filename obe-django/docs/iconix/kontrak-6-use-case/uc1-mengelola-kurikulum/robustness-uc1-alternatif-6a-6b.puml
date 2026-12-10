@@ -1,0 +1,47 @@
+@startuml robustness-uc1-alternatif-6a-6b
+' Dibuat dari spesifikasi Python yang sama dengan PNG (lihat README).
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultTextAlignment center
+left to right direction
+
+title Robustness diagram UC1 Mengelola Kurikulum — alternatif 6a dan 6b
+
+actor "Kaprodi" as K
+boundary "Halaman Detail\nKurikulum\n<size:9>6a.1 · 6a.6 · 6b.5</size>" as B6
+boundary "Form Edit Target\n<size:9>6a.2 · 6a.3 · 6a.7</size>" as B7
+boundary "Form Tautkan\nAngkatan\n<size:9>6b.1</size>" as B8
+control "Tampilkan detail\nkurikulum\n<size:9>6a.6 · 6b.5</size>" as C8
+control "Tampilkan target\n<size:9>6a.2</size>" as C10
+control "Ubah target\n<size:9>6a.4 · 6a.5 · 6a.7</size>" as C9
+control "Tautkan angkatan\n<size:9>6b.2 · 6b.3 · 6b.4</size>" as C11
+entity "Curriculum\n<size:9>6b.2 · 6b.4</size>" as Curriculum
+entity "OutcomeTarget\n<size:9>6a.2 · 6a.4 · 6a.5</size>" as OutcomeTarget
+entity "Cohort\n<size:9>6b.3 · 6b.4</size>" as Cohort
+
+K -- B6
+K -- B7
+K -- B8
+B6 --> C10
+C10 --> OutcomeTarget
+C10 --> B7
+B7 --> C9
+C9 --> OutcomeTarget
+C9 --> B7 : [galat]
+C9 --> C8 : [berhasil]
+B8 --> C11
+C11 --> Curriculum
+C11 --> Cohort
+C11 --> C8
+C8 --> Curriculum
+C8 --> OutcomeTarget
+C8 --> Cohort
+C8 --> B6
+
+legend left
+Cara membaca: aktor hanya terhubung ke boundary; boundary ke control; control ke entity atau control lain.
+Angka kecil di bawah/di samping nama = nomor kalimat teks use case (teks-use-case.md) yang diwakili elemen itu.
+Label [..] pada panah = kondisi. Control bukan kelas; di sequence, control menjadi operasi.
+endlegend
+@enduml

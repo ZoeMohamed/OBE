@@ -1,0 +1,281 @@
+@startuml domain-model
+' Dibuat dari spesifikasi Python yang sama dengan PNG (lihat README).
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam packageStyle frame
+hide methods
+hide circle
+hide stereotype
+
+title Domain model OBELIKS — entity yang dipakai kontrak 6 use case (UC1–UC6)
+
+package "Pengguna" {
+  class AppUser {
+    name
+    email
+    status
+  }
+  class Role {
+    code
+    name
+  }
+  class UserRole {
+  }
+}
+package "Kurikulum (UC1)" {
+  class Program {
+    code
+    name
+  }
+  class Curriculum {
+    code
+    version
+    total_points
+    status
+    approved_at
+    owner : AppUser
+  }
+  class Course {
+    code
+    name
+    credits
+  }
+  class CurriculumCourse {
+    semester
+  }
+  class Cpl {
+    code
+    statement
+    version
+    status
+    owner : AppUser
+  }
+  class CourseCplMap {
+    contribution
+    version
+    status
+    rationale
+  }
+  class OutcomeTarget {
+    threshold
+    target_percent
+    set_at
+    set_by : AppUser
+  }
+  class Period {
+    code
+    starts_on
+    ends_on
+    closed_at
+  }
+  class FormulaPolicy {
+    code
+    version
+    threshold
+    target_percent
+    missing_score_rule
+    draft_rule
+    effective_from
+  }
+  class Cohort {
+    entry_year
+    status
+  }
+}
+package "Kelas dan RPS (UC2)" {
+  class ClassSection {
+    code
+    delivery_type
+    status
+  }
+  class TeachingAssignment {
+    responsibility
+  }
+  class Student {
+    nim
+    status
+  }
+  class StudentAdvisor {
+    starts_on
+    ends_on
+  }
+  class Enrollment {
+    status
+  }
+  class Rps {
+    version
+    title
+    status
+    submitted_at
+    verified_at
+    author : AppUser
+    verified_by : AppUser [0..1]
+  }
+  class RpsMeeting {
+    week
+    topic
+    method
+    minutes
+  }
+  class Cpmk {
+    code
+    statement
+    bloom_domain
+    bloom_level
+    version
+    status
+  }
+  class RpsCpmk {
+  }
+  class CpmkCplMap {
+    contribution
+    rationale
+    status
+  }
+  class Assessment {
+    code
+    name
+    type
+    course_weight
+    max_score
+    status
+    due_at
+  }
+  class AssessmentCpmkMap {
+    weight
+  }
+}
+package "Nilai dan capaian (UC3, dibaca UC4–UC6)" {
+  class Score {
+    attempt
+    raw_score
+    rubric_score_total
+    status
+    released_at
+    graded_by : AppUser
+  }
+  class CalculationRun {
+    started_at
+    completed_at
+    status
+    input_sha256
+  }
+  class Achievement {
+    scope
+    value
+    target
+    unit
+    valid_count
+    attained_count
+    status
+  }
+  class AchievementSource {
+    coefficient
+    standardized_score
+  }
+}
+package "[I] Data workbook historis (dibaca UC4/UC5)" {
+  class ImportedDataset {
+    source_name
+    source_sha256
+    imported_at
+    status
+    threshold
+    target_percent
+    curriculum : Curriculum
+    cohort : Cohort
+  }
+  class ImportedCourseCplMap {
+    raw_weight
+    source_sheet
+    class_ref : ClassSection
+    cpl : Cpl
+  }
+  class ImportedCourseResult {
+    final_score
+    source_sheet
+    source_row
+    class_ref : ClassSection
+    student : Student
+  }
+  class ImportedCplMeasurement {
+    value
+    coverage_percent
+    threshold
+    status
+    period : Period
+    student : Student
+    cpl : Cpl
+  }
+}
+
+UserRole "*" -- "1" Role
+UserRole "*" -- "1" AppUser
+UserRole "*" -- "1" Program
+Curriculum "*" -- "1" Program
+Course "*" -- "1" Program
+Cohort "*" -- "1" Program
+Cohort "*" -- "1" Curriculum
+FormulaPolicy "*" -- "1" Program
+CurriculumCourse "*" -- "1" Curriculum
+CurriculumCourse "*" -- "1" Course
+Cpl "*" -- "1" Curriculum
+CourseCplMap "*" -- "1" CurriculumCourse
+CourseCplMap "*" -- "1" Cpl
+OutcomeTarget "*" -- "0..1" Cpl
+OutcomeTarget "*" -- "1" Period
+OutcomeTarget "*" -- "1" FormulaPolicy
+OutcomeTarget "*" -- "0..1" Cpmk
+ClassSection "*" -- "1" CurriculumCourse
+ClassSection "*" -- "1" Cohort
+ClassSection "*" -- "1" Period
+TeachingAssignment "*" -- "1" ClassSection
+TeachingAssignment "*" -- "1" AppUser
+Student "*" -- "1" Cohort
+Student "0..1" -- "1" AppUser
+StudentAdvisor "*" -- "1" Student
+StudentAdvisor "*" -- "1" AppUser
+Enrollment "*" -- "1" ClassSection
+Enrollment "*" -- "1" Student
+Rps "*" -- "1" ClassSection
+RpsMeeting "*" -- "1" Rps
+Cpmk "*" -- "1" Course
+RpsCpmk "*" -- "1" Rps
+RpsCpmk "*" -- "1" Cpmk
+CpmkCplMap "*" -- "1" RpsCpmk
+CpmkCplMap "*" -- "1" CourseCplMap
+Assessment "*" -- "1" Rps
+AssessmentCpmkMap "*" -- "1" Assessment
+AssessmentCpmkMap "*" -- "1" RpsCpmk
+Score "*" -- "1" Enrollment
+Score "*" -- "1" Assessment
+CalculationRun "*" -- "1" ClassSection
+CalculationRun "*" -- "1" FormulaPolicy
+Achievement "*" -- "1" CalculationRun
+Achievement "*" -- "1" OutcomeTarget
+Achievement "*" -- "0..1" Student
+AchievementSource "*" -- "1" Achievement
+AchievementSource "*" -- "1" Score
+AchievementSource "*" -- "1" AssessmentCpmkMap
+AchievementSource "*" -- "0..1" CpmkCplMap
+ImportedCourseCplMap "*" -- "1" ImportedDataset
+ImportedCourseResult "*" -- "1" ImportedDataset
+ImportedCplMeasurement "*" -- "1" ImportedDataset
+
+legend left
+Cara membaca:
+• Garis = relasi foreign key (FK) di obe/models.py. Ujung "1" ada di kelas yang dirujuk,
+  ujung "*" di kelas yang memegang FK. "0..1" = FK boleh kosong (null=True).
+• "nama : Kelas" di dalam kotak = FK yang ditulis sebagai atribut, bukan garis:
+  FK pelaku ke AppUser (owner, set_by, author, verified_by, graded_by) dan
+  FK paket [I] ke paket lain. Secara UML keduanya setara dengan asosiasi.
+• Nama FK yang berbeda dari nama kelas: class_ref → ClassSection, target_ref →
+  OutcomeTarget, advisor → AppUser, assessment_map → AssessmentCpmkMap.
+• Tanpa operasi: operasi baru muncul di class diagram (room 4).
+• Nama kelas dan atribut sama persis dengan kode (KV-2). Kolom id tidak ditulis.
+• Paket [I] (garis putus-putus) hanya berisi data workbook historis hasil impor;
+  tidak punya rantai asesmen → CPMK sehingga tidak bisa ditelusuri di UC6.
+endlegend
+@enduml

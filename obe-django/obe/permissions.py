@@ -22,6 +22,17 @@ def classes_for(user):
     enrolled=Enrollment.objects.filter(student_id__in=students).values_list('class_ref_id',flat=True)
     return ClassSection.objects.filter(Q(curriculum_course__curriculum__program_id__in=program_ids)|Q(id__in=taught)|Q(id__in=enrolled)).distinct()
 
+def class_pages_for(user):
+    """Halaman kelas dan RPS (Perkuliahan): Kaprodi/GPM untuk programnya, dosen untuk kelas yang diampu,
+    mahasiswa untuk kelasnya sendiri. Dosen Wali tidak membuka RPS (bimbingan 10 Des 2026, K15);
+    capaian mahasiswa bimbingan tetap terbaca lewat classes_for/achievements_for."""
+    if user.is_superuser:return ClassSection.objects.all()
+    du=domain_user(user)
+    program_ids=role_programs(user,['KAPRODI','GPM'])
+    taught=TeachingAssignment.objects.filter(user=du).values_list('class_ref_id',flat=True)
+    own=Enrollment.objects.filter(student__user=du).values_list('class_ref_id',flat=True)
+    return ClassSection.objects.filter(Q(curriculum_course__curriculum__program_id__in=program_ids)|Q(id__in=taught)|Q(id__in=own)).distinct()
+
 def student_ids(user):
     if user.is_superuser:return Student.objects.values_list('id',flat=True)
     du=domain_user(user);today=timezone.localdate()
@@ -57,3 +68,10 @@ def require_role(user,codes,class_ref_id=None):
         if codes==['DOSEN_PENGAMPU'] and not TeachingAssignment.objects.filter(user=du,class_ref_id=class_ref_id).exists():raise PermissionDenied
     if not qs.exists():raise PermissionDenied
     return du
+
+def role_codes(user):
+    """Kode peran pengguna (KAPRODI, DOSEN_PENGAMPU, ...); dipakai menu dan beranda."""
+    if user.is_superuser:return {'KAPRODI','GPM','DOSEN_PENGAMPU','DOSEN_WALI'}
+    try:du=domain_user(user)
+    except PermissionDenied:return set()
+    return set(UserRole.objects.filter(user=du).values_list('role__code',flat=True))

@@ -9,11 +9,11 @@ from django.views.decorators.http import require_http_methods
 from .dosen_forms import reusable_rps, rps_editor, save_rps_edit, ScoreEditForm, save_score_edit
 from .dosen_import import approved_course_maps, latest_rps, verified_rps
 from .models import Enrollment
-from .permissions import classes_for, require_role
+from .permissions import class_pages_for, require_role
 
 
 def _teaching_class(request, pk):
-    cl=get_object_or_404(classes_for(request.user).select_related(
+    cl=get_object_or_404(class_pages_for(request.user).select_related(
         'period','curriculum_course__course','curriculum_course__curriculum'),pk=pk)
     require_role(request.user,['DOSEN_PENGAMPU'],cl.pk)
     return cl
@@ -55,7 +55,7 @@ def score_edit(request, pk):
     cl=_teaching_class(request,pk)
     rps=verified_rps(pk)
     if not rps:
-        messages.error(request,'Nilai baru dapat diisi setelah RPS diverifikasi GPM.')
+        messages.error(request,'Nilai baru dapat diisi setelah RPS diverifikasi.')
         return redirect('class_detail',pk=pk)
     enrollments=Enrollment.objects.filter(class_ref=cl).select_related('student__user').order_by('student__nim')
     selected=request.GET.get('peserta','')

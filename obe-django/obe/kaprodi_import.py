@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 from openpyxl import Workbook
 from openpyxl.styles import Font
+from openpyxl.worksheet.datavalidation import DataValidation
 
 from .models import *
 from .permissions import domain_user, role_programs
@@ -28,21 +29,33 @@ FRAME_SHEETS = {
     'Kurikulum': ['kode', 'versi', 'anggaran_poin'],
     'MataKuliah': ['kode', 'nama', 'sks', 'semester'],
     'CPL': ['kode', 'pernyataan'],
-    'Bobot': ['kode_mk', 'kode_cpl', 'bobot', 'alasan'],
+    # Nama sheet dan kolom mengikuti tabel obe_course_cpl_map (contribution, rationale).
+    'Pemetaan_CPL': ['kode_mk', 'kode_cpl', 'kontribusi', 'alasan'],
 }
+MAP_SHEET = 'Pemetaan_CPL'
+# Kolom opsional di sheet Kurikulum (AR-27): angkatan yang langsung ditautkan saat impor.
+COHORT_COLUMN = 'angkatan'
+# Berkas lama (sebelum 10 Des 2026) memakai sheet Bobot; tetap diterima.
+LEGACY_MAP_SHEET, LEGACY_MAP_COLUMNS = 'Bobot', ['kode_mk', 'kode_cpl', 'bobot', 'alasan']
 TARGET_COLUMNS = ['kode_cpl', 'periode', 'ambang', 'target']
 
 FRAME_GUIDE = [
-    'Template kerangka kurikulum. Isi sheet Kurikulum, MataKuliah, CPL, dan Bobot.',
+    'Template kurikulum dalam satu berkas. Isi sheet Kurikulum, MataKuliah, CPL, Pemetaan_CPL, dan Target.',
     'Jangan mengubah judul kolom di baris pertama. Sheet Petunjuk ini diabaikan saat impor.',
     '',
     'Kurikulum: tepat satu baris. kode wajib; versi bilangan bulat mulai 1; anggaran_poin lebih dari 0 (kosong = 144).',
+    '   angkatan (boleh kosong): tahun masuk angkatan yang memakai kurikulum ini, pisahkan dengan titik koma (2028;2029).',
+    '   Angkatan langsung ditautkan saat impor. Angkatan lain bisa ditautkan nanti lewat tombol di detail kurikulum.',
     'MataKuliah: kode unik; nama wajib; sks bilangan bulat lebih dari 0; semester 1 sampai 8.',
     '   Kode mata kuliah yang sudah terdaftar di program studi dipakai ulang, asalkan nama dan SKS-nya sama.',
     'CPL: kode unik; pernyataan wajib.',
-    'Bobot: kode_mk harus ada di sheet MataKuliah, kode_cpl harus ada di sheet CPL; bobot angka lebih dari 0;',
-    '   alasan wajib; satu pasangan mata kuliah–CPL hanya sekali.',
-    'CPL yang belum punya baris Bobot tetap boleh diimpor, tetapi akan muncul peringatan.',
+    'Pemetaan_CPL: kode_mk harus ada di sheet MataKuliah, kode_cpl harus ada di sheet CPL (pilih dari daftar);',
+    '   kontribusi angka lebih dari 0 dan paling besar 1; alasan wajib; satu pasangan mata kuliah–CPL hanya sekali.',
+    'CPL yang belum punya baris Pemetaan_CPL tetap boleh diimpor, tetapi akan muncul peringatan.',
+    'Target: ambang (nilai minimal seorang mahasiswa) dan target (% mahasiswa yang mencapai ambang), angka 0 sampai 100.',
+    '   kode_cpl harus ada di sheet CPL; periode dipilih dari daftar. Baris dengan periode kosong dilewati.',
+    '   Satu CPL hanya punya satu target per periode. Target yang sudah ada bisa diubah di web (Edit target);',
+    '   target untuk periode baru diunggah lewat Impor target di halaman detail kurikulum.',
     '',
     'Tekan Periksa untuk memeriksa berkas tanpa menyimpan apa pun. Tekan Impor untuk menyimpan.',
     'Setelah diimpor, kurikulum langsung sah dan tidak bisa diubah. Perubahan dilakukan dengan versi baru',
@@ -122,7 +135,7 @@ def build_curriculum_template():
     """Template kerangka kosong dengan dua baris contoh dummy (bukan data nyata)."""
     wb = Workbook()
     _guide(wb, 'Kerangka kurikulum · OBELIKS', FRAME_GUIDE)
-    _sheet(wb, 'Kurikulum', FRAME_SHEETS['Kurikulum'], [['KUR-CONTOH', 1, 144]], [18, 10, 16])
+    _sheet(wb, 'Kurikulum', FRAME_SHEETS['Kurikulum'] + [COHORT_COLUMN], [['KUR-CONTOH', 1, 144, None]], [18, 10, 16, 16])
     _sheet(wb, 'MataKuliah', FRAME_SHEETS['MataKuliah'], [
         ['CTH101', 'Contoh Pemrograman', 3, 1],
         ['CTH102', 'Contoh Basis Data', 3, 2],
@@ -131,11 +144,46 @@ def build_curriculum_template():
         ['CPL-01', 'Menganalisis kebutuhan dan data'],
         ['CPL-02', 'Merancang solusi perangkat lunak'],
     ], [12, 70])
-    _sheet(wb, 'Bobot', FRAME_SHEETS['Bobot'], [
+    _sheet(wb, MAP_SHEET, FRAME_SHEETS[MAP_SHEET], [
         ['CTH101', 'CPL-01', 0.10, 'Contoh alasan'],
         ['CTH102', 'CPL-02', 0.20, 'Contoh alasan'],
-    ], [12, 12, 10, 50])
+    ], [12, 12, 12, 50])
+    today = timezone.localdate()
+    periods = list(Period.objects.order_by('starts_on'))
+    current = next((p for p in periods if p.starts_on <= today <= p.ends_on), periods[-1] if periods else None)
+    period_code = current.code if current else None
+    _sheet(wb, 'Target', TARGET_COLUMNS, [['CPL-01', period_code, 70, 75], ['CPL-02', period_code, 70, 75]],
+           [12, 22, 10, 10])
+    _sheet(wb, 'Daftar_Periode', ['periode'], [[p.code] for p in periods], [22])
+    _frame_dropdowns(wb, len(periods))
     return _bytes(wb)
+
+
+def _frame_dropdowns(wb, period_count):
+    """Pilihan (dropdown) untuk kolom kode agar isinya merujuk sheet lain, bukan diketik bebas."""
+    def add(ws, column, source, message):
+        dv = DataValidation(type='list', formula1=source, allow_blank=True, showErrorMessage=True,
+                            errorTitle='Pilih dari daftar', error=message)
+        ws.add_data_validation(dv)
+        dv.add(f'{column}2:{column}500')
+    add(wb[MAP_SHEET], 'A', '=MataKuliah!$A$2:$A$500', 'kode_mk harus ada di sheet MataKuliah.')
+    add(wb[MAP_SHEET], 'B', '=CPL!$A$2:$A$200', 'kode_cpl harus ada di sheet CPL.')
+    add(wb['Target'], 'A', '=CPL!$A$2:$A$200', 'kode_cpl harus ada di sheet CPL.')
+    if period_count:
+        add(wb['Target'], 'B', f'=Daftar_Periode!$A$2:$A${period_count + 1}', 'Pilih periode dari sheet Daftar_Periode.')
+
+    def number(ws, column, kind, low, high, message):
+        dv = DataValidation(type=kind, operator='between', formula1=str(low), formula2=str(high), allow_blank=True,
+                            showErrorMessage=True, errorTitle='Angka tidak sah', error=message)
+        ws.add_data_validation(dv)
+        dv.add(f'{column}2:{column}500')
+    number(wb['Kurikulum'], 'B', 'whole', 1, 1000, 'versi harus bilangan bulat 1 atau lebih.')
+    number(wb['Kurikulum'], 'C', 'decimal', 0, 1000, 'anggaran_poin harus angka lebih dari 0.')
+    number(wb['MataKuliah'], 'C', 'whole', 1, 40, 'sks harus bilangan bulat lebih dari 0.')
+    number(wb['MataKuliah'], 'D', 'whole', 1, 8, 'semester harus 1 sampai 8.')
+    number(wb[MAP_SHEET], 'C', 'decimal', 0, 1, 'kontribusi harus angka lebih dari 0 dan paling besar 1.')
+    number(wb['Target'], 'C', 'decimal', 0, 100, 'ambang harus angka 0 sampai 100.')
+    number(wb['Target'], 'D', 'decimal', 0, 100, 'target harus angka 0 sampai 100.')
 
 
 def build_target_template(curriculum):
@@ -155,8 +203,31 @@ def build_target_template(curriculum):
 
 # ---------------------------------------------------------------- kerangka (K-01..K-05)
 
+def _cohort_years(wb, row_number, errors):
+    """Baca kolom opsional angkatan pada baris data sheet Kurikulum. Berkas tanpa kolom ini tetap diterima."""
+    rows = list(wb['Kurikulum'].iter_rows(min_row=1, max_row=row_number, values_only=True))
+    header = [_text(h).lower() for h in (rows[0] if rows else [])]
+    if COHORT_COLUMN not in header:
+        return []
+    raw = _text((list(rows[-1]) + [None] * len(header))[header.index(COHORT_COLUMN)])
+    years = []
+    for part in [p.strip() for p in raw.replace(',', ';').split(';') if p.strip()]:
+        year = _integer(part)
+        if year is None or not 1900 <= year <= 9999:
+            errors.append(f'Sheet Kurikulum baris {row_number}: angkatan "{part}" harus tahun, misalnya 2028.')
+        elif year not in years:
+            years.append(year)
+    return years
+
+
 def _parse_frame(wb, program, errors):
-    tables = {name: _read_table(wb, name, cols, errors) for name, cols in FRAME_SHEETS.items()}
+    sheets = dict(FRAME_SHEETS)
+    map_sheet, value_column = MAP_SHEET, 'kontribusi'
+    if MAP_SHEET not in wb.sheetnames and LEGACY_MAP_SHEET in wb.sheetnames:
+        del sheets[MAP_SHEET]
+        sheets[LEGACY_MAP_SHEET] = LEGACY_MAP_COLUMNS
+        map_sheet, value_column = LEGACY_MAP_SHEET, 'bobot'
+    tables = {name: _read_table(wb, name, cols, errors) for name, cols in sheets.items()}
     if errors:
         return None
     parsed = {'courses': {}, 'cpls': {}, 'weights': []}
@@ -179,7 +250,7 @@ def _parse_frame(wb, program, errors):
                 program=program, code=code, version=version).exists():
             errors.append(f'Sheet Kurikulum baris {n}: kode {code} versi {version} sudah dipakai. '
                           'Perubahan dilakukan dengan versi baru.')
-        parsed.update(code=code, version=version, points=points)
+        parsed.update(code=code, version=version, points=points, cohorts=_cohort_years(wb, n, errors), cohort_row=n)
 
     # K-02 + K-03 MataKuliah
     if not tables['MataKuliah']:
@@ -223,12 +294,12 @@ def _parse_frame(wb, program, errors):
             errors.append(f'{where}: pernyataan wajib diisi.')
         parsed['cpls'][code] = statement
 
-    # K-05 Bobot
+    # K-05 Pemetaan CPL (obe_course_cpl_map)
     pairs = set()
-    for n, r in tables['Bobot']:
+    for n, r in tables[map_sheet]:
         course, cpl = _text(r['kode_mk']), _text(r['kode_cpl'])
-        value, rationale = _number(r['bobot']), _text(r['alasan'])
-        where = f'Sheet Bobot baris {n}'
+        value, rationale = _number(r[value_column]), _text(r['alasan'])
+        where = f'Sheet {map_sheet} baris {n}'
         ok = True
         if course not in parsed['courses']:
             errors.append(f'{where}: kode_mk "{course}" tidak ada di sheet MataKuliah.')
@@ -236,8 +307,8 @@ def _parse_frame(wb, program, errors):
         if cpl not in parsed['cpls']:
             errors.append(f'{where}: kode_cpl "{cpl}" tidak ada di sheet CPL.')
             ok = False
-        if value is None or value <= 0 or _too_precise(value):
-            errors.append(f'{where}: bobot harus angka lebih dari 0.')
+        if value is None or value <= 0 or value > 1 or _too_precise(value):
+            errors.append(f'{where}: {value_column} harus angka lebih dari 0 dan paling besar 1.')
             ok = False
         if not rationale:
             errors.append(f'{where}: alasan wajib diisi.')
@@ -259,7 +330,14 @@ def import_curriculum_workbook(user, program_id, data, filename='', terapkan=Fal
         raise ValidationError('Pilih program studi.')
     actor = _require_kaprodi(user, program.pk)
     errors = []
-    parsed = _parse_frame(_open_workbook(data), program, errors)
+    wb = _open_workbook(data)
+    parsed = _parse_frame(wb, program, errors)
+    targets = []
+    # K-06 dalam berkas yang sama (bimbingan 10 Des 2026: Excel Kaprodi cukup satu).
+    if parsed is not None and 'Target' in wb.sheetnames:
+        rows = _read_table(wb, 'Target', TARGET_COLUMNS, errors)
+        targets, _ = _target_items(rows, {code: code for code in parsed['cpls']},
+                                   lambda code: f'kode_cpl "{code}" tidak ada di sheet CPL.', program.pk, errors)
     if errors:
         _reject(errors)
 
@@ -283,10 +361,24 @@ def import_curriculum_workbook(user, program_id, data, filename='', terapkan=Fal
         _save(CourseCplMap(curriculum_course=placed[w['course']], cpl=cpls[w['cpl']], contribution=w['value'],
                            version=1, status='Approved', rationale=w['rationale']))
 
+    for item in targets:
+        _save(OutcomeTarget(cpl=cpls[item['code']], period=item['period'], formula=item['formula'],
+                            threshold=item['threshold'], target_percent=item['target'], set_by=actor, set_at=now))
+
+    # AR-27: angkatan dari kolom Excel langsung ditautkan; aturannya sama dengan tombol Tautkan angkatan.
+    from .kaprodi_edit import link_cohort
+    linked = []
+    for year in parsed.get('cohorts', []):
+        try:
+            link_cohort(user, curriculum.pk, year)
+        except ValidationError as exc:
+            _reject([f'Sheet Kurikulum baris {parsed.get("cohort_row", 2)}, angkatan {year}: {" ".join(exc.messages)}'])
+        linked.append(year)
+
     measured = {w['cpl'] for w in parsed['weights']}
     warnings = [f'{code} belum diukur mata kuliah mana pun.' for code in parsed['cpls'] if code not in measured]
     counts = {'mata_kuliah': len(placed), 'mata_kuliah_baru': new_courses, 'mata_kuliah_dipakai_ulang': reused,
-              'cpl': len(cpls), 'bobot': len(parsed['weights'])}
+              'cpl': len(cpls), 'bobot': len(parsed['weights']), 'target': len(targets), 'angkatan': linked}
     audit(actor, 'ImportKerangkaKurikulum', None,
           {'kode': curriculum.code, 'versi': curriculum.version, 'berkas': filename,
            'sha256': hashlib.sha256(data).hexdigest(), 'jumlah': counts, 'peringatan': warnings},
@@ -305,16 +397,8 @@ def _period_key(text):
     return ' '.join(text.split()).casefold()
 
 
-@transaction.atomic
-def import_target_workbook(user, curriculum_id, data, filename='', terapkan=False):
-    """K-06: ambang dan target per CPL per periode. Target yang sudah ada tidak ditimpa."""
-    curriculum = Curriculum.objects.select_related('program').get(pk=curriculum_id)
-    actor = _require_kaprodi(user, curriculum.program_id)
-    errors = []
-    rows = _read_table(_open_workbook(data), 'Target', TARGET_COLUMNS, errors)
-    if errors:
-        _reject(errors)
-    cpls = {cpl.code: cpl for cpl in latest_cpls(curriculum)}
+def _target_items(rows, cpl_lookup, unknown_cpl, program_id, errors, existing=None):
+    """Periksa baris sheet Target. cpl_lookup: kode -> CPL (atau kode itu sendiri bila CPL belum dibuat)."""
     periods = {_period_key(p.code): p for p in Period.objects.all()}
     seen, items, filled = set(), [], 0
     for n, r in rows:
@@ -325,11 +409,11 @@ def import_target_workbook(user, curriculum_id, data, filename='', terapkan=Fals
         where = f'Sheet Target baris {n}'
         code = _text(r['kode_cpl'])
         threshold, target = _number(r['ambang']), _number(r['target'])
-        cpl = cpls.get(code)
+        cpl = cpl_lookup.get(code)
         period = periods.get(_period_key(period_text))
         ok = True
         if cpl is None:
-            errors.append(f'{where}: kode_cpl "{code}" bukan CPL kurikulum {curriculum.code} versi {curriculum.version}.')
+            errors.append(f'{where}: {unknown_cpl(code)}')
             ok = False
         if period is None:
             errors.append(f'{where}: periode "{period_text}" tidak dikenal. Lihat daftar di sheet Petunjuk.')
@@ -340,19 +424,36 @@ def import_target_workbook(user, curriculum_id, data, filename='', terapkan=Fals
                 ok = False
         if not ok:
             continue
-        if (cpl.pk, period.pk) in seen:
+        if (code, period.pk) in seen:
             errors.append(f'{where}: {code} pada {period.code} ganda di berkas.')
             continue
-        seen.add((cpl.pk, period.pk))
-        if OutcomeTarget.objects.filter(cpl=cpl, period=period).exists():
+        seen.add((code, period.pk))
+        if existing and existing(cpl, period):
             errors.append(f'{where}: {code} pada {period.code} sudah punya target. Target yang sudah ada tidak diubah.')
             continue
-        formula = formula_for(curriculum.program_id, period)
+        formula = formula_for(program_id, period)
         if formula is None:
             errors.append(f'{where}: belum ada kebijakan formula program yang berlaku pada {period.code}.')
             continue
-        items.append({'cpl': cpl, 'period': period, 'formula': formula,
+        items.append({'cpl': cpl, 'code': code, 'period': period, 'formula': formula,
                       'threshold': threshold, 'target': target})
+    return items, filled
+
+
+@transaction.atomic
+def import_target_workbook(user, curriculum_id, data, filename='', terapkan=False):
+    """K-06: ambang dan target per CPL per periode. Target yang sudah ada tidak ditimpa."""
+    curriculum = Curriculum.objects.select_related('program').get(pk=curriculum_id)
+    actor = _require_kaprodi(user, curriculum.program_id)
+    errors = []
+    rows = _read_table(_open_workbook(data), 'Target', TARGET_COLUMNS, errors)
+    if errors:
+        _reject(errors)
+    cpls = {cpl.code: cpl for cpl in latest_cpls(curriculum)}
+    items, filled = _target_items(
+        rows, cpls, lambda code: f'kode_cpl "{code}" bukan CPL kurikulum {curriculum.code} versi {curriculum.version}.',
+        curriculum.program_id, errors,
+        existing=lambda cpl, period: OutcomeTarget.objects.filter(cpl=cpl, period=period).exists())
     if not filled and not errors:
         errors.append('Tidak ada target yang diisi. Isi kolom periode pada baris CPL yang ingin ditetapkan.')
     if errors:

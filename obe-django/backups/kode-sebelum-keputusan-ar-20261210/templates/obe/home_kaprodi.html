@@ -1,0 +1,16 @@
+{% extends 'obe/base.html' %}
+{% block title %}Beranda Kaprodi · OBELIKS{% endblock %}
+{% block content %}
+<section class="page-intro"><div>
+  <p class="eyebrow">KAPRODI</p>
+  <h1>Beranda</h1>
+  <p class="lead">Pilih fitur yang ingin dibuka.</p>
+</div></section>
+<div class="grid shortcut-grid">
+  <a class="card classlink" href="{% url 'curriculum_list' %}"><h2>Kurikulum</h2><p>Impor kerangka kurikulum, mata kuliah, CPL, pemetaan CPL, dan target.</p><strong>Buka →</strong></a>
+  <a class="card classlink" href="{% url 'radar' %}"><h2>Radar CPL</h2><p>Capaian CPL gabungan per angkatan dan periode.</p><strong>Buka →</strong></a>
+  <a class="card classlink" href="{% url 'students' %}"><h2>Radar Mahasiswa</h2><p>Capaian CPL per mahasiswa beserta jejak capaiannya.</p><strong>Buka →</strong></a>
+  <a class="card classlink" href="{% url 'matrix' %}"><h2>Matriks CPL</h2><p>Capaian CPL per mata kuliah.</p><strong>Buka →</strong></a>
+  <a class="card classlink" href="{% url 'classes' %}"><h2>Perkuliahan</h2><p>Kelas dan RPS per mata kuliah.</p><strong>Buka →</strong></a>
+</div>
+{% endblock %}

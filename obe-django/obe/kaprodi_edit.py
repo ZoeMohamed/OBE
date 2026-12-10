@@ -31,7 +31,7 @@ class CplRow(forms.Form):
 class WeightRow(forms.Form):
     kode_mk = forms.CharField(label='Kode MK')
     kode_cpl = forms.CharField(label='Kode CPL')
-    bobot = forms.DecimalField(label='Bobot', min_value=0.00000001, max_digits=20, decimal_places=8)
+    bobot = forms.DecimalField(label='Bobot', min_value=0.00000001, max_value=1, max_digits=20, decimal_places=8)
     alasan = forms.CharField(label='Alasan')
 
 
@@ -65,7 +65,13 @@ def save_curriculum_revision(user, pk, total_points, tables):
     for sheet, columns in FRAME_SHEETS.items():
         ws = wb.create_sheet(sheet)
         ws.append(columns)
-        rows = [dict(kode=cur.code, versi=version, anggaran_poin=total_points)] if sheet == 'Kurikulum' else tables[sheet]
+        if sheet == 'Kurikulum':
+            rows = [dict(kode=cur.code, versi=version, anggaran_poin=total_points)]
+        elif sheet == 'Pemetaan_CPL':
+            # Formulir web memakai nama lama "bobot"; sheet impor memakai kolom kontribusi.
+            rows = [dict(row, kontribusi=row['bobot']) for row in tables['Bobot']]
+        else:
+            rows = tables[sheet]
         for row in rows:
             ws.append([row[column] for column in columns])
     result = import_curriculum_workbook(user, cur.program_id, _bytes(wb), 'editor-kurikulum.xlsx', terapkan=True)
@@ -96,3 +102,44 @@ def link_cohort(user, pk, entry_year):
     audit(actor, 'LinkCohortCurriculum', before,
           {'cohort': cohort.pk, 'entry_year': entry_year, 'curriculum': cur.pk}, curriculum=cur)
     return cohort, True
+
+
+@transaction.atomic
+def update_targets(user, pk, changes, reason):
+    """Ubah ambang dan target CPL kurikulum ini. Nilai lama tercatat di audit; snapshot lama tidak berubah."""
+    from decimal import Decimal, InvalidOperation
+    from django.utils import timezone
+    from .models import OutcomeTarget
+    cur = Curriculum.objects.select_for_update().get(pk=pk)
+    actor = _require_kaprodi(user, cur.program_id)
+    reason = (reason or '').strip()
+    if not reason:
+        raise ValidationError('Alasan perubahan wajib diisi.')
+    targets = {t.pk: t for t in OutcomeTarget.objects.select_for_update().filter(cpl__curriculum=cur).select_related('cpl', 'period')}
+    errors, updates = [], []
+    for target_id, (threshold, percent) in changes.items():
+        t = targets.get(target_id)
+        if t is None:
+            errors.append('Target tidak ditemukan pada kurikulum ini.'); continue
+        try:
+            new = (Decimal(str(threshold).replace(',', '.')), Decimal(str(percent).replace(',', '.')))
+        except (InvalidOperation, ValueError):
+            errors.append(f'{t.cpl.code} {t.period.code}: ambang dan target harus angka.'); continue
+        if not all(v.is_finite() and 0 <= v <= 100 for v in new):
+            errors.append(f'{t.cpl.code} {t.period.code}: ambang dan target harus 0–100.'); continue
+        if new != (t.threshold, t.target_percent):
+            updates.append((t, new))
+    if errors:
+        raise ValidationError(errors)
+    if not updates:
+        raise ValidationError('Tidak ada nilai yang berubah.')
+    now = timezone.now()
+    before, after = [], []
+    for t, (threshold, percent) in updates:
+        before.append({'cpl': t.cpl.code, 'periode': t.period.code, 'ambang': t.threshold, 'target': t.target_percent,
+                       'ditetapkan_oleh': t.set_by_id})
+        t.threshold, t.target_percent, t.set_by, t.set_at = threshold, percent, actor, now
+        t.full_clean(); t.save()
+        after.append({'cpl': t.cpl.code, 'periode': t.period.code, 'ambang': threshold, 'target': percent})
+    audit(actor, 'EditTargetCPL', {'target': before}, {'target': after, 'alasan': reason}, curriculum=cur)
+    return len(updates)

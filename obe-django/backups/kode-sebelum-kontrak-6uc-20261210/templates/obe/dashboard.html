@@ -1,0 +1,341 @@
+{% extends 'obe/base.html' %}
+{% block title %}Dashboard CPL · OBELIKS{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <div>
+    <p class="eyebrow">MONITORING PEMBELAJARAN</p>
+    <h1>Dashboard capaian CPL</h1>
+    <p class="lead">{% if active_dataset %}Baca pola capaian dari nilai akhir mata kuliah dan mapping MK→CPL pada workbook tervalidasi. Rincian CPMK/assessment tidak diklaim karena tidak tersedia pada sumber ini.{% else %}Baca pola capaian dari snapshot kalkulasi terbaru, lalu telusuri kembali ke kelas, CPMK, assessment, dan skor mahasiswa.{% endif %}</p>
+  </div>
+  <div class="snapshot-chip"><span></span><div><strong>{% if active_dataset %}Impor tervalidasi{% else %}Data terverifikasi{% endif %}</strong><small>{% if active_dataset %}{{ active_dataset.source_name }} · {{ active_dataset.source_sha256|slice:":12" }}{% else %}Hanya snapshot Completed{% endif %}</small></div></div>
+</section>
+
+{% include 'obe/_filter_panel.html' %}
+
+<div class="student-cpl-layout dashboard-cpl-layout">
+  <article class="student-cpl-panel student-radar-panel">
+    <header class="student-panel-header">
+      <h2>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 7.5 6 17l6 4 6-4 1.5-9.5ZM12 3v18M4.5 7.5l15 0M6 17l12 0"/></svg>
+        Capaian Pembelajaran Lulusan
+        {% if selected_cohort %}· Angkatan {{ selected_cohort.entry_year }}{% endif %}
+      </h2>
+      <p>
+        {{ data_mode }}{% if selected_course %} · dibatasi MK {{ selected_course.code }} {{ selected_course.name }}{% endif %}{% if selected.mode == 'cumulative' %} · kumulatif {{ cumulative_from }} s/d {{ cumulative_to }}{% endif %}
+      </p>
+    </header>
+    <div class="student-radar-body">
+    {% if is_cross_period and selected.mode != 'cumulative' %}<div class="inline-warning"><span>!</span><p>Lebih dari satu periode masuk filter. Untuk perbandingan waktu yang adil, pilih satu periode — atau ganti ke mode kumulatif yang memang dirancang menggabungkan semester.</p></div>{% endif %}
+    {% if radar_points %}
+      <div class="student-radar-summary">
+        <span class="student-radar-summary-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-6"/></svg>
+        </span>
+        {% if active_dataset %}
+        <span><small>Rata-rata nilai CPL</small><strong>{{ radar_average|floatformat:"2u" }} / 100</strong></span>
+        {% else %}
+        <span><small>Rata-rata akumulasi antar-CPL</small><strong>{{ radar_average_bobot|floatformat:"2u" }} / {{ radar_average_coverage|floatformat:"-2u" }}</strong><small>setara {{ radar_average|floatformat:"2u" }} / 100 setelah normalisasi</small></span>
+        {% endif %}
+      </div>
+      <div class="student-radar-canvas" role="img" aria-label="Radar akumulasi kontribusi mata kuliah terhadap CPL">
+        <canvas id="cplRadar">Radar akumulasi kontribusi mata kuliah terhadap CPL pada skala 0 sampai 100.</canvas>
+      </div>
+      <div class="student-radar-legend"><i></i>{% if active_dataset %}Nilai CPL 0–100{% else %}SUM kontribusi MK{% endif %} <i class="legend-line ceiling"></i>{% if active_dataset %}Skala penuh{% else %}Bobot terukur{% endif %} <i class="legend-line minimum"></i>Batas lulus CPL</div>
+    </div>
+    {% else %}<div class="empty-state"><span>∅</span>
+      {% if requires_cohort %}
+        <h3>Pilih angkatan untuk membuka data CPL</h3>
+        <p>Gunakan filter Angkatan di atas. Data dashboard akan dimuat setelah angkatan dipilih.</p>
+      {% elif empty_reason == 'no_class' %}
+        <h3>Tidak ada kelas untuk kombinasi filter ini</h3>
+        <p>{% if empty_hint %}{{ empty_hint }}{% else %}Coba longgarkan salah satu filter.{% endif %}</p>
+      {% elif empty_reason == 'no_run' %}
+        <h3>Kelasnya ada, tetapi belum dihitung</h3>
+        <p>{{ empty_hint }} Pastikan RPS sudah Verified, lalu jalankan aksi hitung capaian kelas.</p>
+      {% else %}
+        <h3>Belum ada snapshot untuk konteks ini</h3>
+        <p>Pastikan RPS sudah Verified dan kalkulasi kelas berstatus Completed.</p>
+      {% endif %}
+    </div>{% endif %}
+  </article>
+
+  <article class="student-cpl-panel student-breakdown-panel">
+    <header class="student-panel-header">
+      <h2>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 10v9"/></svg>
+        Rincian Capaian Per CPL
+      </h2>
+      <p>Kontribusi tiap mata kuliah pada setiap CPL, dalam konteks filter terpilih.</p>
+    </header>
+    <div class="student-cpl-groups">
+      {% for p in radar_points %}
+      <section class="student-cpl-group">
+        <div class="student-cpl-group-head">
+          <span class="student-cpl-code">{{ p.code }}</span>
+          <span class="student-cpl-value">{% if active_dataset %}POIN/PAKET{% else %}SUM kontribusi MK{% endif %}: <span class="frac"><span class="num">{{ p.nilai_bobot|floatformat:"2u" }}</span><span class="den">{{ p.max_bobot|floatformat:"2u" }}</span></span></span>
+        </div>
+        <div class="student-cpl-table-wrap">
+          <table class="student-cpl-table">
+            <thead><tr><th>No</th><th>Nama Mata Kuliah</th><th>Kontribusi ke CPL</th></tr></thead>
+            <tbody>
+              {% for mk in p.courses %}
+              <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                  <strong class="student-mk-name">{{ mk.name }}</strong>
+                  <span class="student-mk-meta">{{ mk.code }} · rata-rata nilai MK {{ mk.average|floatformat:"2u" }} × {% if active_dataset %}bobot mentah {{ mk.raw_weight|floatformat:"-2u" }}{% else %}bobot {{ mk.max_bobot|floatformat:"-2u" }}%{% endif %} · {{ mk.attained }} dari {{ mk.valid }} mahasiswa yang mengambil dinyatakan lulus</span>
+                </td>
+                <td><span class="student-grade-badge{% if mk.below_threshold %} is-gap{% endif %}"{% if mk.below_threshold %} title="Rata-rata nilai MK {{ mk.average|floatformat:'2u' }}, di bawah atau sama dengan ambang 6 dari 10"{% endif %}>{{ mk.nilai_bobot|floatformat:"2u" }} /{{ mk.max_bobot|floatformat:"-2u" }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3"><span class="student-mk-meta">Belum ada mata kuliah terukur untuk CPL ini.</span></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {% empty %}
+      <div class="student-detail-empty compact">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-6"/></svg>
+        <strong>Belum ada capaian</strong>
+        <span>{{ empty_hint|default:"Sesuaikan filter di atas." }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+</div>
+
+{{ radar_data|json_script:'radar-payload' }}
+<script>
+  (function () {
+    const canvas = document.getElementById('cplRadar');
+    const payload = document.getElementById('radar-payload');
+    if (!canvas || !payload) return;
+    const data = JSON.parse(payload.textContent);
+    const labels = data.labels || [];
+    const values = data.values || [];
+    const ceiling = data.ceiling || [];
+    const minimum = data.minimum || [];
+    const normalized = data.normalized || [];
+    const rawPoints = data.rawPoints || [];
+    const packages = data.packages || [];
+    const coverage = data.coverage || [];
+    const thresholds = data.thresholds || [];
+    const attainment = data.attainment || [];
+    const cohortTargets = data.cohortTargets || [];
+    const scaleMax = Number(data.max) || 100;
+    const ctx = canvas.getContext('2d');
+    // Titik terakhir yang digambar, dipakai untuk hit-test hover.
+    let vertices = [];
+    let active = -1;
+
+    function points(cx, cy, radius, entries) {
+      return entries.map(function (value, index) {
+        const angle = -Math.PI / 2 + (index * Math.PI * 2 / labels.length);
+        const distance = radius * Math.max(0, Math.min(scaleMax, Number(value))) / scaleMax;
+        return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance];
+      });
+    }
+    function polygon(items) {
+      ctx.beginPath();
+      items.forEach(function (point, index) {
+        if (index === 0) ctx.moveTo(point[0], point[1]);
+        else ctx.lineTo(point[0], point[1]);
+      });
+      ctx.closePath();
+    }
+    function draw() {
+      const box = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(box.width * ratio);
+      canvas.height = Math.round(box.height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, box.width, box.height);
+      if (labels.length < 3) {
+        ctx.fillStyle = '#7a8696';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Radar membutuhkan minimal 3 CPL.', box.width / 2, box.height / 2);
+        return;
+      }
+      const compact = box.width < 440;
+      const labelOffset = compact ? 18 : 24;
+      // Ruang yang harus disisakan untuk teks label di luar polygon terluar.
+      // Label ditulis di radius + labelOffset, jadi radius dihitung mundur dari
+      // tepi kanvas agar tidak ada yang terpotong atau menabrak legenda.
+      const labelBox = compact ? 16 : 20;
+      // Kartu ringkasan bisa berada di atas kanvas (alur normal) atau menimpanya
+      // pada tema lama. Ukur posisinya dan sisakan ruang sebanyak bagian yang
+      // benar-benar menutupi kanvas, supaya puncak radar tidak pernah tertutup.
+      let cardOverlap = 0;
+      const card = canvas.closest('.student-radar-body')
+        && canvas.closest('.student-radar-body').querySelector('.student-radar-summary');
+      if (card) {
+        const cardBox = card.getBoundingClientRect();
+        cardOverlap = Math.max(0, Math.min(cardBox.bottom - box.top, box.height));
+      }
+      const topReserve = labelOffset + labelBox + cardOverlap;
+      const bottomReserve = labelOffset + labelBox + (compact ? 10 : 16);
+      const sideReserve = (compact ? 46 : 64) + labelOffset;
+      const usableHeight = Math.max(120, box.height - topReserve - bottomReserve);
+      const cx = box.width / 2;
+      const cy = topReserve + usableHeight / 2;
+      const radius = Math.max(40, Math.min(
+        box.width / 2 - sideReserve,
+        usableHeight / 2
+      ));
+      const full = labels.map(function () { return scaleMax; });
+      ctx.lineJoin = 'round';
+
+      const levels = [.2, .4, .6, .8, 1].map(function (f) { return scaleMax * f; });
+      levels.forEach(function (level) {
+        polygon(points(cx, cy, radius, full.map(function () { return level; })));
+        ctx.strokeStyle = level === scaleMax ? '#d7d7d7' : '#e9e9e9';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+      points(cx, cy, radius, full).forEach(function (point) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(point[0], point[1]);
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.stroke();
+      });
+
+      // Biru: bobot CPL yang sudah terukur. Oranye: threshold resmi CPL
+      // dikalikan bobot terukur (mis. 70% x 50 = 35).
+      if (ceiling.length === labels.length) {
+        polygon(points(cx, cy, radius, ceiling));
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#2f6fb5';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      if (minimum.length === labels.length) {
+        polygon(points(cx, cy, radius, minimum));
+        ctx.setLineDash([7, 6]);
+        ctx.strokeStyle = '#e09233';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const radarPoints = points(cx, cy, radius, values);
+      vertices = radarPoints;
+      polygon(radarPoints);
+      ctx.fillStyle = 'rgba(124, 190, 33, .22)';
+      ctx.fill();
+      ctx.strokeStyle = '#638f1d';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      radarPoints.forEach(function (point, index) {
+        ctx.beginPath();
+        ctx.arc(point[0], point[1], index === active ? 5.8 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#638f1d';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = index === active ? 2.2 : 1.5;
+        ctx.stroke();
+      });
+
+      // Label cincin digambar setelah polygon, dengan halo putih, supaya tidak
+      // tertutup isian dan tetap terbaca berapa pun nilainya.
+      ctx.font = '11px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      levels.forEach(function (level) {
+        const text = level.toFixed(level % 1 ? 1 : 0);
+        const y = cy - radius * level / scaleMax;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 3;
+        ctx.strokeText(text, cx + 5, y);
+        ctx.fillStyle = '#666';
+        ctx.fillText(text, cx + 5, y);
+      });
+
+      ctx.fillStyle = '#555';
+      ctx.font = '500 12px Inter, sans-serif';
+      ctx.textBaseline = 'middle';
+      points(cx, cy, radius + labelOffset, full).forEach(function (point, index) {
+        const delta = point[0] - cx;
+        const label = labels[index];
+        const width = ctx.measureText(label).width;
+        const alignment = Math.abs(delta) < 6 ? 'center' : (delta > 0 ? 'left' : 'right');
+        let x = point[0];
+        if (alignment === 'right') x = Math.max(x, width + 5);
+        if (alignment === 'left') x = Math.min(x, box.width - width - 5);
+        ctx.textAlign = alignment;
+        const y = Math.max(14, Math.min(point[1], box.height - 18));
+        ctx.fillText(label, x, y);
+      });
+    }
+    draw();
+
+    const tip = document.createElement('div');
+    tip.className = 'radar-tip';
+    tip.hidden = true;
+    canvas.parentElement.appendChild(tip);
+
+    function nearest(x, y) {
+      let found = -1;
+      let best = 18;
+      vertices.forEach(function (point, index) {
+        const distance = Math.hypot(point[0] - x, point[1] - y);
+        if (distance < best) { best = distance; found = index; }
+      });
+      return found;
+    }
+    canvas.addEventListener('mousemove', function (event) {
+      const box = canvas.getBoundingClientRect();
+      const found = nearest(event.clientX - box.left, event.clientY - box.top);
+      if (found !== active) {
+        active = found;
+        draw();
+      }
+      if (found < 0) {
+        tip.hidden = true;
+        canvas.style.cursor = '';
+        return;
+      }
+      tip.innerHTML = '<b></b><span></span>';
+      tip.firstChild.textContent = labels[found];
+      if (data.isImported) {
+        tip.lastChild.textContent = 'Nilai CPL ' + Number(values[found]).toFixed(2) + '/100'
+          + (rawPoints[found] === undefined ? '' : ' · POIN ' + Number(rawPoints[found]).toFixed(2))
+          + (packages[found] === undefined ? '' : '/' + Number(packages[found]).toFixed(2))
+          + (coverage[found] === undefined ? '' : ' · coverage ' + Number(coverage[found]).toFixed(2) + '%')
+          + (thresholds[found] === undefined ? '' : ' · ambang ' + Number(thresholds[found]).toFixed(2));
+      } else {
+        tip.lastChild.textContent = 'SUM MK ' + Number(values[found]).toFixed(2)
+          + (ceiling[found] === undefined ? '' : '/' + Number(ceiling[found]).toFixed(2))
+          + (normalized[found] === undefined ? '' : ' · nilai CPL ' + Number(normalized[found]).toFixed(2) + '/100')
+          + (thresholds[found] === undefined ? '' : ' · ambang ' + Number(thresholds[found]).toFixed(2))
+          + (attainment[found] === undefined ? '' : ' · tercapai ' + Number(attainment[found]).toFixed(2) + '%')
+          + (cohortTargets[found] == null ? '' : ' dari target cohort ' + Number(cohortTargets[found]).toFixed(2) + '%');
+      }
+      tip.style.left = (canvas.offsetLeft + vertices[found][0]) + 'px';
+      tip.style.top = (canvas.offsetTop + vertices[found][1]) + 'px';
+      tip.hidden = false;
+      canvas.style.cursor = 'pointer';
+    });
+    canvas.addEventListener('mouseleave', function () {
+      tip.hidden = true;
+      canvas.style.cursor = '';
+      if (active !== -1) {
+        active = -1;
+        draw();
+      }
+    });
+
+    let timer;
+    window.addEventListener('resize', function () {
+      clearTimeout(timer);
+      tip.hidden = true;
+      active = -1;
+      timer = setTimeout(draw, 80);
+    });
+  })();
+</script>
+{% endblock %}

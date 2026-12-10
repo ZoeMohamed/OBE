@@ -1,0 +1,303 @@
+{% extends 'obe/base.html' %}
+{% block title %}CPL {{ student.user.name }} · OBELIKS{% endblock %}
+{% block content %}
+<div class="student-detail-page">
+  <a class="student-back" href="{% url 'students' %}">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    <span>Kembali ke Daftar Mahasiswa</span>
+  </a>
+
+  {% for warning in profile.warnings %}
+  <div class="student-formula-warning" role="alert">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8v5M12 17h.01M10.3 4.5 3.4 17a2 2 0 0 0 1.8 3h13.6a2 2 0 0 0 1.8-3L13.7 4.5a2 2 0 0 0-3.4 0Z"/></svg>
+    {{ warning }}
+  </div>
+  {% endfor %}
+
+  <section class="student-detail-surface">
+    <article class="student-identity-card">
+      <div class="student-identity-avatar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg>
+      </div>
+      <div class="student-identity-copy">
+        <span>Mahasiswa</span>
+        <h1>{{ student.user.name }}</h1>
+        <code>NIM: {{ student.nim }}</code>
+      </div>
+    </article>
+
+    <div class="student-cpl-layout">
+      <article class="student-cpl-panel student-radar-panel">
+        <header class="student-panel-header">
+          <h2>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 7.5 6 17l6 4 6-4 1.5-9.5ZM12 3v18M4.5 7.5l15 0M6 17l12 0"/></svg>
+            Capaian Pembelajaran Lulusan Mahasiswa
+          </h2>
+          <p>Visualisasi capaian CPL mahasiswa berdasarkan nilai mata kuliah{% if profile.imported %} dari {{ profile.dataset.source_name }}{% endif %}.</p>
+                    {% if profile.groups %}
+          {% if profile.below_groups %}
+          <p class="cpl-result-summary is-gap" role="status"><strong>Perlu perhatian:</strong> {% for group in profile.below_groups %}{{ group.code }} {{ group.value|floatformat:"2u" }} &lt; ambang {{ group.threshold|floatformat:"-2u" }}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+          {% elif profile.threshold_known %}
+          <p class="cpl-result-summary" role="status">Semua CPL yang sudah terukur mencapai ambang.</p>
+          {% else %}
+          <p class="cpl-result-summary" role="status">Ambang sebagian CPL belum tersedia; CPL tersebut tidak ditandai.</p>
+          {% endif %}
+          {% endif %}
+        </header>
+        <div class="student-radar-body">
+          {% if profile.groups %}
+          <div class="student-radar-summary">
+            <span class="student-radar-summary-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-6"/></svg>
+            </span>
+            <span><small>Rata-rata antar-CPL</small><strong>{{ profile.average|floatformat:"2u" }}</strong></span>
+          </div>
+          <div class="student-radar-canvas">
+            <canvas id="studentCplRadar">Radar nilai CPL {{ student.user.name }} pada skala 0 sampai 100.</canvas>
+          </div>
+          <div class="student-radar-legend"><i></i>Nilai CPL Mahasiswa</div>
+          {% else %}
+          <div class="student-detail-empty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h16M7 15l4-4 3 2 5-6"/></svg>
+            <strong>Belum ada capaian mahasiswa</strong>
+            <span>Belum tersedia hasil perhitungan berstatus Completed untuk mahasiswa ini.</span>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+
+      <article class="student-cpl-panel student-breakdown-panel">
+        <header class="student-panel-header">
+          <h2>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M9 5v14"/></svg>
+            Detail Nilai CPL Per Mata Kuliah
+          </h2>
+          <p>Rincian capaian CPL mahasiswa berdasarkan mata kuliah{% if profile.imported %}; sumber historis tidak memuat RC/CPMK{% endif %}.</p>
+        </header>
+        <div class="student-breakdown-body">
+          {% if profile.groups %}
+          <div class="student-cpl-groups">
+            {% for group in profile.groups %}
+            <section class="student-cpl-group">
+              <div class="student-cpl-group-header">
+                <span class="student-cpl-code">{{ group.code }}</span>
+                <span class="student-cpl-value">{% if profile.imported %}POIN/PAKET DIAMBIL: {{ group.points_total|floatformat:"2u" }} /{{ group.package_total|floatformat:"-2u" }} · nilai CPL {{ group.value|floatformat:"2u" }} /100 · cakupan semua MK terpetakan {{ group.coverage_percent|floatformat:"-2u" }}%{% else %}Nilai CPL: {{ group.value|floatformat:"2u" }} /100 · poin {{ group.points_total|floatformat:"2u" }} dari {{ group.measured_points|floatformat:"-2u" }}{% endif %}</span>
+                {% if group.threshold is not None %}<span class="student-grade-badge{% if group.below_threshold %} is-gap{% endif %}">{% if group.below_threshold %}Di bawah ambang {% else %}Ambang {% endif %}{{ group.threshold|floatformat:"-2u" }}</span>{% endif %}
+              </div>
+              <div class="student-cpl-table-wrap">
+                <table class="student-cpl-table">
+                  <thead><tr><th>No</th><th>Nama Mata Kuliah</th><th>Nilai MK</th></tr></thead>
+                  <tbody>
+                    {% for item in group.courses %}
+                    <tr>
+                      <td>{{ forloop.counter }}</td>
+                      <td>
+                        <strong class="student-mk-name">{{ item.course.name }}</strong>
+                        <span class="student-mk-meta">{{ item.course.code }} · {{ item.period.code }}</span>
+                        <details class="student-calc-trace">
+                          <summary>{% if profile.imported %}Lihat hitungan MK → CPL{% else %}Lihat hitungan RC → MK → CPL{% endif %}</summary>
+                          <div class="student-calc-lines">
+                            {% if profile.imported %}
+                            <span>Nilai akhir MK = <strong>{{ item.final_course_score|floatformat:"2u" }}</strong></span>
+                            <span>Bobot mentah MK→CPL = <strong>{{ item.raw_course_weight|floatformat:"-2u" }}</strong> dari total {{ item.weight_total|floatformat:"-2u" }}</span>
+                            <span>PAKET {{ group.code }} = <strong>{{ item.weight_total|floatformat:"-2u" }}</strong></span>
+                            <span class="student-calc-result">Poin MK = {{ item.final_course_score|floatformat:"2u" }} ÷ 100 × {{ item.raw_course_weight|floatformat:"-2u" }} = <strong>{{ item.final_contribution|floatformat:"2u" }}</strong></span>
+                            {% else %}
+                            {% if item.cpl_snapshot %}<span>Snapshot CPL kelas (bobot pemetaan): <strong>{{ item.cpl_snapshot.value|floatformat:"2u" }} /100</strong> · <a href="{% url 'trace' item.cpl_snapshot.pk %}">Jejak snapshot CPL</a></span>{% endif %}
+                            <span>Rincian metode poin kurikulum:</span>
+                            {% for rc in item.rcs %}
+                            <span><b>{{ rc.code }}</b>: {{ rc.score|floatformat:"2u" }} × {{ rc.points|floatformat:"-2u" }} ÷ 100 = <strong>{{ rc.earned|floatformat:"2u" }}</strong></span>
+                            {% endfor %}
+                            <span class="student-calc-result">Σ poin RC = <span class="frac"><span class="num">{{ item.earned_points|floatformat:"2u" }}</span><span class="den">{{ item.course_points|floatformat:"-2u" }}</span></span></span>
+                            {% endif %}
+                          </div>
+                        </details>
+                      </td>
+                      <td><span class="student-grade-badge{% if item.below_threshold %} is-gap{% endif %}"{% if item.below_threshold %} title="Nilai akhir MK {{ item.mk_cpl_score|floatformat:'2u' }} dari 100, di bawah ambang 60"{% endif %}>{{ item.earned_points|floatformat:"2u" }} /{{ item.course_points|floatformat:"-2u" }}</span></td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="student-detail-empty compact">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16M9 5v14"/></svg>
+            <strong>Belum ada rincian nilai</strong>
+            <span>Data MK dan RC/CPMK belum dapat dihitung.</span>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+    </div>
+  </section>
+</div>
+
+{{ radar_data|json_script:'student-radar-payload' }}
+<script>
+  (function () {
+    const canvas = document.getElementById('studentCplRadar');
+    const payload = document.getElementById('student-radar-payload');
+    if (!canvas || !payload) return;
+    const data = JSON.parse(payload.textContent);
+    const labels = data.labels || [];
+    const values = data.values || [];
+    const ctx = canvas.getContext('2d');
+    // Titik terakhir yang digambar, dipakai untuk hit-test hover.
+    let vertices = [];
+    let active = -1;
+
+    function points(cx, cy, radius, entries) {
+      return entries.map(function (value, index) {
+        const angle = -Math.PI / 2 + (index * Math.PI * 2 / labels.length);
+        const distance = radius * Math.max(0, Math.min(100, Number(value))) / 100;
+        return [cx + Math.cos(angle) * distance, cy + Math.sin(angle) * distance];
+      });
+    }
+    function polygon(items) {
+      ctx.beginPath();
+      items.forEach(function (point, index) {
+        if (index === 0) ctx.moveTo(point[0], point[1]);
+        else ctx.lineTo(point[0], point[1]);
+      });
+      ctx.closePath();
+    }
+    function draw() {
+      const box = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(box.width * ratio);
+      canvas.height = Math.round(box.height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      ctx.clearRect(0, 0, box.width, box.height);
+      if (labels.length < 3) {
+        ctx.fillStyle = '#7a8696';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Radar membutuhkan minimal 3 CPL.', box.width / 2, box.height / 2);
+        return;
+      }
+      const compact = box.width < 440;
+      const labelOffset = compact ? 20 : 27;
+      const topReserve = compact ? 32 : 36;
+      const bottomReserve = compact ? 42 : 56;
+      const sideReserve = compact ? 38 : 52;
+      const usableHeight = Math.max(120, box.height - topReserve - bottomReserve);
+      const cx = box.width / 2;
+      const cy = topReserve + usableHeight / 2;
+      const radius = Math.max(40, Math.min(
+        box.width / 2 - sideReserve,
+        usableHeight / 2
+      ));
+      const full = labels.map(function () { return 100; });
+      ctx.lineJoin = 'round';
+
+      [20, 40, 60, 80, 100].forEach(function (level) {
+        polygon(points(cx, cy, radius, full.map(function () { return level; })));
+        ctx.strokeStyle = level === 100 ? '#d7d7d7' : '#e9e9e9';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#666';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(level), cx + 5, cy - radius * level / 100);
+      });
+      points(cx, cy, radius, full).forEach(function (point) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(point[0], point[1]);
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.stroke();
+      });
+
+      const radarPoints = points(cx, cy, radius, values);
+      vertices = radarPoints;
+      polygon(radarPoints);
+      ctx.fillStyle = 'rgba(255, 99, 132, .20)';
+      ctx.fill();
+      ctx.strokeStyle = '#ff6384';
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+      radarPoints.forEach(function (point, index) {
+        ctx.beginPath();
+        ctx.arc(point[0], point[1], index === active ? 5.8 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff6384';
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = index === active ? 2.2 : 1.5;
+        ctx.stroke();
+      });
+
+      ctx.fillStyle = '#555';
+      ctx.font = '500 12px Inter, sans-serif';
+      ctx.textBaseline = 'middle';
+      points(cx, cy, radius + labelOffset, full).forEach(function (point, index) {
+        const delta = point[0] - cx;
+        const label = labels[index];
+        const width = ctx.measureText(label).width;
+        const alignment = Math.abs(delta) < 6 ? 'center' : (delta > 0 ? 'left' : 'right');
+        let x = point[0];
+        if (alignment === 'right') x = Math.max(x, width + 5);
+        if (alignment === 'left') x = Math.min(x, box.width - width - 5);
+        ctx.textAlign = alignment;
+        const y = Math.max(14, Math.min(point[1], box.height - 18));
+        ctx.fillText(label, x, y);
+      });
+    }
+    draw();
+
+    const tip = document.createElement('div');
+    tip.className = 'radar-tip';
+    tip.hidden = true;
+    canvas.parentElement.appendChild(tip);
+
+    function nearest(x, y) {
+      let found = -1;
+      let best = 18;
+      vertices.forEach(function (point, index) {
+        const distance = Math.hypot(point[0] - x, point[1] - y);
+        if (distance < best) { best = distance; found = index; }
+      });
+      return found;
+    }
+    canvas.addEventListener('mousemove', function (event) {
+      const box = canvas.getBoundingClientRect();
+      const found = nearest(event.clientX - box.left, event.clientY - box.top);
+      if (found !== active) {
+        active = found;
+        draw();
+      }
+      if (found < 0) {
+        tip.hidden = true;
+        canvas.style.cursor = '';
+        return;
+      }
+      tip.innerHTML = '<b></b><span></span>';
+      tip.firstChild.textContent = labels[found];
+      tip.lastChild.textContent = Number(values[found]).toFixed(2) + ' dari 100';
+      tip.style.left = (canvas.offsetLeft + vertices[found][0]) + 'px';
+      tip.style.top = (canvas.offsetTop + vertices[found][1]) + 'px';
+      tip.hidden = false;
+      canvas.style.cursor = 'pointer';
+    });
+    canvas.addEventListener('mouseleave', function () {
+      tip.hidden = true;
+      canvas.style.cursor = '';
+      if (active !== -1) {
+        active = -1;
+        draw();
+      }
+    });
+
+    let timer;
+    window.addEventListener('resize', function () {
+      clearTimeout(timer);
+      tip.hidden = true;
+      active = -1;
+      timer = setTimeout(draw, 80);
+    });
+  })();
+</script>
+{% endblock %}

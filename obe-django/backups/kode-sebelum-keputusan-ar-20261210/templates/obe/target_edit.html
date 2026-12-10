@@ -1,0 +1,22 @@
+{% extends 'obe/base.html' %}{% block content %}<div class="class-page">
+<p class="eyebrow"><a href="{% url 'curriculum_detail' cur.pk %}">{{ cur.code }} VERSI {{ cur.version }}</a> / TARGET</p>
+<h1>Edit ambang dan target CPL</h1>
+<p>Hasil perhitungan yang sudah ada tidak berubah. Hitung ulang kelas bila perlu.</p>
+<form method="post">{% csrf_token %}
+<section class="card"><h2>Target</h2>
+  <table><tr><th>Periode</th><th>CPL</th><th>Ambang (0–100)</th><th>Target % (0–100)</th><th>Terakhir diubah</th></tr>
+  {% for t in targets %}<tr><td>{{ t.period.code }}</td><td><strong>{{ t.cpl.code }}</strong></td>
+    <td><input class="cell-input" type="number" step="0.01" min="0" max="100" name="ambang_{{ t.pk }}" value="{{ t.threshold|floatformat:'-2u' }}" required aria-label="Ambang {{ t.cpl.code }} {{ t.period.code }}"></td>
+    <td><input class="cell-input" type="number" step="0.01" min="0" max="100" name="target_{{ t.pk }}" value="{{ t.target_percent|floatformat:'-2u' }}" required aria-label="Target {{ t.cpl.code }} {{ t.period.code }}"></td>
+    <td>{{ t.set_by.name }} · {{ t.set_at|date:'d M Y H:i' }}</td></tr>
+  {% empty %}<tr><td colspan="5">Belum ada target.</td></tr>{% endfor %}</table>
+  <div class="flow-actions"><div class="action-row">
+    <span class="action-label">Alasan</span>
+    <input class="grow" type="text" name="alasan" value="{{ reason }}" maxlength="500" required placeholder="Contoh: keputusan rapat prodi 10 Des 2026" aria-label="Alasan perubahan">
+  </div><div class="action-row">
+    <button class="primary" type="submit">Simpan perubahan</button>
+    <a class="link-button" href="{% url 'curriculum_detail' cur.pk %}">Batal</a>
+  </div></div>
+</section>
+</form>
+</div>{% endblock %}

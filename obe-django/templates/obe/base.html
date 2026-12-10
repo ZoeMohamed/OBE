@@ -25,29 +25,45 @@
       </div>
 
       <nav class="sidebar-nav" aria-label="Navigasi utama">
-        <p class="nav-label">Workspace</p>
+        <p class="nav-label">Menu</p>
+        {% if nav_home %}
         <a class="nav-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v9h-6zM4 14h6v6H4zM14 17h6v3h-6z"/></svg>
-          <span>Dashboard</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7M6 10v10h12V10"/></svg>
+          <span>Beranda</span>
         </a>
-        <a class="nav-item {% if request.resolver_match.url_name == 'matrix' %}active{% endif %}" href="{% url 'matrix' %}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 10v9M15 10v9"/></svg>
-          <span>Matriks CPL</span>
-        </a>
-        <a class="nav-item {% if request.resolver_match.url_name == 'classes' or request.resolver_match.url_name == 'class_detail' %}active{% endif %}" href="{% url 'classes' %}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 12 3l8 2.5-8 2.7zM6 9.5l6 2 6-2v6l-6 2-6-2z"/></svg>
-          <span>Kelas &amp; RPS</span>
-        </a>
-        <a class="nav-item {% if request.resolver_match.url_name == 'students' or request.resolver_match.url_name == 'student_cpl_detail' %}active{% endif %}" href="{% url 'students' %}">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.8c0-2.1-1.8-3.7-4-3.7s-4 1.6-4 3.7V20M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM18 9.5a3 3 0 0 1 0 5.5M19.5 20v-1.3c0-1.4-.7-2.6-1.8-3.2"/></svg>
-          <span>Mahasiswa &amp; CPL</span>
-        </a>
+        {% endif %}
         {% if can_curriculum %}
         <a class="nav-item {% if request.resolver_match.url_name == 'curriculum_list' or request.resolver_match.url_name == 'curriculum_detail' %}active{% endif %}" href="{% url 'curriculum_list' %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5zM8 9h8M8 13h8M8 17h5"/></svg>
           <span>Kurikulum</span>
         </a>
         {% endif %}
+        {% if nav_staff %}
+        <a class="nav-item {% if request.resolver_match.url_name == 'radar' or request.resolver_match.url_name == 'dashboard' and not nav_home %}active{% endif %}" href="{% url 'radar' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v9h-6zM4 14h6v6H4zM14 17h6v3h-6z"/></svg>
+          <span>Radar CPL</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'students' or request.resolver_match.url_name == 'student_cpl_detail' or request.resolver_match.url_name == 'trace' %}active{% endif %}" href="{% url 'students' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.8c0-2.1-1.8-3.7-4-3.7s-4 1.6-4 3.7V20M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM18 9.5a3 3 0 0 1 0 5.5M19.5 20v-1.3c0-1.4-.7-2.6-1.8-3.2"/></svg>
+          <span>Radar Mahasiswa</span>
+        </a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'matrix' %}active{% endif %}" href="{% url 'matrix' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 10h18M9 10v9M15 10v9"/></svg>
+          <span>Matriks CPL</span>
+        </a>
+        {% elif own_nim %}
+        <a class="nav-item {% if request.resolver_match.url_name == 'student_cpl_detail' or request.resolver_match.url_name == 'trace' or request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'student_cpl_detail' own_nim %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 20v-1.8c0-2.1-1.8-3.7-4-3.7s-4 1.6-4 3.7V20M12 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM18 9.5a3 3 0 0 1 0 5.5M19.5 20v-1.3c0-1.4-.7-2.6-1.8-3.2"/></svg>
+          <span>Radar Mahasiswa</span>
+        </a>
+        {% endif %}
+        {% if nav_classes %}
+        <a class="nav-item {% if request.resolver_match.url_name == 'classes' or request.resolver_match.url_name == 'class_detail' %}active{% endif %}" href="{% url 'classes' %}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5 12 3l8 2.5-8 2.7zM6 9.5l6 2 6-2v6l-6 2-6-2z"/></svg>
+          <span>Perkuliahan</span>
+        </a>
+        {% endif %}
+
         {% if can_cqi %}
         <a class="nav-item {% if request.resolver_match.url_name == 'cqi' %}active{% endif %}" href="{% url 'cqi' %}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 1-2.3-5.7M20 4v7h-7M8 12l2.5 2.5L16 9"/></svg>

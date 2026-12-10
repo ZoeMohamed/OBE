@@ -1,10 +1,10 @@
 {% extends 'obe/base.html' %}
-{% block title %}Dashboard CPL · OBELIKS{% endblock %}
+{% block title %}Radar CPL · OBELIKS{% endblock %}
 {% block content %}
 <section class="page-intro">
   <div>
     <p class="eyebrow">MONITORING PEMBELAJARAN</p>
-    <h1>Dashboard capaian CPL</h1>
+    <h1>Radar CPL</h1>
     <p class="lead">{% if active_dataset %}Baca pola capaian dari nilai akhir mata kuliah dan mapping MK→CPL pada workbook tervalidasi. Rincian CPMK/assessment tidak diklaim karena tidak tersedia pada sumber ini.{% else %}Baca pola capaian dari snapshot kalkulasi terbaru, lalu telusuri kembali ke kelas, CPMK, assessment, dan skor mahasiswa.{% endif %}</p>
   </div>
   <div class="snapshot-chip"><span></span><div><strong>{% if active_dataset %}Impor tervalidasi{% else %}Data terverifikasi{% endif %}</strong><small>{% if active_dataset %}{{ active_dataset.source_name }} · {{ active_dataset.source_sha256|slice:":12" }}{% else %}Hanya snapshot Completed{% endif %}</small></div></div>

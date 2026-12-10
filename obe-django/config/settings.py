@@ -39,3 +39,9 @@ if not DEBUG:
     CSRF_COOKIE_SECURE=True
     SECURE_SSL_REDIRECT=True
 DATA_DIR=BASE_DIR/'data'
+# CQI disembunyikan sementara di seluruh alur (bimbingan 10 Des 2026). Kode dan data tetap ada.
+# Munculkan lagi dengan OBE_SHOW_CQI=1. Superuser tetap bisa membuka /cqi/ untuk pemeriksaan.
+OBE_SHOW_CQI=os.getenv('OBE_SHOW_CQI','0')=='1'
+# RPS langsung terverifikasi saat diajukan, oleh akun sistem "Aplikasi Verifikator" (bimbingan 10 Des 2026, AR-33/AR-34).
+# Matikan dengan OBE_AUTO_VERIFY_RPS=0 untuk memakai alur verifikasi GPM.
+OBE_AUTO_VERIFY_RPS=os.getenv('OBE_AUTO_VERIFY_RPS','1')=='1'

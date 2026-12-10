@@ -1,5 +1,11 @@
 # Trace gap dan implementasi Dosen Wali
 
+> **Pembaruan 10 Desember 2026 (setelah bimbingan).** Yang berlaku sekarang ada di [kontrak 6 use case](../iconix/kontrak-6-use-case/README.md). Perubahan untuk Dosen Wali:
+> - **K15:** wali tidak lagi membuka halaman kelas atau RPS. `/classes/` kosong, `/classes/<id>/` dan template nilai menjadi **404** (sebelumnya halaman kelas tampil tanpa nilai, template 403). Aturannya ada di `class_pages_for` (`permissions.py`).
+> - Radar, matriks, dan jejak capaian mahasiswa bimbingan tetap terbaca.
+> - Menu wali: Radar CPL, Radar Mahasiswa, Matriks CPL.
+> - Tabel di bawah adalah catatan sebelum bimbingan.
+
 Tanggal: 10 Desember 2026. Aplikasi: `obe-django`. Acuan kebutuhan: [analisis-kebutuhan-dosen-wali.md](../iconix/analisis-kebutuhan-dosen-wali.md) (K-14, K-15), activity v2 (A51, keputusan D09, A52), handoff [40-dosen-wali.md](../handoff/2026-12-10/40-dosen-wali.md).
 
 Cadangan sebelum perubahan: `backups/kode-sebelum-wali-20261210/`. Basis data acuan tidak ditulis; pengukuran memakai salinan.

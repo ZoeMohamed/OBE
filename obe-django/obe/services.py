@@ -10,7 +10,7 @@ from django.db.models import (
 )
 from django.utils import timezone
 from .models import *
-from .permissions import require_role
+from .permissions import domain_user, require_role
 
 
 def audit(actor, action, before, after, **target):
@@ -55,6 +55,29 @@ def verify_rps(user, pk):
     rps.status='Verified';rps.verified_by=actor;rps.verified_at=timezone.now();rps.full_clean();rps.save()
     Approval.objects.create(rps=rps,submitted_by=rps.author,reviewer=actor,from_status='Submitted',to_status='Verified',comment='Verifikasi struktur oleh layanan Django',decided_at=rps.verified_at)
     audit(actor,'VerifyRPS',{'status':'Submitted'},{'status':'Verified'},rps=rps)
+
+
+VERIFIER_ID='SYS-VERIFIKATOR'
+
+
+def system_verifier():
+    """Akun sistem pengganti aplikasi verifikator RPS yang direncanakan terpisah (AR-34)."""
+    verifier,_=AppUser.objects.get_or_create(pk=VERIFIER_ID,defaults={
+        'name':'Aplikasi Verifikator','email':'verifikator@sistem.invalid','status':'Active'})
+    return verifier
+
+
+@transaction.atomic
+def submit_and_verify_rps(user, pk):
+    """AR-33: RPS yang diajukan langsung Verified. Pemeriksaan kelengkapan tetap sama dengan verify_rps."""
+    submit_rps(user,pk)
+    rps=Rps.objects.select_for_update().get(pk=pk)
+    verifier=system_verifier()
+    rps.status='Verified';rps.verified_by=verifier;rps.verified_at=timezone.now();rps.full_clean();rps.save()
+    Approval.objects.create(rps=rps,submitted_by=rps.author,reviewer=verifier,from_status='Submitted',to_status='Verified',
+        comment='Verifikasi otomatis. Asumsi: verifikasi dilakukan aplikasi verifikator terpisah.',decided_at=rps.verified_at)
+    audit(domain_user(user),'AutoVerifyRPS',{'status':'Submitted'},{'status':'Verified','verifikator':VERIFIER_ID},rps=rps)
+    return rps
 
 
 @transaction.atomic
@@ -346,17 +369,29 @@ def cpl_point_budget(curriculum_id, budget=None):
     return poin_cpl,poin_mk
 
 
-def _latest_student_runs(student):
+def _latest_student_runs(student, until_semester=None):
     class_ids=Enrollment.objects.filter(student=student).values_list('class_ref_id',flat=True)
     runs=(CalculationRun.objects.filter(class_ref_id__in=class_ids,status='Completed')
         .select_related(
             'class_ref__period','class_ref__curriculum_course__course',
             'class_ref__curriculum_course__curriculum'
         ).order_by('class_ref__period__ends_on','completed_at','id'))
+    if until_semester:
+        # Filter semester kumulatif (AR-52/AR-55): hanya kelas sampai semester ke-N angkatan mahasiswa.
+        runs=[run for run in runs if imported_semester_for_period(run.class_ref.period,student.cohort.entry_year)<=until_semester]
     # A repeated course contributes once: use the newest Completed snapshot.
     latest={}
     for run in runs:latest[run.class_ref.curriculum_course_id]=run
     return list(latest.values())
+
+
+def student_semesters(student):
+    """Semester ke-N (relatif angkatan) yang punya data capaian untuk mahasiswa ini."""
+    periods=set(CalculationRun.objects.filter(
+        class_ref_id__in=Enrollment.objects.filter(student=student).values('class_ref_id'),status='Completed',
+    ).values_list('class_ref__period_id',flat=True))
+    periods|=set(ImportedCourseResult.objects.filter(student=student).values_list('class_ref__period_id',flat=True))
+    return sorted({imported_semester_for_period(p,student.cohort.entry_year) for p in Period.objects.filter(id__in=periods)})
 
 
 def _final_course_score(student, run, rps_id):
@@ -415,7 +450,7 @@ def _profile_cpmk_results(student, runs):
     return list(values.values()),cpl_snapshots
 
 
-def build_student_cpl_profile(student):
+def build_student_cpl_profile(student, until_semester=None):
     """Build an auditable student profile from Django tables.
 
     Formula:
@@ -430,7 +465,7 @@ def build_student_cpl_profile(student):
     listed in ``pending_courses`` and left out of the divisor instead of
     counting as zero; ``coverage_percent`` shows the measured share.
     """
-    runs=_latest_student_runs(student)
+    runs=_latest_student_runs(student,until_semester)
     if not runs:return {'groups':[],'average':Decimal('0'),'run_count':0,'warnings':[]}
     rc_results,cpl_snapshots=_profile_cpmk_results(student,runs)
     mapping_ids=[rc.id for _,rc,_ in rc_results]
@@ -963,7 +998,7 @@ def imported_dashboard_snapshot(dataset, *, period_id='', course_id='', cumulati
     }
 
 
-def build_imported_student_profile(student):
+def build_imported_student_profile(student, until_semester=None):
     """Build a cumulative student profile from final-MK historical facts."""
     dataset=(ImportedDataset.objects.filter(
         cohort=student.cohort,status='Active',
@@ -971,7 +1006,11 @@ def build_imported_student_profile(student):
     ).order_by('-imported_at').first())
     if dataset is None:
         return None
-    snapshot=imported_dashboard_snapshot(dataset,cumulative=True,student_id=student.id)
+    if until_semester:
+        snapshot=imported_dashboard_snapshot(dataset,cumulative=True,semester=until_semester,
+                                             accumulate_semester=True,student_id=student.id)
+    else:
+        snapshot=imported_dashboard_snapshot(dataset,cumulative=True,student_id=student.id)
     groups=[]
     for point in snapshot['radar_points']:
         cpl=Cpl.objects.get(curriculum=dataset.curriculum,code=point['code'],version=1)
