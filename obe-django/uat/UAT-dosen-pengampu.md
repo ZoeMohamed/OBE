@@ -1,5 +1,7 @@
 # UAT Alur Dosen Pengampu (K-07 sampai K-13)
 
+> **Arsip (11 Des 2026).** Naskah ini memakai alur dan berkas **sebelum bimbingan 10 Des** (masih ada langkah GPM dan berkas target terpisah). Berkasnya sekarang ada di [`arsip-excel-lama/`](arsip-excel-lama/README.md). Contoh format yang berlaku ada di [`template-contoh/`](template-contoh/README.md).
+
 Uji ini memeriksa satu alur utuh di kelas **2026-IF006-A Jaringan Komputer (K66)**: dosen mengunggah RPS, mengajukannya, GPM memverifikasi, dosen mengunggah dan merilis nilai, lalu sistem menghitung capaian CPL.
 
 Semua langkah memakai **salinan** basis data (`uat/db-uat.sqlite3`). Basis data acuan `db.sqlite3` tidak diubah.

@@ -21,6 +21,7 @@ from .permissions import domain_user, role_programs
 from .services import audit
 # Helper Excel dipakai ulang tanpa mengubah dosen_import.py.
 from .dosen_import import _bytes, _number, _open_workbook, _read_table, _sheet, _show, _text
+from .excel_petunjuk import write_guide_sheet
 
 MAX_ERRORS = 30
 DEFAULT_POINTS = Decimal('144')
@@ -40,26 +41,32 @@ LEGACY_MAP_SHEET, LEGACY_MAP_COLUMNS = 'Bobot', ['kode_mk', 'kode_cpl', 'bobot',
 TARGET_COLUMNS = ['kode_cpl', 'periode', 'ambang', 'target']
 
 FRAME_GUIDE = [
-    'Template kurikulum dalam satu berkas. Isi sheet Kurikulum, MataKuliah, CPL, Pemetaan_CPL, dan Target.',
-    'Jangan mengubah judul kolom di baris pertama. Sheet Petunjuk ini diabaikan saat impor.',
+    'Satu berkas untuk kerangka kurikulum, target CPL, dan angkatan.',
     '',
+    'CARA MENGISI',
+    '1. Isi sheet Kurikulum, MataKuliah, CPL, Pemetaan_CPL, dan Target. Judul kolom di baris pertama jangan diubah.',
+    '2. Kolom kode di Pemetaan_CPL dan Target dipilih dari daftar (dropdown). Angka dibatasi sesuai aturan di bawah.',
+    '3. Di aplikasi: Kurikulum → Impor kerangka kurikulum → pilih berkas → Periksa (tanpa menyimpan) → Impor.',
+    '',
+    'ATURAN PER SHEET',
     'Kurikulum: tepat satu baris. kode wajib; versi bilangan bulat mulai 1; anggaran_poin lebih dari 0 (kosong = 144).',
     '   angkatan (boleh kosong): tahun masuk angkatan yang memakai kurikulum ini, pisahkan dengan titik koma (2028;2029).',
     '   Angkatan langsung ditautkan saat impor. Angkatan lain bisa ditautkan nanti lewat tombol di detail kurikulum.',
     'MataKuliah: kode unik; nama wajib; sks bilangan bulat lebih dari 0; semester 1 sampai 8.',
     '   Kode mata kuliah yang sudah terdaftar di program studi dipakai ulang, asalkan nama dan SKS-nya sama.',
     'CPL: kode unik; pernyataan wajib.',
-    'Pemetaan_CPL: kode_mk harus ada di sheet MataKuliah, kode_cpl harus ada di sheet CPL (pilih dari daftar);',
+    'Pemetaan_CPL: kode_mk dari sheet MataKuliah dan kode_cpl dari sheet CPL (pilih dari daftar).',
     '   kontribusi angka lebih dari 0 dan paling besar 1; alasan wajib; satu pasangan mata kuliah–CPL hanya sekali.',
-    'CPL yang belum punya baris Pemetaan_CPL tetap boleh diimpor, tetapi akan muncul peringatan.',
-    'Target: ambang (nilai minimal seorang mahasiswa) dan target (% mahasiswa yang mencapai ambang), angka 0 sampai 100.',
-    '   kode_cpl harus ada di sheet CPL; periode dipilih dari daftar. Baris dengan periode kosong dilewati.',
-    '   Satu CPL hanya punya satu target per periode. Target yang sudah ada bisa diubah di web (Edit target);',
-    '   target untuk periode baru diunggah lewat Impor target di halaman detail kurikulum.',
+    'Target: ambang = nilai minimal seorang mahasiswa; target = % mahasiswa yang mencapai ambang. Keduanya 0 sampai 100.',
+    '   kode_cpl dari sheet CPL; periode dipilih dari daftar. Baris dengan periode kosong dilewati.',
+    '   Satu CPL hanya punya satu target per periode.',
+    'Daftar_Periode: rujukan pilihan periode. Tidak dibaca saat impor, sama seperti sheet Petunjuk ini.',
     '',
-    'Tekan Periksa untuk memeriksa berkas tanpa menyimpan apa pun. Tekan Impor untuk menyimpan.',
-    'Setelah diimpor, kurikulum langsung sah dan tidak bisa diubah. Perubahan dilakukan dengan versi baru',
-    '(kode kurikulum sama, versi dinaikkan).',
+    'SETELAH DIIMPOR',
+    '- Kurikulum langsung sah dan tidak bisa diubah. Perubahan dilakukan dengan versi baru (kode sama, versi dinaikkan).',
+    '- CPL yang belum punya baris Pemetaan_CPL tetap boleh diimpor, tetapi akan muncul peringatan.',
+    '- Target yang sudah ada bisa diubah di web (Edit target); '
+    'target untuk periode baru diunggah lewat Impor target di halaman detail kurikulum.',
 ]
 
 TARGET_GUIDE = [
@@ -120,13 +127,8 @@ def formula_for(program_id, period):
 
 
 def _guide(wb, title, lines):
-    ws = wb.active
-    ws.title = 'Petunjuk'
-    ws.append([title])
-    ws['A1'].font = Font(bold=True)
-    for line in lines:
-        ws.append([line])
-    ws.column_dimensions['A'].width = 115
+    """Sheet Petunjuk (dipakai juga oleh template Data Akademik dan hasil konversi workbook)."""
+    return write_guide_sheet(wb, title, lines)
 
 
 # ---------------------------------------------------------------- template

@@ -175,7 +175,7 @@ Template RPS berupa **satu sheet `RPS_Kelas`** (K12). Setiap bagian diawali pena
 
 | Bagian | Kolom | Tabel | Dropdown |
 |---|---|---|---|
-| [Daftar_CPL] | kode_cpl, pernyataan, bobot_mk_dari_kaprodi | Rujukan (dibaca saja) | — |
+| [Daftar_CPL] | kode_cpl, pernyataan, kontribusi_mk | Rujukan (dibaca saja) | — |
 | [RPS] | judul | `obe_rps` | — |
 | [Pertemuan] | minggu, materi, metode, menit | `obe_rps_meeting` | minggu terisi dan dikunci |
 | [CPMK] | kode, pernyataan, ranah_bloom, level_bloom | `obe_cpmk`, `obe_rps_cpmk` | ranah (saran), level 1–6 |

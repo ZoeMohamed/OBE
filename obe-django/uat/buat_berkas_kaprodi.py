@@ -9,7 +9,7 @@ from pathlib import Path
 from openpyxl import Workbook
 from openpyxl.styles import Font
 
-FOLDER = Path(__file__).resolve().parent
+FOLDER = Path(__file__).resolve().parent / 'arsip-excel-lama'  # format lama, sebelum bimbingan 10 Des
 
 
 def _save(name, sheets):

@@ -1158,7 +1158,7 @@ def class_action(request,pk):
         if action=='impor_rps':
             f=_upload(request)
             rps,n=import_rps_workbook(request.user,cl.id,f.read(),f.name)
-            messages.success(request,f'RPS versi {rps.version} tersimpan sebagai Draft: {n["cpmk"]} CPMK, {n["cpmk_cpl"]} pemetaan CPMK–CPL, {n["asesmen"]} asesmen, {n["pertemuan"]} pertemuan. Periksa isinya, lalu tekan Ajukan RPS.')
+            messages.success(request,f'RPS versi {rps.version} tersimpan sebagai Draft: {n["cpmk"]} CPMK, {n["cpmk_cpl"]} pemetaan CPMK–CPL, {n["asesmen"]} asesmen, {n["pertemuan"]} pertemuan. Periksa isinya, lalu tekan tombol Ajukan.')
         elif action=='ajukan_rps':
             rps=latest_rps(cl.id)
             if not rps:raise ValidationError('Belum ada RPS untuk diajukan.')
@@ -1185,7 +1185,7 @@ def class_action(request,pk):
             if n['baru']+n['diperbarui']==0:
                 messages.success(request,f'Tidak ada nilai yang berubah: {n["sudah_released"]} nilai sudah Released dan terkunci.')
             else:
-                messages.success(request,f'Nilai tersimpan sebagai Draft: {n["baru"]} baru, {n["diperbarui"]} diperbarui{extra}. Periksa, lalu tekan Rilis semua nilai.')
+                messages.success(request,f'Nilai tersimpan sebagai Draft: {n["baru"]} baru, {n["diperbarui"]} diperbarui{extra}. Periksa, lalu tekan tombol Rilis.')
             if n.get('kolom'):
                 # Berkas luar (SIAP / sheet MK): tampilkan pemetaan agar dosen dapat memeriksanya.
                 pairs=', '.join(f'"{h}" → {code}' for h,code in n['kolom'])

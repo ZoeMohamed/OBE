@@ -176,9 +176,9 @@ Seluruh tes lama, termasuk `DosenFlowTests`, tetap lolos.
 
 Mengikuti pola `uat/UAT-dosen-pengampu.md`.
 
-- `uat/kerangka-uat.xlsx`: data dummy, kode kurikulum `KUR-UAT` versi 1, tiga MK, dua CPL, empat bobot.
-- `uat/kerangka-salah.xlsx`: memuat minimal satu galat dari setiap sheet.
-- `uat/target-uat.xlsx`: dua CPL × satu periode.
+- `uat/arsip-excel-lama/kerangka-uat.xlsx`: data dummy, kode kurikulum `KUR-UAT` versi 1, tiga MK, dua CPL, empat bobot.
+- `uat/arsip-excel-lama/kerangka-salah.xlsx`: memuat minimal satu galat dari setiap sheet.
+- `uat/arsip-excel-lama/target-uat.xlsx`: dua CPL × satu periode.
 - `uat/UAT-kaprodi.md`: langkah login `kaprodi` lewat `sh uat/jalankan_uat.sh --reset` (port 8001, salinan DB):
   1. Buka Kurikulum, unduh template.
   2. Periksa berkas salah, lalu lihat galatnya.

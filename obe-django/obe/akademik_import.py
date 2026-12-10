@@ -32,9 +32,14 @@ BASIC_SHEETS = {
 }
 
 BASIC_GUIDE = [
-    'Data akademik kelas. Isi sheet yang diperlukan; sheet boleh dibiarkan tanpa baris.',
-    'Jangan mengubah judul kolom di baris pertama. Sheet Petunjuk dan sheet Daftar_* diabaikan saat impor.',
+    'Data akademik kelas: mahasiswa, kelas, pengampu, peserta, dan perwalian (diasumsikan berasal dari SIAP).',
     '',
+    'CARA MENGISI',
+    '1. Isi sheet yang diperlukan saja; sheet boleh dibiarkan tanpa baris. Judul kolom di baris pertama jangan diubah.',
+    '2. Salin kode, periode, dan email dari sheet Daftar_* supaya ejaannya persis sama.',
+    '3. Di aplikasi: detail kurikulum → Data Akademik → pilih berkas → Periksa (tanpa menyimpan) → Impor.',
+    '',
+    'ATURAN PER SHEET',
     'Mahasiswa: nim unik; nama wajib; email unik; angkatan harus tertaut ke kurikulum ini (lihat Daftar_Angkatan).',
     '   NIM yang sudah terdaftar dipakai ulang tanpa diubah.',
     'Kelas: kode_kelas unik; kode_mk dari Daftar_MK; periode persis seperti Daftar_Periode; angkatan dari Daftar_Angkatan.',
@@ -42,8 +47,9 @@ BASIC_GUIDE = [
     'Peserta: kode_kelas seperti di atas; nim dari sheet Mahasiswa atau mahasiswa yang sudah terdaftar di program studi.',
     'Perwalian: nim seperti di atas; email_wali akun berperan Dosen Wali; mulai tanggal wajib; selesai boleh kosong.',
     '',
-    'Data yang sudah ada dan sama dilewati. Tidak ada data yang diubah atau dihapus.',
-    'Tekan Periksa untuk memeriksa berkas tanpa menyimpan apa pun. Tekan Impor untuk menyimpan.',
+    'SETELAH DIIMPOR',
+    '- Data yang sudah ada dan sama dilewati. Tidak ada data yang diubah atau dihapus.',
+    '- Sheet Petunjuk dan sheet Daftar_* hanya rujukan dan tidak dibaca saat impor.',
 ]
 
 

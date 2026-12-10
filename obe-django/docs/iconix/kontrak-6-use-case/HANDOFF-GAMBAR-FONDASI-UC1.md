@@ -161,6 +161,8 @@ Ditambah satu **pool luar SIAP** (black-box) untuk data akademik.
 
 ### F2. Functional requirements — K-01..K-15 dilengkapi dan diselaraskan
 
+> **Sudah dikerjakan 11 Des:** tabel FR final, penyelarasan, dan jejak rinci ada di [fondasi/README.md](fondasi/README.md) §2, §3, §5. Agen penggambar **tidak perlu menulis ulang**; isi di bawah ini hanya latar.
+
 **Peringatan penomoran (penting):**
 - **K-01..K-15** (pakai tanda hubung) adalah *kebutuhan fungsional*. **K1..K17** (tanpa tanda hubung) adalah *keputusan bimbingan*. Di laporan, tulis kebutuhan sebagai "FR K-01".
 - **K-16 sudah dipakai** sebagai *usulan* "Menyiapkan data akademik periode" (oleh Kaprodi) di [../trace-kebutuhan-vs-kode.md](../trace-kebutuhan-vs-kode.md) §7, [../alur-end-to-end-3-aktor.md](../alur-end-to-end-3-aktor.md), dan brief BPMN.
@@ -214,6 +216,8 @@ Jangan menggambar ulang kecuali ada temuan.
 **Jangan diubah.** Ini versi "initial". Versi "updated" untuk UC1 ada di U4.
 
 ### F5. Pemetaan kebutuhan → UC — perlu finalisasi
+
+> **Sudah dikerjakan 11 Des:** Requirements Allocation Matrix dan uji kecukupan ada di [fondasi/README.md](fondasi/README.md) §4. Tugas agen tinggal **menggambar G1** (`fondasi/matriks-fr-uc.png`) sesuai brief di §9 berkas itu.
 
 | FR | UC | Bagian di UC1–UC6 | Catatan |
 |---|---|---|---|
@@ -397,10 +401,10 @@ Ubah `gen_docs.py`, lalu bangkitkan ulang. **Jangan menyunting tangan.**
 ```
 Fondasi
 [ ] F1 BPMN: 5 lane + pool SIAP; tanpa GPM, CQI, saran; setiap tugas berlabel [UCx]; README brief diperbarui
-[ ] F2 fondasi/functional-requirements.md (K-01..K-15 diselaraskan, K-16 ditunda, usulan K-17..K-20)
+[x] F2 fondasi/README.md §2–§3 (K-01..K-15 diselaraskan, K-16 ditunda, usulan K-17..K-20)
 [ ] F3 use-case-6.png dicek
 [ ] F4 domain-model.png tidak diubah
-[ ] F5 fondasi/pemetaan-kebutuhan-uc.md + fondasi/matriks-fr-uc.png
+[~] F5 fondasi/README.md §4 sudah; tinggal gambar fondasi/matriks-fr-uc.png (G1)
 
 Paket UC1
 [ ] U0 README UC1 tidak lagi merujuk robustness-uc1 lama

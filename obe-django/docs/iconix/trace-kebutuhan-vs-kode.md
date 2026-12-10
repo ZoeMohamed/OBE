@@ -135,7 +135,7 @@ Langkah di luar aksi dosen yang menjadi syarat:
 
 ## 6. Contoh Konkret: Di Mana Alur Berhenti
 
-Contoh memakai berkas UAT Kaprodi (`uat/kerangka-uat.xlsx`, data dummy).
+Contoh memakai berkas UAT Kaprodi (`uat/arsip-excel-lama/kerangka-uat.xlsx`, data dummy).
 
 | Langkah | Aktor | Hasil saat ini |
 |---|---|---|

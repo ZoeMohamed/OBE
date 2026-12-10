@@ -6,6 +6,7 @@ berurutan lewat halaman web (test client) pada SALINAN basis data:
     A kurikulum (kerangka + target + angkatan, satu berkas) → C data akademik → D RPS (satu sheet) → Ajukan (langsung terverifikasi)
     → E1 nilai (template) dan E2 nilai (ekspor SIAP) → rilis → hitung
     F workbook asesmen mini → konverter
+    Berkas *-SALAH-* dibuat dari berkas valid dengan kesalahan disengaja, dan harus DITOLAK seluruhnya.
 
 Pakai (basis data BARU yang terpisah, bukan salinan db.sqlite3):
     export DJANGO_SQLITE_PATH=/tmp/contoh.sqlite3
@@ -119,6 +120,25 @@ def post(url, data=None, **fields):
     return response
 
 
+def salah(valid_name, name, change):
+    """Salin berkas valid, sisipkan kesalahan yang disengaja, simpan sebagai berkas SALAH."""
+    wb = load_workbook(OUT / valid_name)
+    change(wb)
+    return save(wb, name)
+
+
+def post_ditolak(url, data, **fields):
+    """Berkas SALAH harus ditolak seluruhnya, dengan pesan yang menunjuk sheet/baris."""
+    fields['berkas'] = SimpleUploadedFile('berkas.xlsx', data)
+    response = client.post(url, fields, follow=True)
+    messages = [str(m) for m in response.context['messages']] if response.context else []
+    ok = bool(messages) and messages[0].startswith('Impor ditolak')
+    results.append(((url.split('/')[-2] or url) + ' (SALAH)', fields.get('aksi', ''), ok, messages[1:4]))
+    if not ok:
+        raise SystemExit(f'BERKAS SALAH TIDAK DITOLAK {url}: {messages}')
+    return response
+
+
 # ---------------------------------------------------------------- Kaprodi
 login('kaprodi')
 wb = wb_from(client.get('/kurikulum/template/kerangka/'))
@@ -137,6 +157,17 @@ post('/kurikulum/impor/', save(wb, 'A-kerangka-kurikulum.xlsx'), aksi='impor', p
 cur = Curriculum.objects.get(code='KUR-UAT', version=1)
 
 
+def kurikulum_salah(wb):
+    wb['Kurikulum']['B2'] = 2          # versi baru, supaya yang ditolak hanya kesalahan di bawah
+    wb['MataKuliah']['D3'] = 9         # semester harus 1 sampai 8
+    wb['Pemetaan_CPL']['C2'] = 1.5     # kontribusi paling besar 1 (AR-21)
+    wb['Target']['C2'] = 120           # ambang 0 sampai 100
+
+
+post_ditolak('/kurikulum/impor/', salah('A-kerangka-kurikulum.xlsx', 'A-SALAH-kerangka-kurikulum.xlsx', kurikulum_salah),
+             aksi='periksa', program='PRG01')
+
+
 wb = wb_from(client.get(f'/kurikulum/{cur.pk}/template/data-dasar/'))
 fill(wb['Mahasiswa'], [[f'2028IF00{i}', f'Mahasiswa Contoh {i}', f'mhs2028{i}@example.invalid', 2028] for i in (1, 2, 3)])
 fill(wb['Kelas'], [['2028-UAT201-A', 'UAT201', '2026/2027 GANJIL', 2028]])
@@ -145,6 +176,15 @@ fill(wb['Peserta'], [['2028-UAT201-A', f'2028IF00{i}'] for i in (1, 2, 3)])
 fill(wb['Perwalian'], [[f'2028IF00{i}', 'u4@example.invalid', '2026-08-01', None] for i in (1, 2, 3)])
 post(f'/kurikulum/{cur.pk}/impor-data-dasar/', save(wb, 'C-data-akademik-kelas.xlsx'), aksi='impor')
 cl = ClassSection.objects.get(code='2028-UAT201-A')
+
+
+def akademik_salah(wb):
+    wb['Pengampu']['B2'] = 'tidak-terdaftar@example.invalid'  # bukan akun Dosen Pengampu
+    wb['Peserta']['B2'] = '2028IF009'                          # NIM tidak ada
+
+
+post_ditolak(f'/kurikulum/{cur.pk}/impor-data-dasar/',
+             salah('C-data-akademik-kelas.xlsx', 'C-SALAH-data-akademik-kelas.xlsx', akademik_salah), aksi='periksa')
 
 # ---------------------------------------------------------------- Dosen: RPS, GPM
 login('dosen')
@@ -163,6 +203,15 @@ fill_section(ws, 'Asesmen', [['A1', 'UTS Analisis Sistem', 'Exam', 0.4, 100, Non
                              ['A2', 'Proyek/UAS Analisis Sistem', 'Project', 0.6, 100, None]])
 fill_section(ws, 'Asesmen_CPMK', [['A1', 'CPMK-1', 1], ['A2', 'CPMK-2', 1]])
 post(f'/classes/{cl.pk}/aksi/', save(wb, 'D-rps-kelas.xlsx'), aksi='impor_rps')
+
+
+def rps_salah(wb):
+    ws = wb['RPS_Kelas']
+    ws.cell(row=section_rows(ws, 'CPMK')[0], column=4, value=7)        # level_bloom 1 sampai 6
+    ws.cell(row=section_rows(ws, 'Asesmen')[0], column=4, value=0.3)   # jumlah bobot asesmen jadi 0,9
+
+
+post_ditolak(f'/classes/{cl.pk}/aksi/', salah('D-rps-kelas.xlsx', 'D-SALAH-rps-kelas.xlsx', rps_salah), aksi='impor_rps')
 post(f'/classes/{cl.pk}/aksi/', aksi='ajukan_rps')  # langsung Verified oleh "Aplikasi Verifikator" (AR-33)
 from obe.models import Rps  # noqa: E402
 assert Rps.objects.filter(class_ref=cl).latest('version').status == 'Verified'
@@ -176,7 +225,16 @@ head = next(r for r in range(1, 15) if ws.cell(row=r, column=1).value == 'nim')
 for row in range(head + 1, ws.max_row + 1):
     nim, code = ws.cell(row=row, column=1).value, ws.cell(row=row, column=3).value
     ws.cell(row=row, column=6, value=scores[nim][0 if code == 'A1' else 1])
-post(f'/classes/{cl.pk}/aksi/', save(wb, 'E1-nilai-template.xlsx'), aksi='impor_nilai')
+data = save(wb, 'E1-nilai-template.xlsx')
+
+
+def nilai_salah(wb):
+    wb['Nilai'].cell(row=head + 1, column=6, value=120)  # di atas skor_maks 100
+
+
+post_ditolak(f'/classes/{cl.pk}/aksi/', salah('E1-nilai-template.xlsx', 'E1-SALAH-nilai-template.xlsx', nilai_salah),
+             aksi='impor_nilai')
+post(f'/classes/{cl.pk}/aksi/', data, aksi='impor_nilai')
 
 wb = Workbook(); ws = wb.active; ws.title = 'Nilai SIAP'
 ws.append(['Mata Kuliah', ': UAT201 - Uji Analisis Sistem']); ws.append(['Tahun Ajaran', ': 2026'])
@@ -233,6 +291,6 @@ assert response.status_code == 200 and 'angkatan-2029' in response['Content-Disp
 (OUT / 'F2-hasil-konversi-workbook.xlsx').write_bytes(response.content)
 results.append(('konversi-workbook', '', True, ['F → F2 berhasil']))
 
-print('\n'.join(f'{"OK " if ok else "GAGAL"} {url:24} {aksi:14} {" | ".join(m)[:110]}' for url, aksi, ok, m in results))
+print('\n'.join(f'{"OK " if ok else "GAGAL"} {url:32} {aksi:14} {" | ".join(m)[:160]}' for url, aksi, ok, m in results))
 print('Capaian kelas:', capaian)
 print('Berkas:', ', '.join(sorted(p.name for p in OUT.glob('*.xlsx'))))
