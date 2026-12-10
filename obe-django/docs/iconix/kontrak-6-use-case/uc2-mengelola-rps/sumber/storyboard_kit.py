@@ -66,7 +66,7 @@ def _inline_css(match):
     return f'<style>{(ROOT / "static" / "obe" / name).read_text(encoding="utf-8")}</style>'
 
 
-def standalone(html, caption, hits, fills=()):
+def standalone(html, caption, hits, fills=(), scroll_to=None):
     """HTML halaman → berkas mandiri: CSS inline, tanpa font luar, dengan penanda tombol yang ditekan."""
     html = re.sub(r'<link[^>]+(fonts\.googleapis|fonts\.gstatic)[^>]*>', '', html)
     html = re.sub(r'<link rel="stylesheet" href="/static/obe/([\w.]+\.css)[^"]*">', _inline_css, html)
@@ -90,20 +90,37 @@ def standalone(html, caption, hits, fills=()):
         html = html.replace(old, new, 1)
     if caption:
         html = html.replace('</body>', f'<div class="sb-caption">{caption}</div></body>')
+    if scroll_to:  # ukur posisi elemen (dibaca lewat --dump-dom) untuk memotong halaman panjang
+        html = html.replace('</body>', '<script>const e=document.querySelector(' + repr(scroll_to) + ');'
+                            'document.title="SBPOS:"+Math.round(e.getBoundingClientRect().top+scrollY)+":"'
+                            '+document.documentElement.scrollHeight;</script></body>')
     return html
 
 
-def shoot(name, response, caption='', hits=(), height=900, fills=()):
+def shoot(name, response, caption='', hits=(), height=900, fills=(), scroll_to=None):
     assert response.status_code == 200, (name, response.status_code)
     raw = response.content.decode('utf-8')
     (HTML / f'{name}.raw.html').write_text(raw, encoding='utf-8')
     page = HTML / f'{name}.html'
-    page.write_text(standalone(raw, caption, hits, fills), encoding='utf-8')
+    page.write_text(standalone(raw, caption, hits, fills, scroll_to), encoding='utf-8')
     png = SHOTS / f'{name}.png'
-    subprocess.run([CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
-                    '--no-default-browser-check', '--disable-extensions', f'--user-data-dir={BASE / "chrome-prof"}',
-                    f'--screenshot={png}', f'--window-size=1400,{height}', page.as_uri()],
-                   check=True, capture_output=True, timeout=90)
+    flags = [CHROME, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--no-first-run',
+             '--no-default-browser-check', '--disable-extensions', f'--user-data-dir={BASE / "chrome-prof"}']
+    if scroll_to:
+        dom = subprocess.run(flags + ['--window-size=1400,900', '--dump-dom', page.as_uri()],
+                             check=True, capture_output=True, timeout=90, text=True).stdout
+        top, full = map(int, re.search(r'SBPOS:(\d+):(\d+)', dom).groups())
+        subprocess.run(flags + [f'--screenshot={png}', f'--window-size=1400,{full}', page.as_uri()],
+                       check=True, capture_output=True, timeout=90)
+        offset = max(0, min(top - height // 2, full - height))
+        crop = HTML / f'{name}.crop.html'  # potong lewat Chrome (sips mengabaikan offset)
+        crop.write_text(f'<html><body style="margin:0;width:1400px;height:{height}px;background:url({png.as_uri()}) '
+                        f'0 -{offset}px no-repeat"></body></html>', encoding='utf-8')
+        subprocess.run(flags + ['--allow-file-access-from-files', f'--screenshot={png}', f'--window-size=1400,{height}',
+                                crop.as_uri()], check=True, capture_output=True, timeout=90)
+    else:
+        subprocess.run(flags + [f'--screenshot={png}', f'--window-size=1400,{height}', page.as_uri()],
+                       check=True, capture_output=True, timeout=90)
     messages = [str(m) for m in response.context['messages']] if response.context and 'messages' in response.context else []
     log.append({'layar': name, 'url': response.request.get('PATH_INFO'), 'pesan': messages})
     return response
