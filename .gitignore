@@ -1,0 +1,7 @@
+.DS_Store
+
+# Berkas kunci sementara Microsoft Office
+~$*
+
+# Hasil pengujian lokal
+test-results/
